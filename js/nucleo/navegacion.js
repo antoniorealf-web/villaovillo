@@ -12,7 +12,7 @@ function say({face='', name='', text='', html='', buttons=[{t:'¡Vale!',cls:'pri
     if(face||name){ const h=el('div','dlghead'); h.append(faceEl(face,68), el('div','dlgname',esc(name)));
       if(text){ const sp=el('button','speak','🔊'); sp.onclick=()=>speakNow(text); h.append(sp); } box.append(h); }
     if(text) box.append(el('div','dlgtext',esc(text)));
-    if(html){ const d=el('div'); d.innerHTML=html; box.append(d); }
+    if(html){ const d=el('div','dlghtml'); d.innerHTML=html; box.append(d); }
     const bb=el('div','dlgbtns');
     buttons.forEach((b,i)=>{ const x=el('button','btn '+(b.cls||''),b.t); x.onclick=()=>{ $('#dlg').classList.remove('on','center'); stopSpeak(); res(i); }; bb.append(x); });
     box.append(bb);

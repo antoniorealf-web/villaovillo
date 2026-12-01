@@ -91,7 +91,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none}
 #dlg{position:fixed;inset:0;background:rgba(60,40,20,.35);display:none;align-items:flex-end;justify-content:center;padding:18px;z-index:50}
 #dlg.on{display:flex}
 #dlg.center{align-items:center}
-.dlgbox{background:var(--card);border:4px solid var(--line);border-radius:26px;max-width:760px;width:100%;padding:18px 20px;box-shadow:0 8px 0 rgba(0,0,0,.08);animation:pop .25s ease}
+.dlgbox{background:var(--card);border:4px solid var(--line);border-radius:26px;max-width:760px;width:100%;padding:18px 20px;box-shadow:0 8px 0 rgba(0,0,0,.08);animation:pop .25s ease;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+.dlgbox>*{flex-shrink:0}.dlgbox>.dlghtml{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#dlg{overscroll-behavior:contain;touch-action:pan-y}
 @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 .dlghead{display:flex;align-items:center;gap:12px}
 .dlgface{font-size:54px;line-height:1}

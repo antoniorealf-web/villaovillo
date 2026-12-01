@@ -138,7 +138,7 @@ function roomClick(x,y){
   const p=GD.p, R=roomOf(p), mine=GD.mine, sel=mine&&invSel&&invSel.startsWith('fu_')?furn(invSel):null;
   // la pared
   for(let i=0;i<WALL_SLOTS.length;i++){ const [sx,sy]=WALL_SLOTS[i]; if(Math.abs(x-sx)<46&&Math.abs(y-sy)<46){
-    if(R.wl[i]&&!sel&&!GD.girar&&roomAbre(R.wl[i],p)) return;
+    if(R.wl[i]&&!sel&&!GD.girar&&!GD.mover&&roomAbre(R.wl[i],p)) return;
     if(!mine) return;
     if(R.wl[i]){ p.inv[R.wl[i]]=(p.inv[R.wl[i]]||0)+1; R.wl[i]=null; beep(350,0.05); }
     else if(sel&&sel.z==='wall'){ R.wl[i]=invSel; if(!--p.inv[invSel]){ delete p.inv[invSel]; invSel=null; } beep(760,0.07,'triangle'); }
@@ -156,9 +156,9 @@ function roomClick(x,y){
     if(!--p.inv[invSel]){ delete p.inv[invSel]; invSel=null; } GD.fantasma=null;
     beep(760,0.07,'triangle'); save(); renderHouse(); return; }
   // sin nada elegido: abrir, devolver a la cesta o andar
-  if(h){ if(h.top>=0){ const k2=h.o.en[h.top]; if(roomAbre(k2,p)) return; if(!mine){ roomAndar(x,y); return; }
+  if(h){ if(h.top>=0){ const k2=h.o.en[h.top]; if(!GD.mover&&roomAbre(k2,p)) return; if(!mine){ roomAndar(x,y); return; }
       h.o.en[h.top]=null; p.inv[k2]=(p.inv[k2]||0)+1; beep(350,0.05); save(); renderHouse(); return; }
-    if(roomAbre(h.o.k,p)) return; if(!mine){ roomAndar(x,y); return; }
+    if(!GD.mover&&roomAbre(h.o.k,p)) return; if(!mine){ roomAndar(x,y); return; }
     R.suelo[h.i]=null; [h.o.k].concat((h.o.en||[]).filter(Boolean)).forEach(k=>{ p.inv[k]=(p.inv[k]||0)+1; }); beep(350,0.05); save(); renderHouse(); return; }
   const cel=suCelda(x,y);
   if(mine&&cel){ const ai=suMapa(R.alf)[cel.i]; if(ai>=0){ const k=R.alf[ai]; R.alf[ai]=null; p.inv[k]=(p.inv[k]||0)+1; beep(350,0.05); save(); renderHouse(); return; } }
@@ -175,10 +175,12 @@ function renderRoomPanel(inv,p){
   const ig=el('div','invgrid'); const keys=Object.keys(p.inv).filter(k=>k.startsWith('fu_')&&p.inv[k]>0);
   if(!keys.length) ig.append(el('div','counter','No tienes muebles. ¡Cómpralos en la tienda, en la sección «Para tu casa»!'));
   keys.forEach(k=>{ const f=furn(k); const b=el('button','invitem'+(invSel===k?' sel':'')); b.innerHTML=`${f.e||({rug:'🟠',table:'🟫',shelf:'📚',fishbowl:'🐠',garland:'🎏',board:'🖍️'}[f.draw])}<small>×${p.inv[k]}</small>`; b.title=f.n;
-    b.onclick=()=>{ invSel=invSel===k?null:k; GD.girar=false; GD.fantasma=null; beep(600,0.04); renderHouse(); if(invSel) toast(`${f.n}: toca ${f.z==='wall'?'un hueco de la pared':muTam(f).sobre?'un hueco verde o un punto verde encima de un mueble':'un hueco verde'}`,2200); }; ig.append(b); });
+    b.onclick=()=>{ invSel=invSel===k?null:k; GD.girar=false; GD.mover=false; GD.fantasma=null; beep(600,0.04); renderHouse(); if(invSel) toast(`${f.n}: toca ${f.z==='wall'?'un hueco de la pared':muTam(f).sobre?'un hueco verde o un punto verde encima de un mueble':'un hueco verde'}`,2200); }; ig.append(b); });
   inv.append(ig);
   const gb=el('button','btn'+(GD.girar?' blue':''),GD.girar?'↔️ Toca un mueble para girarlo · Terminar':'↔️ Dar la vuelta a un mueble');
-  gb.onclick=()=>{ GD.girar=!GD.girar; invSel=null; beep(600,0.04); renderHouse(); }; inv.append(gb);
+  gb.onclick=()=>{ GD.girar=!GD.girar; GD.mover=false; invSel=null; beep(600,0.04); renderHouse(); }; inv.append(gb);
+  const mb=el('button','btn'+(GD.mover?' blue':''),GD.mover?'✋ Toca algo para guardarlo en la cesta · Terminar':'✋ Mover o quitar cosas');
+  mb.onclick=()=>{ GD.mover=!GD.mover; GD.girar=false; invSel=null; beep(600,0.04); renderHouse(); if(GD.mover) toast('Toca un mueble y vuelve a tu cesta. Luego ponlo donde quieras.',2400); }; inv.append(mb);
   inv.append(el('div','lbl','🖌️ Color de la pared'));
   const wc=el('div','choice'); WALLCOLS.forEach(col=>{ const d=el('button','dot'+(R.wall===col?' sel':'')); d.style.background=col; d.onclick=()=>{ R.wall=col; save(); renderHouse(); }; wc.append(d); }); inv.append(wc);
   const opts=(list,cur,set,label)=>{ inv.append(el('div','lbl',label)); const row=el('div','choice');
@@ -191,8 +193,8 @@ function renderRoomPanel(inv,p){
       row.append(b); }); inv.append(row); };
   opts(WALLPATS,R.pat,v=>R.pat=v,'🧱 Papel de la pared');
   opts(FLOORS,R.floor,v=>R.floor=v,'🪵 Suelo');
-  inv.append(el('div','help','<div>💡 Elige un mueble de tu cesta y toca un hueco verde del suelo o un hueco de la pared. Las cosas pequeñas (el osito, la planta…) se pueden poner encima de la cama, la mesa o el sofá. Si tocas algo ya colocado, vuelve a tu cesta. La pizarra, la pecera y el Belén se abren al tocarlos.</div>'));
+  inv.append(el('div','help','<div>💡 Elige un mueble de tu cesta y toca un hueco verde del suelo o un hueco de la pared. Las cosas pequeñas (el osito, la planta…) se pueden poner encima de la cama, la mesa o el sofá. Si tocas algo ya colocado, vuelve a tu cesta. La pizarra, la pecera, el Belén y el calendario de Adviento se abren al tocarlos: para cambiarlos de sitio, pulsa «Mover o quitar cosas».</div>'));
 }
 
-$('#hv-garden').onclick=()=>{ houseView='garden'; invSel=null; renderHouse(); sizeGarden(); };
-$('#hv-room').onclick=()=>{ houseView='room'; invSel=null; renderHouse(); sizeGarden(); };
+$('#hv-garden').onclick=()=>{ houseView='garden'; invSel=null; GD.mover=false; GD.girar=false; if(typeof jdSoltar==='function') jdSoltar(); renderHouse(); sizeGarden(); };
+$('#hv-room').onclick=()=>{ houseView='room'; invSel=null; GD.mover=false; GD.girar=false; if(typeof jdSoltar==='function') jdSoltar(); renderHouse(); sizeGarden(); };
