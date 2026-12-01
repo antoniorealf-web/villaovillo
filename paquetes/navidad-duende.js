@@ -191,8 +191,9 @@ function chOrden(){ // orden de toda la temporada: tandas de los 20 sitios baraj
 function chSitioDe(n){ return CH_SITIOS[chOrden()[n]]; } // el sitio del día n (0 = 1 de diciembre); nunca el mismo dos días seguidos
 function chHoy(){ if(!paqActivo(NAV)||!chHayHoy()) return null; const n=chDiaN(); return n>=0&&n<40?chSitioDe(n):null; }
 function chD(p){ const d=paqDatosNina(p,'navidad'); d.duende=d.duende||{}; const t=navTemp(); return d.duende[t]=d.duende[t]||{dias:{}}; }
-function chVeces(p){ return p?Object.keys(chD(p).dias).length:0; }
-function chPillado(p){ return !!p&&!!chD(p).dias[today()]; }
+function chLee(p){ const d=((p&&p.paq||{}).navidad||{}).duende||{}; return d[navTemp()]||{dias:{}}; } // solo mirar: no crea nada en la partida
+function chVeces(p){ return p?Object.keys(chLee(p).dias).length:0; }
+function chPillado(p){ return !!p&&!!chLee(p).dias[today()]; }
 function chTexto(s,txt){ return String(txt).replace('{0}',(DB.profiles[0]||{}).name||'la casa azul').replace('{1}',(DB.profiles[1]||{}).name||'la otra casa'); }
 function chFrase(){ const n=Math.max(0,chDiaN()); return CH_FRASES[n%CH_FRASES.length]; }
 function chRetrato(){ if(CH.img) return CH.img; const cv=document.createElement('canvas'); cv.width=180; cv.height=200; const c=cv.getContext('2d'); c.translate(90,190); c.scale(2.4,2.4); chispin(c,1.2,{brazos:[[-15,-36],[15,-36]]}); return CH.img=cv.toDataURL(); }
