@@ -38,7 +38,7 @@ function navDibujaBuzonReal(c,t){
   roundRect(c,-26,-92,52,54,8); c.fillStyle='#c0303a'; c.fill(); ol(c,2.6);
   c.strokeStyle='#f4c430'; c.lineWidth=3; roundRect(c,-21,-87,42,44,6); c.stroke();
   roundRect(c,-14,-74,28,5,2.5); c.fillStyle='#2a1a14'; c.fill();
-  c.fillStyle='#fffaf3'; c.font='bold 9px Baloo 2, sans-serif'; c.textAlign='center'; c.fillText('CARTAS',0,-56); c.fillText('REYES',0,-47);
+  c.fillStyle='#fffaf3'; c.font='bold 9px "Baloo 2", sans-serif'; c.textAlign='center'; c.fillText('CARTAS',0,-56); c.fillText('REYES',0,-47);
   c.beginPath(); c.moveTo(-18,-92); c.lineTo(-20,-110); c.lineTo(-9,-100); c.lineTo(0,-116); c.lineTo(9,-100); c.lineTo(20,-110); c.lineTo(18,-92); c.closePath(); c.fillStyle='#f4c430'; c.fill(); ol(c,2);
   [[-9,'#e23b3b'],[0,'#3d7fe0'],[9,'#4f9a5a']].forEach(([px,col])=>{ c.fillStyle=col; c.beginPath(); c.arc(px,-99,2.6,0,TAU); c.fill(); });
   const pend=DB.profiles.some(q=>q&&!navCarta(q)); if(pend&&!VISIT){ const b=Math.sin((t||0)*4)*3; c.fillStyle='#fffaf3'; roundRect(c,16,-128+b,22,15,3); c.fill(); ol(c,1.6); c.strokeStyle=OUT; c.lineWidth=1.4; c.beginPath(); c.moveTo(16,-128+b); c.lineTo(27,-119+b); c.lineTo(38,-128+b); c.stroke(); }

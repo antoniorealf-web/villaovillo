@@ -124,7 +124,7 @@ const CH_SITIOS=[
   {id:'banco', n:'durmiendo la siesta en un banco de la plaza', pista:'¡Alguien ronca en la plaza! Zzzz…',
     p:()=>({x:BENCHES[1][0],y:BENCHES[1][1]-26}), r:44, door:()=>[BENCHES[1][0],BENCHES[1][1]+26], y:()=>BENCHES[1][1]+1,
     d:(c,t)=>{ const [x,y]=BENCHES[1]; c.save(); c.translate(x+22,y-17); c.rotate(-Math.PI/2); c.scale(0.9,0.9); chispin(c,t,{sinSombra:true,dormido:true,brazos:[[-12,-18],[12,-18]]}); c.restore();
-      c.fillStyle='#5a6aa0'; c.font='bold 16px Baloo 2, sans-serif'; c.textAlign='center'; for(let k=0;k<3;k++){ const u=(t*0.6+k/3)%1; c.globalAlpha=1-u; c.fillText('z',x-38-u*14,y-40-u*36-k*2); } c.globalAlpha=1; } },
+      c.fillStyle='#5a6aa0'; c.font='bold 16px "Baloo 2", sans-serif'; c.textAlign='center'; for(let k=0;k<3;k++){ const u=(t*0.6+k/3)%1; c.globalAlpha=1-u; c.fillText('z',x-38-u*14,y-40-u*36-k*2); } c.globalAlpha=1; } },
   {id:'muneco', n:'disfrazado de muñeco de nieve', pista:'Hay un muñeco de nieve nuevo en el pueblo… ¡y juraría que me ha guiñado un ojo!',
     p:()=>({x:1600,y:840}), r:44, door:()=>[1600,905], y:()=>880, asoma:1,
     d:(c,t,a)=>chMuneco(c,1600,880,t,a) },

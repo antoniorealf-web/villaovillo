@@ -75,7 +75,7 @@ function advVillancico(){ // «Noche de paz» (Gruber, 1818, dominio público), 
       c.save(); c.translate(0,-32); c.rotate(Math.sin((t||0)*2)*0.2); c.fillStyle='#fffaf3'; c.beginPath(); c.moveTo(-5,0); c.lineTo(0,-14); c.lineTo(5,0); c.fill(); ol(c,1.2); c.beginPath(); c.arc(0,-16,3,0,TAU); c.fillStyle='#f2cba8'; c.fill(); ol(c,1); c.restore();
       if(ADV_SONANDO){ c.fillStyle='#5a3a8a'; c.font='14px serif'; c.fillText('♪',18,-40+Math.sin((t||0)*4)*3); c.fillText('♫',-26,-44+Math.cos((t||0)*4)*3); } }},
   {k:'nav_adviento',e:'🎁',n:'Calendario de Adviento',p:0,z:'wall',paq:'navidad',regalo:1,abre:p=>openAdviento(p),
-    draw(c,t){ roundRect(c,-38,-34,76,68,5); c.fillStyle='#2e7a4a'; c.fill(); ol(c,2.2); c.fillStyle='#fffaf3'; c.font='bold 9px Baloo 2, sans-serif'; c.textAlign='center'; c.fillText('ADVIENTO',0,-24);
+    draw(c,t){ roundRect(c,-38,-34,76,68,5); c.fillStyle='#2e7a4a'; c.fill(); ol(c,2.2); c.fillStyle='#fffaf3'; c.font='bold 9px "Baloo 2", sans-serif'; c.textAlign='center'; c.fillText('ADVIENTO',0,-24);
       for(let i=0;i<24;i++){ const x=-32+(i%6)*11, y=-18+Math.floor(i/6)*12; roundRect(c,x,y,9,9,2); c.fillStyle=['#d63a3a','#f4c430','#fffaf3','#3d7fe0'][i%4]; c.fill(); }
       c.save(); c.translate(0,-38); NAVT.lazo(c,0,0,0.9); c.restore(); }}
 ].forEach(f=>{ if(!FURN.some(x=>x.k===f.k)) FURN.push(f); });
