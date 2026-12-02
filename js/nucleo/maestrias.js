@@ -13,6 +13,11 @@ const MAST_UNLOCK={
   bib:{2:'🎐 Campanilla en la tienda',3:'⛲ Fuente en la tienda',6:'🔭 Laboratorio (al otro lado del río)'}
 };
 const ZONE_REQ={huerto:['telar',6],lab:['bib',6]};
+const ZONE_CUANDO={huerto:'se abre el 8 de enero',lab:'llegará más adelante'}; // mientras la zona no esté en el pueblo
+function mUnlockTxt(a,l){ const t=MAST_UNLOCK[a]&&MAST_UNLOCK[a][l]; if(!t) return '';
+  const z=Object.keys(ZONE_REQ).find(k=>ZONE_REQ[k][0]===a&&ZONE_REQ[k][1]===+l);
+  const ya=z==='huerto'?typeof huActivo==='function'&&huActivo():typeof zonaAbierta==='function'&&zonaAbierta(z);
+  return z&&!ya?t+' · '+ZONE_CUANDO[z]:t; }
 const BRIDGE_GOAL=400;
 function mLevel(p,a){ const n=(p.mastery&&p.mastery[a])||0, th=MAST[a].th; let l=0; while(l<th.length&&n>=th[l]) l++; return l; }
 function mProgress(p,a){ const n=(p.mastery&&p.mastery[a])||0, l=mLevel(p,a), th=MAST[a].th; if(l>=th.length) return 1; return (n-th[l-1])/(th[l]-th[l-1]); }
@@ -27,7 +32,7 @@ function addMastery(p,a,n=1){
 async function showRankUps(){
   while(masteryQueue.length){
     const [a,l]=masteryQueue.shift(), M=MAST[a]; sfxLevel();
-    const un=MAST_UNLOCK[a][l]; const nx=l<M.th.length?`Siguiente: ${M.t[l]} (${M.th[l]} ${M.u})`:'¡Has llegado a lo más alto!';
+    const un=mUnlockTxt(a,l); const nx=l<M.th.length?`Siguiente: ${M.t[l]} (${M.th[l]} ${M.u})`:'¡Has llegado a lo más alto!';
     await say({center:true,html:`<div class="reward"><div style="font-size:60px">${M.e}</div><div style="font-size:26px;font-weight:800">¡${M.n} nivel ${l}: ${M.t[l-1]}!</div><div class="rw-items"><div class="rw-item">🔘 +${5*l} botones</div><div class="rw-item">${M.e} dije para tu pulsera</div>${un?`<div class="rw-item">🔓 ${un}</div>`:''}</div><div style="font-size:16px;color:var(--soft)">${nx}</div></div>`,buttons:[{t:'¡Bien!',cls:'primary'}]});
     speakAuto(`${M.n}, nivel ${l}: ${M.t[l-1]}`);
   }
@@ -74,7 +79,7 @@ function renderMasteryTab(body,p){
   const g=el('div','medgrid');
   Object.entries(MAST).forEach(([a,M])=>{
     const l=mLevel(p,a), n=(p.mastery&&p.mastery[a])||0; const next=l<M.th.length?`${n} / ${M.th[l]} ${M.u} para «${M.t[l]}»`:'¡Nivel máximo!';
-    const un=Object.entries(MAST_UNLOCK[a]).map(([lv,t])=>`<div class="md">${+lv<=l?'✅':'🔒'} Nivel ${lv}: ${esc(t)}</div>`).join('');
+    const un=Object.keys(MAST_UNLOCK[a]).map(lv=>`<div class="md">${+lv<=l?'✅':'🔒'} Nivel ${lv}: ${esc(mUnlockTxt(a,lv))}</div>`).join('');
     const c=el('div','medal'); c.style.alignItems='flex-start';
     c.innerHTML=`<div class="me">${M.e}</div><div style="flex:1"><div class="mn">${M.n} · nivel ${l}</div><div class="md"><b>${M.t[l-1]}</b></div><div class="pbar"><i style="width:${Math.round(mProgress(p,a)*100)}%"></i></div><div class="md">${next}</div>${un}</div>`;
     g.append(c);
