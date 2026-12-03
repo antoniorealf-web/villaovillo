@@ -123,7 +123,7 @@ function blPanel(){
   const pz=el('div','panel'); const tabs=el('div','blrow'); tabs.style.marginBottom='8px';
   BL_GRUPOS.forEach(([k,t])=>{ const x=el('button','btn'+(BL.tab===k?' sel':''),t); x.onclick=()=>{ BL.tab=k; blPanel(); }; tabs.append(x); }); pz.append(tabs);
   const grid=el('div','blgrid');
-  BL_PIEZAS.filter(x=>x.g===BL.tab).forEach(x=>{ const tiene=blTiene(p,x.id), otra=deOtra(p,x);
+  BL_PIEZAS.filter(x=>x.g===BL.tab&&(!x.regalo||blTiene(p,x.id))).forEach(x=>{ const tiene=blTiene(p,x.id), otra=deOtra(p,x);
     const d=el('button','blp'+(otra||(!tiene&&!temp)?' no':'')); d.innerHTML=`<img src="${blPulgar(x)}" alt="">${esc(x.n)}<small>${otra?'⭐ Es de '+esc(otra):tiene?'➕ Poner':temp?'🔘 '+x.p:'🔒 En Navidad'}</small>`;
     d.onclick=()=>blTocaPieza(x); grid.append(d); });
   pz.append(grid); S.append(pz);
@@ -138,6 +138,7 @@ async function blTocaPieza(x){
   const p=BL.p; if(!BL.mine) return; const b=blDatos(p);
   const otra=deOtra(p,x); if(otra){ toast('Esa pieza es de '+otra+'. ¡Ve a ver su Belén!'); return; }
   if(!blTiene(p,x.id)){
+    if(x.regalo){ toast('Esa pieza solo la regala el calendario de Adviento'); return; }
     if(!paqActivo(NAV)){ toast('Las piezas se compran en Navidad'); return; }
     if(p.coins<x.p){ toast('Te faltan botones para «'+x.n+'». ¡Completa encargos!'); return; }
     const r=await say({face:'🌟',name:'Tu Belén',text:`¿Comprar «${x.n}» por ${x.p} botones? Luego podrás ponerla las veces que quieras.`,buttons:[{t:'No'},{t:'¡Sí!',cls:'primary'}],speak:false}); if(r!==1) return;

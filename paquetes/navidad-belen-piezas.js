@@ -186,4 +186,29 @@ const BL_PIEZAS=[
     blPersona(c,{ropa:'#fdfbf4',cinto:col||'#d9a441',pelo:'#f4c430',aureola:true,manos:[[12,-40],[16,-36]],atras(c){ for(const s of [-1,1]){ c.beginPath(); c.moveTo(s*4,-38); c.quadraticCurveTo(s*28,-64,s*24,-30); c.quadraticCurveTo(s*18,-24,s*5,-28); c.closePath(); c.fillStyle='#fff'; c.fill(); ol(c,1.6); } }},t); c.restore();
     c.save(); c.translate(26,-46); c.rotate(-0.15); blR(c,-4,-8,52,18,3,'#fffaf3',1.6); c.fillStyle='#8a5a36'; c.font='bold 12px Patrick Hand, cursive'; c.textAlign='center'; c.textBaseline='middle'; if(f){ c.translate(22,0); c.scale(-1,1); c.translate(-22,0); } c.fillText('¡Gloria!',22,1); c.restore(); }}
 ];
+/* ---- Piezas que solo regala el calendario de Adviento (regalo:1: no salen en la tienda hasta tenerlas) ---- */
+function blDuena(gr){ return (DB.profiles||[]).find(q=>q&&grupoDe(q)===gr)||null; }
+function blYo(c,gr,col,t){ // la niña vestida de pastorcita, con su pelo, su piel y el color de su ropa del pueblo
+  const q=blDuena(gr), L=q?lookOf(q):{hair:'#6b4226',style:'coletas',skin:'#ffdcc0',dress:'#e07a8a'}, pelo=L.hair, ropa=col||L.dress||'#e07a8a';
+  c.scale(0.88,0.88);
+  blPersona(c,{ropa,piel:L.skin,pelo,delantal:'#fffaf3',manos:[[-10,-28],[10,-28]],
+    atras(c){ const hy=-50; if(L.style==='coletas'){ for(const s of [-1,1]){ blE(c,s*12,hy+4,4,7,pelo,1.4,s*0.3); } }
+      else if(L.style==='melena'){ c.beginPath(); c.moveTo(-10,hy-2); c.quadraticCurveTo(-14,hy+14,-11,hy+18); c.lineTo(11,hy+18); c.quadraticCurveTo(14,hy+14,10,hy-2); c.closePath(); c.fillStyle=pelo; c.fill(); ol(c,1.4); }
+      else if(L.style==='mono'){ blE(c,0,hy-11,5.5,5,pelo,1.4); } },
+    frente(c){ blR(c,-9,-34,18,13,3,'#c0443d',1.6); c.fillStyle='#f4c430'; c.fillRect(-1.5,-34,3,13); c.fillRect(-9,-29,18,3); // un regalo para el Niño
+      c.save(); c.translate(0,-35); c.fillStyle='#f4c430'; c.beginPath(); c.ellipse(-3.5,0,3.5,2,0.4,0,TAU); c.ellipse(3.5,0,3.5,2,-0.4,0,TAU); c.fill(); ol(c,1); c.restore(); }},t);
+  const a=(Math.sin((t||0)*2.5)+1)/2; c.save(); c.globalAlpha=0.5+a*0.5; c.fillStyle='#f4c430'; c.beginPath(); for(let k=0;k<8;k++){ const r=k%2?1.3:3.6, an=k*Math.PI/4; c.lineTo(15+Math.cos(an)*r,-64+Math.sin(an)*r); } c.closePath(); c.fill(); c.restore();
+}
+BL_PIEZAS.push(
+  {id:'yo9',n:'¡Tú en el Belén!',g:'gente',p:20,regalo:1,para:'9',w:42,h:62,col:true,d(c,col,t){ blYo(c,'9',col,t); }},
+  {id:'yo6',n:'¡Tú en el Belén!',g:'gente',p:20,regalo:1,para:'6',w:42,h:62,col:true,d(c,col,t){ blYo(c,'6',col,t); }},
+  {id:'alcalde',n:'El alcalde de Villaovillo',g:'gente',p:20,regalo:1,w:52,h:84,d(c,col,t){
+    blPersona(c,{ropa:'#3b4a7a',piel:'#f5c8a0',pelo:'#4a3424',barba:'#5a3d2a',barbaL:8,sombrero:'#2c2c34',manos:[[-12,-26],[13,-36]],
+      frente(c){ c.save(); c.beginPath(); c.moveTo(-9,-41); c.lineTo(9,-41); c.lineTo(12,-8); c.lineTo(-12,-8); c.closePath(); c.clip(); c.strokeStyle='#f4c430'; c.lineWidth=5; c.beginPath(); c.moveTo(-10,-41); c.lineTo(10,-12); c.stroke(); c.strokeStyle='#e4574f'; c.lineWidth=2; c.stroke(); c.restore(); }},t);
+    c.save(); c.translate(-12,-24); c.rotate(Math.sin((t||0)*1.6)*0.08); // el farolillo
+    c.strokeStyle=OUT; c.lineWidth=1.4; c.beginPath(); c.moveTo(0,-2); c.lineTo(0,3); c.stroke();
+    const a=(Math.sin((t||0)*5)+1)/2; c.save(); c.globalAlpha=0.25+a*0.2; blE(c,0,12,13,13,'#ffe08a'); c.restore();
+    blR(c,-6,3,12,15,2,'#ffe7a0',1.6); c.fillStyle=`rgba(255,${150+a*60},60,.95)`; c.beginPath(); c.ellipse(0,12,2.4,3.6+a,0,0,TAU); c.fill();
+    blR(c,-7.5,1,15,3,1.4,'#2c2c34',1.2); blR(c,-7.5,17,15,3,1.4,'#2c2c34',1.2); c.restore(); }}
+);
 function blPieza(id){ return BL_PIEZAS.find(x=>x.id===id); }

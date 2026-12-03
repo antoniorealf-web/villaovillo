@@ -19,7 +19,7 @@ function advPuede(p){ return paqActivo(NAV)&&advPendiente(p)>0&&advListo(p)&&adv
 
 /* ---------- regalos ---------- */
 function advBotones(p,n,txt){ p.coins+=n; p.counters.earned=(p.counters.earned||0)+n; return {e:'🔘',t:(txt?txt+' ':'')+'¡'+n+' botones!'}; }
-function advPiezas(p,ids,txt){ const b=blDatos(p); const nuevas=ids.filter(i=>!b.own[i]&&blPieza(i)&&blPieza(i).p>0);
+function advPiezas(p,ids,txt){ const b=blDatos(p); const nuevas=ids.filter(i=>!b.own[i]&&blPieza(i)&&(blPieza(i).p>0||blPieza(i).regalo));
   if(!nuevas.length) return advBotones(p,10,'Ya tenías esas piezas del Belén, así que te toca:');
   nuevas.forEach(i=>b.own[i]=1); let extra='';
   if(!blTieneMesa(p)){ p.inv['fu_nav_belen']=(p.inv['fu_nav_belen']||0)+1; extra=' ¡Y la mesa para montarlo! Está en tu cesta.'; }
@@ -33,7 +33,7 @@ const ADV_REGALOS={
   5:p=>advPiezas(p,['buey','mula'],'¡El buey y la mula para tu Belén!'),
   6:p=>advBotones(p,10),
   7:p=>{ const R=roomOf(p); if(R.owned.nav_papel) return advBotones(p,10); R.owned.nav_papel=1; return {e:'🧱',t:'¡Papel pintado de Navidad! Cámbialo en tu casa, en «Papel de la pared».'}; },
-  8:p=>advPiezas(p,['angel'],'¡Un ángel para tu Belén!'),
+  8:p=>advPiezas(p,[grupoDe(p)==='9'?'yo9':'yo6'],'¡Tú, vestida de pastorcita, para tu Belén! Lleva un regalo para el Niño. Solo la tienes tú.'), // antes el ángel (cambiado el 3 dic 2026: ya lo habían comprado)
   9:p=>advMueble(p,'nav_pascua','¡Una flor de Pascua!'),
   10:p=>advBotones(p,15),
   11:p=>advPiezas(p,['pastor','oveja','oveja2'],'¡Un pastor con sus ovejas para tu Belén!'),
@@ -50,10 +50,10 @@ const ADV_REGALOS={
   20:p=>advPiezas(p,['fuego'],'¡El fuego de los pastores para tu Belén!'),
   21:p=>advBotones(p,20),
   22:p=>{ let hs=+today().slice(0,4); for(const ch of String(p.id)) hs=(hs*31+ch.charCodeAt(0))%100003; const n=5+Math.floor(seeded(hs)*26); return Object.assign(advBotones(p,n),{t:'🎟️ ¡Lotería de Villaovillo! Tu número ha salido premiado con '+n+' botones.'}); },
-  23:p=>advPiezas(p,['estrella'],'¡La estrella de Belén para el cielo de tu Belén!'),
+  23:p=>advPiezas(p,['alcalde'],'¡El alcalde de Villaovillo viene a tu Belén con su farolillo! No se vende en ninguna tienda.'), // antes la estrella (cambiado el 3 dic 2026)
   24:p=>advMueble(p,'nav_musica','🎶 ¡Feliz Nochebuena! Una caja de música que toca un villancico.')
 };
-const ADV_EMOJI=['','🌟','🔘','🧦','❓','🐂','🔘','🧱','👼','🌺','🔘','🐑','🐟','🎄','🧺','🔘','🧶','⭐','🔘','💚','🔥','🔘','🎟️','💫','🎶'];
+const ADV_EMOJI=['','🌟','🔘','🧦','❓','🐂','🔘','🧱','👧','🌺','🔘','🐑','🐟','🎄','🧺','🔘','🧶','⭐','🔘','💚','🔥','🔘','🎟️','🏮','🎶'];
 
 /* ---------- regalos nuevos: alfombra, caja de música, papel y pez ---------- */
 let ADV_SONANDO=0;

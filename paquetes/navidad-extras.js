@@ -45,7 +45,7 @@ async function navRoscon(){
   d.roscon=navTemp(); let r;
   const h=[...String(p.id)].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,+navTemp());
   if(seeded(h)<0.25){ p.coins+=5; r={e:'🫘',t:'¡Te ha tocado el haba! Dice la tradición que quien la encuentra paga el roscón del año que viene. 😄 Bruno te da 5 botones de consuelo.'}; }
-  else { const b=blDatos(p), faltan=BL_PIEZAS.filter(x=>x.p>0&&!x.para&&!b.own[x.id]);
+  else { const b=blDatos(p), faltan=BL_PIEZAS.filter(x=>x.p>0&&!x.para&&!x.regalo&&!b.own[x.id]);
     if(faltan.length){ const x=faltan[Math.floor(seeded(h+7)*faltan.length)]; b.own[x.id]=1; r={e:'🎁',t:'¡Sorpresa! Dentro había una figurita para tu Belén: «'+x.n+'».'}; }
     else { p.coins+=15; r={e:'🎁',t:'¡Sorpresa! Te ha tocado la sorpresa del roscón: 15 botones.'}; } }
   save('Roscón de Reyes'); updateHUD(); fanfare(); addNews(p,'👑','ha probado el roscón de Reyes');
