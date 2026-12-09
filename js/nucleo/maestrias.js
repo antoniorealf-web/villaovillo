@@ -27,13 +27,13 @@ let masteryQueue=[];
 function addMastery(p,a,n=1){
   p.mastery=p.mastery||{telar:0,pan:0,bib:0};
   const before=mLevel(p,a); p.mastery[a]=(p.mastery[a]||0)+n; const after=mLevel(p,a);
-  for(let l=before+1;l<=after;l++){ const c=5*l; p.coins+=c; p.counters.earned+=c; p.beads.push('c:'+MAST[a].e); masteryQueue.push([a,l]); addNews(p,MAST[a].e,`ha llegado a ${MAST[a].n} ${l}: ${MAST[a].t[l-1]}`); }
+  for(let l=before+1;l<=after;l++){ const c=5*l; p.coins+=c; p.counters.earned+=c; p.beads.push('c:'+MAST[a].e); masteryQueue.push([a,l]); addNews(p,MAST[a].e,`ha llegado a ${MAST[a].n} ${l}: ${MAST[a].t[l-1]}`); if(typeof obrasPlanoNuevo==='function') obrasPlanoNuevo(p,a,l); }
 }
 async function showRankUps(){
   while(masteryQueue.length){
     const [a,l]=masteryQueue.shift(), M=MAST[a]; sfxLevel();
     const un=mUnlockTxt(a,l); const nx=l<M.th.length?`Siguiente: ${M.t[l]} (${M.th[l]} ${M.u})`:'¡Has llegado a lo más alto!';
-    await say({center:true,html:`<div class="reward"><div style="font-size:60px">${M.e}</div><div style="font-size:26px;font-weight:800">¡${M.n} nivel ${l}: ${M.t[l-1]}!</div><div class="rw-items"><div class="rw-item">🔘 +${5*l} botones</div><div class="rw-item">${M.e} dije para tu pulsera</div>${un?`<div class="rw-item">🔓 ${un}</div>`:''}</div><div style="font-size:16px;color:var(--soft)">${nx}</div></div>`,buttons:[{t:'¡Bien!',cls:'primary'}]});
+    await say({center:true,html:`<div class="reward"><div style="font-size:60px">${M.e}</div><div style="font-size:26px;font-weight:800">¡${M.n} nivel ${l}: ${M.t[l-1]}!</div><div class="rw-items"><div class="rw-item">🔘 +${5*l} botones</div><div class="rw-item">${M.e} dije para tu pulsera</div>${un?`<div class="rw-item">🔓 ${un}</div>`:''}${typeof obraPlanoEn==='function'&&obraPlanoEn(a,l,P())?`<div class="rw-item">📐 ¡Lía ha dibujado un plano nuevo! Ve al Taller de obras</div>`:''}</div><div style="font-size:16px;color:var(--soft)">${nx}</div></div>`,buttons:[{t:'¡Bien!',cls:'primary'}]});
     speakAuto(`${M.n}, nivel ${l}: ${M.t[l-1]}`);
   }
 }
@@ -79,7 +79,9 @@ function renderMasteryTab(body,p){
   const g=el('div','medgrid');
   Object.entries(MAST).forEach(([a,M])=>{
     const l=mLevel(p,a), n=(p.mastery&&p.mastery[a])||0; const next=l<M.th.length?`${n} / ${M.th[l]} ${M.u} para «${M.t[l]}»`:'¡Nivel máximo!';
-    const un=Object.keys(MAST_UNLOCK[a]).map(lv=>`<div class="md">${+lv<=l?'✅':'🔒'} Nivel ${lv}: ${esc(mUnlockTxt(a,lv))}</div>`).join('');
+    const sorpresa=lv=>typeof obraPlanoEn==='function'&&obraPlanoEn(a,+lv,p); // los planos del Taller de obras son sorpresa
+    const lvs=[...new Set(Object.keys(MAST_UNLOCK[a]).map(Number).concat(typeof obrasNiveles==='function'?obrasNiveles(a).filter(x=>sorpresa(x)):[]))].sort((x,y)=>x-y);
+    const un=lvs.map(lv=>{ const t=[mUnlockTxt(a,lv)].filter(Boolean); if(sorpresa(lv)) t.push(lv<=l?'📐 Un plano para el Taller de obras':'📐 Lía tiene algo preparado…'); return `<div class="md">${lv<=l?'✅':'🔒'} Nivel ${lv}: ${esc(t.join(' · '))}</div>`; }).join('');
     const c=el('div','medal'); c.style.alignItems='flex-start';
     c.innerHTML=`<div class="me">${M.e}</div><div style="flex:1"><div class="mn">${M.n} · nivel ${l}</div><div class="md"><b>${M.t[l-1]}</b></div><div class="pbar"><i style="width:${Math.round(mProgress(p,a)*100)}%"></i></div><div class="md">${next}</div>${un}</div>`;
     g.append(c);

@@ -277,7 +277,7 @@ function drawVillage(){
   [['A',pA],['B',pB]].forEach(([k,pp])=>{ const [bx,by]=buzonPos(k); if(vis(bx,by)) E.push({y:by,d:()=>drawBuzon(c,bx,by,pp?pp.color:'#a89a86',!!pp&&mailCountOf(pp)>0,tGlobal)}); });
   E.push({y:B.plaza.y+20,d:()=>fountainX(c,B.plaza.x,B.plaza.y+10,st.lv)});
   FOREST.forEach(t=>{ if(AMPLIO&&t.x>1975) return; /* con la ampliación, la otra orilla tiene su propio bosque */ if(vis(t.x,t.y)) E.push({y:t.y,d:()=>t.k==='pine'?treePine(c,t.x,t.y,t.s,t.i):treeRound(c,t.x,t.y,t.s,t.i)}); });
-  TREE_SPOTS.slice(0,st.trees).forEach(([x,y],i)=>{ if(vis(x,y)) E.push({y,d:()=> i%3===2?bushX(c,x,y,true):treeRound(c,x,y,0.8,i,['#f29b38','#e4574f',null][i%3])}); });
+  TREE_SPOTS.slice(0,st.trees).forEach(([x,y],i)=>{ if(vis(x,y)&&!edPisa(x,y)) E.push({y,d:()=> i%3===2?bushX(c,x,y,true):treeRound(c,x,y,0.8,i,['#f29b38','#e4574f',null][i%3])}); });
   ROCKS.forEach(([x,y,s])=>{ if(AMPLIO&&x>1975) return; if(vis(x,y)) E.push({y,d:()=>rockX(c,x,y,s)}); });
   BUSHES.forEach(([x,y],i)=>{ if(vis(x,y)) E.push({y,d:()=>bushX(c,x,y,i%2===0)}); });
   BENCHES.forEach(([x,y])=>{ if(vis(x,y)) E.push({y,d:()=>benchX(c,x,y)}); });
@@ -304,8 +304,8 @@ function drawBuntingX(c){
 /* ---------- vecinos y movimiento ---------- */
 function setupNPCs(){
   const lv=townLv();
-  const list=(VISIT?[]:['alcalde']).concat(['rosa','tomas','coco','lia']); if(lv>=2) list.push('bruno'); // Lía está desde el principio: construye el puente if(lv>=3) list.push('nube','hilo');
-  const homes={alcalde:[1300,660],rosa:[760,880],tomas:[1520,640],coco:[1470,520],bruno:[1000,1390],lia:[1810,900],nube:[1620,1420],hilo:[1640,760]};
+  const list=(VISIT?[]:['alcalde']).concat(['rosa','tomas','coco','lia','rufo']); if(lv>=2) list.push('bruno'); // Lía está desde el principio: construye el puente if(lv>=3) list.push('nube','hilo');
+  const homes={alcalde:[1300,660],rosa:[760,880],tomas:[1520,640],coco:[1470,520],bruno:[1000,1390],lia:[1815,808],rufo:[1655,808],nube:[1620,1420],hilo:[1540,760]}; // Lía y Rufo, en la puerta del Taller de obras (desde el 9 dic 2026)
   npcs=list.map(k=>{ const old=npcs.find(n=>n.k===k&&n.home===homes[k]); return old||{k,x:homes[k][0],y:homes[k][1],tx:homes[k][0],ty:homes[k][1],home:homes[k],wait:Math.random()*3}; });
   butterflies=[]; const nb=lv>=2?lv*3:2; for(let i=0;i<nb;i++) butterflies.push({x:400+Math.random()*1400,y:300+Math.random()*1200,a:Math.random()*6,sp:0.5+Math.random()});
   if(!player.placed){ player.x=player.tx=1200; player.y=player.ty=920; player.path=[]; player.placed=true; }

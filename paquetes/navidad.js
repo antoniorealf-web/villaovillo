@@ -116,7 +116,7 @@ function navGorro(c,hx,hy,r){ // gorro rojo con borde y pompón blancos
   c.beginPath(); c.arc(hx+r*1.18,hy-r*1.55,Math.max(2.4,r*0.32),0,Math.PI*2); c.fillStyle='#fffaf3'; c.fill(); ol(c,1.4); }
 function navBufanda(c,sx,sy,w,col){ roundRect(c,sx-w,sy-2.6,2*w,5.2,2.6); c.fillStyle=col||'#2e9e5b'; c.fill(); ol(c,1.5);
   c.fillStyle='#fffaf3'; for(let x=sx-w+3;x<sx+w-2;x+=5) c.fillRect(x,sy-2,1.6,4); roundRect(c,sx+w*0.35,sy,4.5,9,2.2); c.fillStyle=col||'#2e9e5b'; c.fill(); ol(c,1.3); }
-const NAV_ROPA={rosa:{g:[0,-38,9]},tomas:{g:[0,-33,10]},coco:{g:[1,-40,6]},bruno:{b:[0,-21,11]},lia:{g:[0,-44,10],b:[0,-26,8]},nube:{b:[0,-21,10,'#d63a3a']},hilo:{g:[0,-48,12]},alcalde:{b:[0,-35,11,'#d63a3a']},sabina:{g:[0,-37,10]}};
+const NAV_ROPA={rosa:{g:[0,-38,9]},tomas:{g:[0,-33,10]},coco:{g:[1,-40,6]},bruno:{b:[0,-21,11]},lia:{g:[0,-44,10],b:[0,-26,8]},rufo:{b:[0,-25,10,'#d63a3a']},nube:{b:[0,-21,10,'#d63a3a']},hilo:{g:[0,-48,12]},alcalde:{b:[0,-35,11,'#d63a3a']},sabina:{g:[0,-37,10]}};
 function navAdorna(c,tipo,o){
   if(tipo==='arbol'){ [[0,-62,22],[-17,-44,18],[17,-46,18]].forEach(([x,y,r])=>navCapa(c,x,y,r)); return; }
   if(tipo==='pino'){ [[0,-20,30,30],[0,-42,25,28],[0,-62,19,26]].forEach(([tx,ty,hw,th],k)=>{ const sx=(o.sw||0)*(k+1)*0.4; c.save(); c.beginPath(); c.moveTo(tx-hw,ty); c.quadraticCurveTo(tx,ty+8,tx+hw,ty); c.lineTo(sx,ty-th); c.closePath(); c.clip();
@@ -128,6 +128,7 @@ function navAdorna(c,tipo,o){
   if(tipo==='buzon'){ c.fillStyle='#fbfdff'; c.beginPath(); c.ellipse(o.x,o.y-70,18,5,0,0,Math.PI*2); c.fill(); ol(c,1.2); return; }
   if(tipo==='fuente'){ const {x,y}=o; c.fillStyle='#fbfdff'; if(o.lv<2){ c.beginPath(); c.moveTo(x-30,y-46); c.lineTo(x,y-64); c.lineTo(x+30,y-46); c.quadraticCurveTo(x,y-52,x-30,y-46); c.fill(); }
     else { c.beginPath(); c.ellipse(x,y-52,18,5,0,0,Math.PI*2); c.fill(); } return; }
+  if(tipo==='chimenea'){ roundRect(c,o.x,o.y,o.w,8,4); c.fillStyle='#fbfdff'; c.fill(); ol(c,1.6); return; }
   if(tipo==='tejado'){ const {x,y,w,rh}=o;
     c.save(); roofPath(c,x,y,w,rh); c.clip(); c.fillStyle='#fbfdff'; c.beginPath(); c.moveTo(x-30,y-30); c.lineTo(x+w+30,y-30); const n=Math.max(5,Math.round(w/26)), sw=(w+40)/n;
     c.lineTo(x+w+20,y+rh*0.3); for(let i=n;i>0;i--) c.quadraticCurveTo(x-20+(i-0.5)*sw,y+rh*0.3+(i%2?12:6),x-20+(i-1)*sw,y+rh*0.3); c.closePath(); c.fill();

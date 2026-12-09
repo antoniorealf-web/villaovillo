@@ -40,7 +40,7 @@ function sfxStep(alt){ if(!sndCfg().sfx) return; const S=sndInit(); if(!S) retur
   const n=AC.createBufferSource(); n.buffer=S.noise; const bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=alt?520:430; bp.Q.value=1.2;
   const g=AC.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.09,t+0.008); g.gain.exponentialRampToValueAtTime(0.0001,t+0.07);
   n.connect(bp); bp.connect(g); g.connect(S.sfx); n.start(t,Math.random()*0.2); n.stop(t+0.09); }
-const NPC_VOICE={rosa:520,tomas:400,coco:690,bruno:200,lia:600,nube:760,hilo:330,alcalde:160,sabina:460};
+const NPC_VOICE={rosa:520,tomas:400,coco:690,bruno:200,lia:600,rufo:280,nube:760,hilo:330,alcalde:160,sabina:460};
 function npcVoice(k){ if(!sndCfg().sfx) return; const S=sndInit(); if(!S) return; const base=NPC_VOICE[k]||450, t=AC.currentTime+0.01;
   [[0,0.09,1,1.25],[0.11,0.16,1.3,0.95]].forEach(([dt,dur,a,b])=>{ const o=AC.createOscillator(); o.type=k==='hilo'?'square':'sawtooth';
     o.frequency.setValueAtTime(base*a,t+dt); o.frequency.exponentialRampToValueAtTime(base*b,t+dt+dur);

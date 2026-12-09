@@ -13,7 +13,8 @@ const NPCS = {
   tomas:{e:'🦔',n:'Tomás el erizo', hi:['Tengo pinchos, pero soy muy cariñoso.','Me encanta ordenar mis bellotas por colores.']},
   coco:{e:'🐔',n:'Coco la gallina', hi:['¡Me encantan los acertijos de colores!','Pásate por mi tienda, tengo cosas bonitas para tu jardín.']},
   bruno:{e:'🐻',n:'Bruno el oso', hi:['Este invierno voy a dormir calentito.','¿Has probado la miel con pan? ¡Mmm!']},
-  lia:{e:'🦦',n:'Lía la nutria', hi:['¡Me encanta nadar en el río!','Al otro lado del río pasan cosas misteriosas…']},
+  lia:{e:'🦦',n:'Lía la nutria', hi:['¡Me encanta nadar en el río!','Al otro lado del río pasan cosas misteriosas…','Ahora dibujo los planos del Taller de obras. ¡Rufo los construye!']},
+  rufo:{e:'🦫',n:'Rufo el castor', hi:['¡Hola! Soy Rufo, el maestro de obras. ¡Con troncos y botones se construye cualquier cosa!','Lía dibuja los planos y yo pongo los troncos. ¡Somos un gran equipo!','¿Sabías que los castores construimos presas en los ríos? ¡Somos ingenieros de la naturaleza!']},
   nube:{e:'🐰',n:'Nube la coneja', hi:['Salto, salto y vuelvo a saltar: ¡como un bucle!','Mis zanahorias crecen en filas perfectas.']},
   hilo:{e:'🤖',n:'Hilo el robot', hi:['Bip bip. Soy muy rápido… pero compruébame, ¿eh?','Algún día cuidaré un huerto al otro lado del río.']},
   alcalde:{e:'🧔',n:'Papá, el alcalde', hi:['¡Estoy muy orgulloso de lo que estás haciendo!','Mira tu buzón de vez en cuando: a veces te escribo.','Un buen tejedor no tiene prisa: mira, piensa y prueba.']}

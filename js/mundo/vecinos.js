@@ -60,6 +60,19 @@ const NPC_DRAW={
     ell(c,0,-28,6,4.5,'#e8c9a0',2); ell(c,0,-30,2.4,1.7,'#3a2a20',1.2);
     eyesN(c,-34,5,b,2,0); blushN(c,-29,8.5,0); smile(c,0,-27.5,1.6);
   },
+  rufo(c,t,mv,b){ // castor, maestro de obras: casco amarillo y cinturón de herramientas
+    c.save(); c.translate(-8,-6); c.rotate(mv?Math.sin(t*11)*0.12:Math.sin(t*2)*0.05); roundRect(c,-22,-5,20,11,5); c.fillStyle='#5a4a3a'; c.fill(); ol(c,2);
+    c.strokeStyle='#463828'; c.lineWidth=1; for(let i=-19;i<-4;i+=5){ c.beginPath(); c.moveTo(i,-4); c.lineTo(i,5); c.stroke(); } c.restore();
+    feetN(c,t,mv,'#5d3d22',6,5,3);
+    ell(c,0,-18,12,15,'#8a5a32'); ell(c,0,-16,7.5,10,'#d9b48a',2);
+    roundRect(c,-12,-14,24,5,2); c.fillStyle='#6b4a2e'; c.fill(); ol(c,1.6); c.font='8px serif'; c.textAlign='center'; c.textBaseline='alphabetic'; c.fillText('🔧',7,-9);
+    for(const s of [-1,1]) ell(c,s*9,-46,3,3,'#8a5a32',1.6);
+    ell(c,0,-37,12,10.5,'#8a5a32'); ell(c,0,-32,7.5,5.5,'#d9b48a',2);
+    c.fillStyle='#fff'; roundRect(c,-3,-30,6,6,1.5); c.fill(); ol(c,1.2); c.beginPath(); c.moveTo(0,-30); c.lineTo(0,-24); c.strokeStyle=OUT; c.lineWidth=1; c.stroke();
+    ell(c,0,-34.5,2.6,1.9,'#3a2a20',1.2);
+    eyesN(c,-39.5,4.8,b,1.9,0);
+    c.beginPath(); c.ellipse(0,-45,13,7.5,0,Math.PI,0); c.closePath(); c.fillStyle='#f4c430'; c.fill(); ol(c,2); roundRect(c,-15,-46,30,4,2); c.fillStyle='#e0a030'; c.fill(); ol(c,1.6);
+  },
   lia(c,t,mv,b){ // nutria
     const w=t*11;
     c.save(); c.translate(-6,-6); c.rotate(mv?Math.sin(w)*0.15:Math.sin(t*2)*0.06); c.beginPath(); c.moveTo(0,-3); c.quadraticCurveTo(-12,-2,-17,4); c.quadraticCurveTo(-10,4,0,3); c.closePath(); fillOl(c,'#7a5236',2); c.restore();
@@ -132,7 +145,7 @@ const NPC_DRAW={
     c.beginPath(); c.moveTo(-2,-25.5); c.lineTo(2,-25.5); c.lineTo(0,-22); c.closePath(); fillOl(c,'#e8892a',1.4);
   }
 };
-const NPC_SCALE={rosa:1.15,tomas:1.1,coco:1.1,bruno:1.15,lia:1.15,nube:1.1,hilo:1.15,alcalde:1.3,sabina:1.15};
+const NPC_SCALE={rosa:1.15,tomas:1.1,coco:1.1,bruno:1.15,lia:1.15,rufo:1.15,nube:1.1,hilo:1.15,alcalde:1.3,sabina:1.15};
 function blinkFor(k,t){ const off=(k.charCodeAt(0)*0.37)%3; return ((t+off)%3.4)>3.25; }
 function drawNPCFig(c,k,x,y,o){
   const t=o.t||0, mv=!!o.moving;
@@ -144,7 +157,7 @@ function drawNPCFig(c,k,x,y,o){
   adorna(c,'vecino',{k});
   c.restore();
 }
-const EMO2NPC={'🐑':'rosa','🦔':'tomas','🐔':'coco','🐻':'bruno','🦦':'lia','🐰':'nube','🤖':'hilo','🧔':'alcalde','🦉':'sabina'};
+const EMO2NPC={'🐑':'rosa','🦔':'tomas','🐔':'coco','🐻':'bruno','🦦':'lia','🦫':'rufo','🐰':'nube','🤖':'hilo','🧔':'alcalde','🦉':'sabina'};
 function npcIcon(k,size=56){
   const cv=document.createElement('canvas'), dpr=window.devicePixelRatio||1; cv.width=size*dpr; cv.height=size*dpr; cv.style.width=size+'px'; cv.style.height=size+'px'; cv.className='npcicon';
   const c=cv.getContext('2d'); c.scale(dpr*size/80,dpr*size/80);

@@ -17,6 +17,7 @@ function migrate(p){
   p.readExtra=p.readExtra||{date:'',coins:0}; // botones de repasos extra de la biblioteca hoy (tope 6)
   p.lec=p.lec||{}; p.lec.t=p.lec.t||{}; p.lec.rep=p.lec.rep||{date:'',n:0}; p.lec.cap=p.lec.cap||{date:'',coins:0}; // lecciones de la Biblioteca (temas, repasos y tope diario)
   p.paq=p.paq||{}; // datos de cada niña dentro de cada paquete (paqDatosNina); nunca se borran
+  p.obras=p.obras||{a:{}}; p.obras.a=p.obras.a||{}; // Taller de obras: botones que ha puesto en cada obra (desde el 9 dic 2026)
   p.xp=p.xp||0; p.rank=p.rank||0; p.days=p.days||{last:null,streak:0,best:0,count:0};
   p.counters=Object.assign({encargos:Object.keys(p.done||{}).length,firstTry:0,hiloRight:0,bloomed:0,water:0,tasks:0,designs:0,earned:p.coins||0,retos:0},p.counters||{});
   p.medals=p.medals||{}; p.bloomedKinds=p.bloomedKinds||{}; p.gardenRows=p.gardenRows||4;
