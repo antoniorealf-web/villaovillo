@@ -152,6 +152,10 @@ async def main(path):
         b = await pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         fallos = await partidas_antiguas(b, path) + await paseo_alcalde(b, path) + await dos_tablets(b, path)
         await b.close()
+    import subprocess  # temas de la Biblioteca bien escritos (pruebas/temas.js)
+    r = subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'temas.js')], capture_output=True, text=True)
+    print('✅' if r.returncode == 0 else '❌', 'Temas de la Biblioteca bien escritos')
+    if r.returncode != 0: fallos += ['Temas: ' + x for x in r.stdout.strip().splitlines()]
     if fallos:
         print('\nFALLOS:'); [print(' -', f) for f in fallos]; sys.exit(1)
     print('\nTodas las reglas se cumplen.')

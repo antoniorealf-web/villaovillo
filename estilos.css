@@ -423,3 +423,21 @@ textarea.code{width:100%;height:120px;font-family:monospace;font-size:12px;borde
 .ob-top{display:flex;gap:12px;align-items:center}.ob-info{flex:1;min-width:0}.ob-nom{font-weight:800;font-size:19px}
 .ob-mini{width:90px;height:70px;flex:none}.ob-grande{width:100%;max-width:380px;aspect-ratio:380/270;display:block;margin:6px auto}
 .ob-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+
+/* Biblioteca: tipos de pregunta nuevos */
+.pq-ayuda{margin:6px 0 2px;font-size:17px}
+.mchoices .pq-marca{text-align:left}.mchoices .pq-marca.on{background:#dff3d8;outline:3px solid #5cb85c}
+.mchoices .pq-ok{flex-basis:100%;max-width:280px}
+.pq-par{display:flex;gap:18px;width:100%}.pq-col{flex:1;display:flex;flex-direction:column;gap:8px}
+.mchoices .pq-item{font-size:19px;text-align:left}.mchoices .pq-item.cog{outline:4px solid #f4c430}
+.pq-hilo{display:flex;gap:10px;align-items:center;margin-top:6px}
+.pq-texto{background:#fffaf1;border:3px solid var(--line);border-radius:16px;padding:12px 14px;font-size:21px;line-height:1.9;width:100%}
+.pq-frase{background:none;border:none;padding:2px 4px;margin:0 2px;border-radius:8px;font:inherit;text-align:left;border-bottom:3px dotted #c9b48f}
+.pq-frase:active,.pq-frase:hover{background:#fde9b0}
+.pq-hueco{display:inline-block;min-width:80px;margin:0 4px;padding:0 10px;border:3px dashed #8a6a4a;border-radius:10px;background:#fff;font:inherit;font-weight:800;color:#3d6fc4}
+.pq-hueco.lleno{border-style:solid;background:#e4efff}
+.pq-banco{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;width:100%}
+.pq-cajas{display:flex;flex-direction:column;gap:8px;width:100%}
+.pq-fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fffaf1;border:2px solid var(--line);border-radius:14px;padding:6px 10px}
+.pq-cosa{flex:1 1 160px;font-size:19px;font-weight:700}
+.mchoices .pq-caja{font-size:16px;padding:6px 12px;min-height:40px}.mchoices .pq-caja.on{background:#4a8fdc;color:#fff}

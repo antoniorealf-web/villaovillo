@@ -35,7 +35,7 @@ Lo que cambia a menudo vive en dos docs, no aquí: las reglas y decisiones (tema
 | `contenido/cuadernos.js` | Cuadernos de repaso antiguos de la Biblioteca (`window.CUADERNOS`) |
 | `contenido/temas/` | Temas de la Biblioteca con libro y lecciones (`window.TEMAS`, uno por archivo) |
 | `herramientas/version.py` | Pone el número de versión en todo lo que carga `index.html` y comprueba que no falta ni sobra ningún archivo |
-| `pruebas/` | Pruebas automáticas: `reglas.py` (las reglas que nunca se rompen), `recorrido.py`, `equivalencia.py`, `pueblo_equiv.py`, `revision.py` y `sin_conexion.py`; `partidas/` guarda partidas de versiones antiguas (`hacer_partida.py`) |
+| `pruebas/` | Pruebas automáticas: `reglas.py` (las reglas que nunca se rompen; también llama a `temas.js`, el revisor de los temas de la Biblioteca), `recorrido.py`, `equivalencia.py`, `pueblo_equiv.py`, `revision.py` y `sin_conexion.py`; `partidas/` guarda partidas de versiones antiguas (`hacer_partida.py`) |
 | `config.js` | URL del Apps Script de la nube (vacía mientras no esté instalada) |
 | `panel.html` | Redirige a `?alcalde` (el panel antiguo; se conserva para los favoritos) |
 | `manifest-alcalde.webmanifest` | Ficha para instalar el alcalde a distancia en el móvil («Alcalde», abre `?alcalde`) |
@@ -112,13 +112,15 @@ Lo que cambia a menudo vive en dos docs, no aquí: las reglas y decisiones (tema
 
 Todo tema nuevo de la Biblioteca es una **lección** (no un cuaderno): un archivo por tema en `contenido/temas/<asignatura-tema>.js` que hace `window.TEMAS.push({...})`, cargado en `index.html` después de `contenido/cuadernos.js` (ejemplos: `figuras.js`, `democracia.js`, `egipcios.js`). El motor está en `js/zonas/lecciones.js`.
 
-- Formato: `{id:'asignatura-tema', para:'6'|'9'|nombre, lang?:'ca', emoji, asignatura, titulo, libro:[{h, html}], preguntas:[{v:[3 formas]}]}`. Cada forma es una pregunta normal (`opcion`, `vf`, `ordenar`), con `exp` y `vis` (dibujo SVG) opcionales. El `id` no se cambia nunca.
+- Formato: `{id:'asignatura-tema', para:'6'|'9'|nombre, lang?:'ca', emoji, asignatura, titulo, libro:[{h, html}], preguntas:[{v:[3 formas]}]}`. Cada forma es una pregunta (`opcion`, `vf`, `ordenar` o uno de los tipos nuevos), con `exp` y `vis` (dibujo SVG) opcionales. El `id` no se cambia nunca.
+- Tipos nuevos (desde el 9 dic 2026, `js/zonas/preguntas.js`, `PQ_TIPOS`; en un tema se escriben con los atajos `T`, `PA`, `ER`, `CA`, `HU`): `{t:'todas', q, opts, a:[…]}` (marca todas las buenas; en lecciones dice cuántas, en repasos no), `{t:'parejas', q, pares:[[izq,der]…]}` (3-5), `{t:'error', q, frases:[…], mal:i, exp}` («¿Dónde se equivoca Hilo?»), `{t:'cajas', q, cajas:[2-3], items:[[texto, caja]…]}` y `{t:'huecos', q, texto:'…___…', a:[…], banco:[…con alguna de sobra]}`. Un fallo a la primera limpia la respuesta y deja otro intento (no cuenta como acierto).
+- Cómo se escriben (Instrucciones vivas): V/F con un 40-50 % de verdaderas (la falsa cambia un solo dato clave); en opción, 4 opciones para el grupo 9, de largo parecido, y la buena como la más larga como mucho 1 de cada 4; por tema, unas 4 de opción, 2 V/F, 1 ordenar y 3 de los tipos nuevos. `node pruebas/temas.js -v` lo comprueba (los temas de antes del 9 dic están en `ANTIGUOS` y solo se revisa que estén bien hechos).
 - Lo que se guarda de cada tema en `p.lec.t[id]`: `dias` (rondas perfectas), `ap`, `hoy` y, desde el 20 nov 2026, `tot` (hechas y a la primera), `q[i]` (por pregunta: veces, a la primera, última bien) y `r` (últimas rondas). Lo apunta `lecApunta` al terminar cada ronda; la ficha del alcalde (`fichaBiblio`) y el informe lo enseñan, y `lecCuesta` saca las que se le resisten.
 - **10 preguntas × 3 formas** (la misma pregunta dicha de otra manera, para que no se aprenda la frase de memoria). El **libro** explica todo lo que se pregunta, con dibujos hechos por código cuando ayuden.
 - Reglas (decididas el 18 nov 2026): ronda de 6 preguntas distintas; acierto = a la primera. 6/6 → 12 botones; 4-5 → 4; ≤3 → nada, se le enseñan los fallos y se le ofrece el libro. Si no hace 6/6, un segundo intento ese día; con 6/6 no hay más ese día. **Aprendido** = 2 rondas perfectas en días distintos (se acumulan); después solo sale en los **repasos** (6 preguntas de los temas aprendidos; 6/6 → 3, 4-5 → 1; 2 repasos al día). Tope de 24 botones al día en la Biblioteca. Maestría: 1 por acierto, solo en el primer intento del día de cada tema.
 - **Idioma: español siempre**, salvo que Antonio diga expresamente otro. En valenciano se pone `lang:'ca'` (los botones Verdadero/Falso y la voz pasan a valenciano/catalán si la tablet tiene esa voz).
 - Grupo 6: frases cortas, 3 opciones. Grupo 9: 3-4 opciones y alguna pregunta de «por qué».
-- Antes de subirlo: comprueba que cada respuesta está entre sus opciones y prueba el libro y una ronda en el catálogo (`?prueba#catalogo`).
+- Antes de subirlo: `node pruebas/temas.js -v` en verde y prueba el libro y una ronda en el catálogo (`?prueba#catalogo`).
 
 ## Libros por capítulos (lectura)
 

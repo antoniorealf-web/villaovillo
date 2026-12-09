@@ -7,6 +7,7 @@
 window.TEMAS=window.TEMAS||[];
 (function(){
 const o=(q,opts,a,exp,vis)=>({t:'opcion',q,opts,a,exp,vis}), v=(q,a,exp,vis)=>({t:'vf',q,a,exp,vis}), ord=(q,items,exp)=>({t:'ordenar',q,items,exp});
+const T=(q,opts,a,exp)=>({t:'todas',q,opts,a,exp}), PA=(q,pares,exp)=>({t:'parejas',q,pares,exp}), ER=(q,frases,mal,exp)=>({t:'error',q,frases,mal,exp}), CA=(q,cajas,items,exp)=>({t:'cajas',q,cajas,items,exp}), HU=(q,texto,a,banco,exp)=>({t:'huecos',q,texto,a,banco,exp});
 const cen=s=>`<div style="text-align:center;margin:8px 0">${s}</div>`;
 
 // Esquema: eleccions → Parlament → president → ministres.
@@ -78,42 +79,42 @@ window.TEMAS.push({
       • Els tres poders: legislatiu (Corts, fan les lleis), executiu (Govern, les aplica) i judicial (jutges).</p>`}
   ],
   preguntas:[
-    {v:[o('Per a què necessiten organitzar-se els països?',['Per a funcionar bé i defensar els drets dels ciutadans','Per a tindre més festes','Perquè ho mana un altre país'],'Per a funcionar bé i defensar els drets dels ciutadans'),
-        o('Espanya és un Estat democràtic. Què vol dir?',['Que els ciutadans trien els representants que els governen','Que mana una sola persona per sempre','Que no hi ha lleis'],'Que els ciutadans trien els representants que els governen'),
-        v('En un Estat democràtic, els ciutadans trien els seus representants votant.',true)]},
-    {v:[o('Espanya és una monarquia parlamentària. Qui és el cap de l\'Estat?',['El rei','El president del Govern','El Defensor del Poble'],'El rei'),
-        v('A Espanya el rei és el cap de l\'Estat, però no governa.',true),
-        o('En una monarquia parlamentària, qui fa les lleis?',['El Parlament','El rei tot sol','Els ministres'],'El Parlament','I el Govern les executa (les posa en marxa).')]},
-    {v:[o('Des de quin any és rei Felip VI?',['1978','2014','2026'],'2014',null,corona),
-        o('Què va fer Joan Carles I en 2014?',['Va abdicar: va deixar de ser rei','Va guanyar unes eleccions','Es va fer president'],'Va abdicar: va deixar de ser rei'),
-        o('Què vol dir «abdicar»?',['Que un rei o una reina deixa el seu càrrec','Que un rei puja al tron','Que es fan eleccions'],'Que un rei o una reina deixa el seu càrrec')]},
-    {v:[o('Qui és l\'hereva de la corona d\'Espanya?',['La princesa Leonor','La presidenta del Senat','Qualsevol persona que guanye les eleccions'],'La princesa Leonor'),
-        o('Per què la princesa Leonor serà reina algun dia?',['Perquè el títol de rei és hereditari: passa de pares a fills','Perquè la voten als 18 anys','Perquè ho decidix el Senat'],'Perquè el títol de rei és hereditari: passa de pares a fills',null,corona),
+    {v:[o('Per a què necessiten organitzar-se els països?',['Per a funcionar bé','Per a tindre més dies de festa','Perquè ho mana un altre país','Per a guanyar més partits de futbol'],'Per a funcionar bé','I per a defensar els drets dels ciutadans i aconseguir el seu benestar.'),
+        o('Espanya és un Estat democràtic. Què vol dir?',['Els ciutadans trien qui governa','Mana una sola persona per sempre','No hi ha cap llei ni cap norma','Governen els que tenen més diners'],'Els ciutadans trien qui governa'),
+        HU('Completa la frase.','Espanya és un Estat ___: a les eleccions poden votar les persones majors de ___ anys.',['democràtic','18'],['democràtic','absolut','18','12'])]},
+    {v:[o('Espanya és una monarquia parlamentària. Qui és el cap de l\'Estat?',['El rei','El president del Govern','El Defensor del Poble','La presidenta del Senat'],'El rei'),
+        v('A Espanya el rei és el cap de l\'Estat i també governa el país.',false,'És el cap de l\'Estat, però no governa.'),
+        PA('Uneix cada part amb el que fa.',[['El rei','És el cap de l\'Estat'],['El Parlament','Fa les lleis'],['El Govern','Executa les lleis']])]},
+    {v:[o('Des de quin any és rei Felip VI?',['1978','2014','2026','1812'],'2014',null,corona),
+        o('Què va fer Joan Carles I en 2014?',['Va abdicar','Va guanyar unes eleccions','Es va fer president del Govern','Se\'n va anar a viure a França'],'Va abdicar','Va deixar de ser rei perquè ell ho va decidir.'),
+        o('Què vol dir «abdicar»?',['Un rei deixa el seu càrrec','Un rei puja al tron per primera vegada','Es fan eleccions al Congrés','El rei visita una comunitat'],'Un rei deixa el seu càrrec')]},
+    {v:[o('Qui és l\'hereva de la corona d\'Espanya?',['La princesa Leonor','La presidenta del Senat','Qui guanye les eleccions','La ministra d\'Educació'],'La princesa Leonor'),
+        o('Per què la princesa Leonor serà reina algun dia?',['El títol de rei és hereditari','La votaran quan complisca 18 anys','Ho decidirà el Senat en una votació','Ho tria cada comunitat autònoma'],'El títol de rei és hereditari','Passa de pares a fills.'),
         v('A Espanya el rei es tria en unes eleccions cada quatre anys.',false,'El títol de rei és hereditari: passa de pares a fills.')]},
-    {v:[o('Quines dues parts formen les Corts Generals?',['El Congrés dels Diputats i el Senat','El rei i la princesa','L\'ajuntament i la Moncloa'],'El Congrés dels Diputats i el Senat'),
-        o('Cada quants anys hi ha eleccions generals?',['Cada any','Cada 4 anys','Cada 10 anys'],'Cada 4 anys'),
-        o('Com es diu un polític que forma part d\'un Parlament?',['Parlamentari o parlamentària','Ministre','Rei'],'Parlamentari o parlamentària')]},
-    {v:[o('Què fa el Senat?',['Representa els territoris d\'Espanya i revisa les lleis','Jutja els que no complixen les lleis','Tria el rei'],'Representa els territoris d\'Espanya i revisa les lleis'),
-        o('On es debaten i s\'aproven les lleis?',['En el Congrés dels Diputats','En el Palau de la Moncloa','En les ONG'],'En el Congrés dels Diputats'),
+    {v:[o('Quines dues parts formen les Corts Generals?',['El Congrés i el Senat','El rei i la princesa','L\'ajuntament i la Moncloa','El Govern i els ministres'],'El Congrés i el Senat'),
+        o('Cada quants anys hi ha eleccions generals?',['Cada any','Cada 4 anys','Cada 10 anys','Cada 2 anys'],'Cada 4 anys'),
+        HU('Completa la frase.','Les Corts Generals són el ___ dels Diputats, amb ___ diputats, i el Senat.',['Congrés','350'],['Congrés','Palau','350','176'])]},
+    {v:[CA('Congrés o Senat?',['Congrés','Senat'],[['350 diputats',0],['Es debaten i aproven les lleis',0],['Representa els territoris',1],['Revisa les lleis',1],['Senadors i senadores',1]]),
+        o('On es debaten i s\'aproven les lleis?',['En el Congrés','En el Palau de la Moncloa','En les ONG de tot Espanya','En el Palau Reial'],'En el Congrés'),
         v('El Congrés i el Senat supervisen el que fa el Govern.',true,'Supervisar vol dir vigilar que ho fa bé.')]},
-    {v:[o('Qui formen el Govern?',['El president o la presidenta i els ministres','El rei i la princesa','Els senadors'],'El president o la presidenta i els ministres'),
-        o('Qui nomena els ministres?',['El president o la presidenta del Govern','Els ciutadans votant','El Senat'],'El president o la presidenta del Govern','Per exemple, el ministre o la ministra d\'Educació o de Sanitat.'),
-        o('On viu el president del Govern?',['En el Palau de la Moncloa','En el Senat','En el Congrés'],'En el Palau de la Moncloa')]},
-    {v:[o('Qui tria el president o la presidenta del Govern?',['Els parlamentaris (els diputats del Congrés)','El rei tot sol','Els ministres'],'Els parlamentaris (els diputats del Congrés)'),
-        o('Davant de qui jura el seu càrrec el president del Govern?',['Davant del rei','Davant dels ministres','Davant de l\'alcalde'],'Davant del rei'),
+    {v:[o('Qui formen el Govern?',['El president i els ministres','El rei i la princesa','Els senadors i les senadores','Els alcaldes de cada poble'],'El president i els ministres'),
+        o('Qui nomena els ministres?',['El president del Govern','Els ciutadans votant','El Senat en una votació','La princesa Leonor'],'El president del Govern','Per exemple, el ministre o la ministra d\'Educació o de Sanitat.'),
+        T('Quins són ministeris del Govern?',['Sanitat','Educació','Agricultura i Pesca','Afers Estrangers','Joguets i Llepolies'],['Sanitat','Educació','Agricultura i Pesca','Afers Estrangers'])]},
+    {v:[o('Qui tria el president o la presidenta del Govern?',['Els diputats del Congrés','El rei tot sol, quan vol','Els ministres de l\'any anterior','Els xiquets de les escoles'],'Els diputats del Congrés'),
+        ER('On s\'equivoca Hilo?',['El president el trien els parlamentaris.','Jura el seu càrrec davant del rei.','Viu al Palau Reial, al costat del rei.','Després nomena els ministres.'],2,'Viu al Palau de la Moncloa, a Madrid.'),
         ord('Ordena l\'esquema: com arribem a tindre Govern?',['Eleccions','Parlament','President o presidenta','Ministres'],'Votem → el Parlament tria el president → el president nomena els ministres.')]},
-    {v:[o('Què és un escó?',['El lloc que ocupa un diputat o una diputada al Congrés','Una papereta de vot','Un tipus de llei'],'El lloc que ocupa un diputat o una diputada al Congrés'),
-        o('Quants escons calen per a tindre majoria absoluta en el Congrés?',['100','176','350'],'176','És la meitat de 350 més un.',majoria),
-        o('Per què la majoria absoluta és 176 i no 175?',['Perquè cal més de la meitat de 350, i la meitat és 175','Perquè el rei en té un','Perquè 176 és un número de sort'],'Perquè cal més de la meitat de 350, i la meitat és 175',null,majoria)]},
-    {v:[o('En les eleccions del 29 de novembre de 2026, cap partit va traure 176 escons. Què han de fer els partits?',['Negociar i buscar suports per a formar Govern','Res: mana el que en té més','Demanar al rei que governe ell'],'Negociar i buscar suports per a formar Govern'),
-        o('Què vol dir que la participació va ser del 79,5 %?',['Que van votar quasi 8 de cada 10 persones que podien','Que van guanyar 79 partits','Que hi ha 79 diputats'],'Que van votar quasi 8 de cada 10 persones que podien'),
+    {v:[o('Què és un escó?',['El seient d\'un diputat','Una papereta de vot','Un tipus de llei nova','Una moneda antiga d\'Espanya'],'El seient d\'un diputat','El lloc que ocupa un diputat o una diputada al Congrés.'),
+        o('Quants escons calen per a tindre majoria absoluta en el Congrés?',['100','176','350','175'],'176','És la meitat de 350 més un.',majoria),
+        o('Per què la majoria absoluta és 176 i no 175?',['Cal més de la meitat','El rei també té un escó','176 és un número de sort','Hi ha un diputat que no vota mai'],'Cal més de la meitat','La meitat de 350 és 175; cal un més.',majoria)]},
+    {v:[o('En les eleccions del 29 de novembre de 2026, cap partit va traure 176 escons. Què han de fer els partits?',['Negociar i buscar suports','Res: mana el que en té més','Demanar al rei que governe ell','Tornar a votar l\'endemà mateix'],'Negociar i buscar suports','Per a formar Govern.'),
+        o('Què vol dir que la participació va ser del 79,5 %?',['Van votar quasi 8 de cada 10','Van guanyar 79 partits diferents','Hi ha 79 diputats al Congrés','Van votar només 79 persones'],'Van votar quasi 8 de cada 10','De les persones que podien votar.'),
         v('Si en dos mesos des de la primera votació ningú guanya la investidura, es tornen a fer eleccions.',true)]},
     {v:[ord('Ordena el que passa després de les eleccions.',['Els partits negocien i busquen suports','El rei escolta els partits i proposa un candidat','El Congrés vota la investidura','El rei nomena el president o la presidenta']),
-        o('En la primera votació d\'investidura, quants vots a favor calen?',['176','Més vots a favor que en contra','350'],'176'),
-        o('Si en la primera votació no n\'hi ha prou, què cal en la segona, 48 hores després?',['Més vots a favor que en contra','350 vots','Que vote el rei'],'Més vots a favor que en contra')]},
-    {v:[o('En quantes comunitats autònomes es dividix Espanya?',['17, i 2 ciutats autònomes','50 províncies i res més','3'],'17, i 2 ciutats autònomes','Les ciutats autònomes són Ceuta i Melilla.'),
-        o('Com es diuen les normes més importants de cada comunitat autònoma?',['Estatut d\'Autonomia','Reglament de l\'escola','Corts Generals'],'Estatut d\'Autonomia'),
-        o('Quina és la nostra comunitat autònoma?',['La Comunitat Valenciana','Catalunya','Andalusia'],'La Comunitat Valenciana')]}
+        PA('Uneix cada votació d\'investidura amb el que cal.',[['Primera votació','176 vots a favor'],['Segona votació (48 hores després)','Més vots a favor que en contra'],['Dos mesos sense guanyador','Noves eleccions']]),
+        v('En la segona votació d\'investidura també calen 176 vots a favor.',false,'N\'hi ha prou amb més vots a favor que en contra.')]},
+    {v:[o('En quantes comunitats autònomes es dividix Espanya?',['17','50','3','12'],'17','I 2 ciutats autònomes: Ceuta i Melilla.'),
+        o('Com es diuen les normes més importants de cada comunitat autònoma?',['Estatut d\'Autonomia','Reglament de l\'escola','Corts Generals d\'Espanya','Llibre de la Moncloa'],'Estatut d\'Autonomia'),
+        T('Què és cert de les comunitats autònomes?',['N\'hi ha 17','Cada una té el seu Estatut','La nostra és la Comunitat Valenciana','Ceuta i Melilla són comunitats autònomes','Cada una té el seu rei'],['N\'hi ha 17','Cada una té el seu Estatut','La nostra és la Comunitat Valenciana'],'Ceuta i Melilla són ciutats autònomes.')]}
   ]
 });
 })();

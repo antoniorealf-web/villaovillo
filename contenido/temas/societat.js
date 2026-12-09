@@ -5,6 +5,7 @@
 window.TEMAS=window.TEMAS||[];
 (function(){
 const o=(q,opts,a,exp,vis)=>({t:'opcion',q,opts,a,exp,vis}), v=(q,a,exp,vis)=>({t:'vf',q,a,exp,vis}), ord=(q,items,exp)=>({t:'ordenar',q,items,exp});
+const T=(q,opts,a,exp)=>({t:'todas',q,opts,a,exp}), PA=(q,pares,exp)=>({t:'parejas',q,pares,exp}), ER=(q,frases,mal,exp)=>({t:'error',q,frases,mal,exp}), CA=(q,cajas,items,exp)=>({t:'cajas',q,cajas,items,exp}), HU=(q,texto,a,banco,exp)=>({t:'huecos',q,texto,a,banco,exp});
 const cen=s=>`<div style="text-align:center;margin:8px 0">${s}</div>`;
 
 // Els valors de la Constitució, com etiquetes de colors.
@@ -63,42 +64,42 @@ window.TEMAS.push({
       • El Defensor del Poble defensa els nostres drets. Està a Madrid.</p>`}
   ],
   preguntas:[
-    {v:[o('Què és la societat?',['Un grup de persones que conviuen amb normes comunes i s\'ajuden','Un edifici on es fan les lleis','Una persona que viu sola'],'Un grup de persones que conviuen amb normes comunes i s\'ajuden'),
-        v('La societat és un grup de persones que conviuen sota unes normes comunes i s\'ajuden.',true),
-        o('Quin avantatge té viure en societat?',['Ens ajudem i ens repartim les feines','Ningú ens diu res','Tenim més joguets'],'Ens ajudem i ens repartim les feines')]},
+    {v:[o('Què és la societat?',['Persones que conviuen i s\'ajuden','Un edifici on es fan les lleis','Una persona que viu sola en una illa','Una botiga molt gran de la ciutat'],'Persones que conviuen i s\'ajuden','Conviuen sota unes normes comunes.'),
+        v('Una persona que viu tota sola en una illa forma una societat.',false,'La societat és un grup de persones que conviuen i s\'ajuden.'),
+        T('Quins avantatges té viure en societat?',['Ens ajudem','Ens repartim les feines','Aprenem els uns dels altres','Ningú ens diu mai res','Tenim més joguets'],['Ens ajudem','Ens repartim les feines','Aprenem els uns dels altres'])]},
     {v:[o('Quin d\'estos és un valor que apareix en la Constitució?',['La solidaritat','La riquesa','La velocitat','La força'],'La solidaritat',null,valors),
-        o('On estan escrits els valors per a viure en societat?',['En la Constitució','En el menú del menjador','En el diari'],'En la Constitució'),
-        v('La llibertat, la justícia i la igualtat són valors de la Constitució.',true,null,valors)]},
-    {v:[o('Què vol dir el valor de la «solidaritat»?',['Ajudar els qui ho necessiten','Fer-ho tot tot sol','Guanyar sempre'],'Ajudar els qui ho necessiten'),
-        o('Què vol dir el valor de la «igualtat»?',['Que totes les persones tenim els mateixos drets','Que tots hem de vestir igual','Que tots hem de pensar el mateix'],'Que totes les persones tenim els mateixos drets'),
-        o('«Respecte a les diferents idees polítiques» vol dir...',['Que cadascú pot pensar diferent i l\'hem de respectar','Que tots hem de votar el mateix','Que no es pot parlar de política'],'Que cadascú pot pensar diferent i l\'hem de respectar')]},
-    {v:[o('En l\'època dels teus besavis, què havien de fer les dones per a obrir un compte en el banc?',['Demanar permís','Res, igual que ara','Anar a Madrid'],'Demanar permís','Hui dones i homes tenim els mateixos drets.'),
+        o('On estan escrits els valors per a viure en societat?',['En la Constitució','En el menú del menjador','En el diari de cada dia','En el llibre de mates'],'En la Constitució'),
+        T('Quins són valors de la Constitució?',['La llibertat','La justícia','La igualtat','La riquesa','Guanyar sempre'],['La llibertat','La justícia','La igualtat'])]},
+    {v:[PA('Uneix cada valor amb el que vol dir.',[['Solidaritat','Ajudar els qui ho necessiten'],['Igualtat','Tots tenim els mateixos drets'],['Llibertat','Poder pensar i triar'],['Respecte a les idees','Cadascú pot pensar diferent']]),
+        o('Què vol dir el valor de la «igualtat»?',['Tots tenim els mateixos drets','Tots hem de vestir igual cada dia','Tots hem de pensar el mateix sempre','Tots hem de viure en la mateixa casa'],'Tots tenim els mateixos drets'),
+        o('«Respecte a les diferents idees polítiques» vol dir...',['Cadascú pot pensar diferent','Tots hem de votar el mateix partit','No es pot parlar mai de política','Només pensa bé qui governa'],'Cadascú pot pensar diferent','I hem de respectar-ho.')]},
+    {v:[o('En l\'època dels teus besavis, què havien de fer les dones per a obrir un compte en el banc?',['Demanar permís','Res, igual que ara','Anar fins a Madrid','Pagar una moneda d\'or'],'Demanar permís','Hui dones i homes tenim els mateixos drets.'),
         v('Hui les dones i els homes tenim els mateixos drets.',true),
         v('En l\'època dels besavis, quasi totes les dones treballaven fora de casa.',false,'Al contrari: molt poques dones treballaven.')]},
-    {v:[o('Fins a quina edat és obligatòria l\'educació a Espanya?',['Fins als 12 anys','Fins als 16 anys','Fins als 18 anys'],'Fins als 16 anys'),
-        o('Abans, per què molts xiquets i xiquetes deixaven d\'estudiar?',['Per a treballar i ajudar la família amb diners','Perquè no hi havia llibres','Perquè l\'escola era a la nit'],'Per a treballar i ajudar la família amb diners'),
-        v('Abans, molts xiquets deixaven l\'escola per a treballar.',true)]},
-    {v:[o('Com han canviat les famílies?',['Tenen menys fills i n\'hi ha de moltes formes','Tenen més fills que mai','Ja no hi ha famílies'],'Tenen menys fills i n\'hi ha de moltes formes'),
-        o('Des de quin any és possible el divorci a Espanya?',['1812','1981','2014'],'1981'),
+    {v:[o('Fins a quina edat és obligatòria l\'educació a Espanya?',['Fins als 12 anys','Fins als 16 anys','Fins als 18 anys','Fins als 10 anys'],'Fins als 16 anys'),
+        o('Abans, per què molts xiquets i xiquetes deixaven d\'estudiar?',['Per a treballar i ajudar la família','Perquè no hi havia llibres a les escoles','Perquè l\'escola només obria de nit','Perquè els mestres se n\'anaven de viatge'],'Per a treballar i ajudar la família'),
+        HU('Completa la frase.','Hui l\'educació és obligatòria fins als ___ anys; abans, molts xiquets deixaven l\'escola per a ___.',['16','treballar'],['16','12','treballar','viatjar'])]},
+    {v:[o('Com han canviat les famílies?',['Tenen menys fills','Tenen més fills que mai','Ja no hi ha famílies','Tots viuen amb els avis'],'Tenen menys fills','I n\'hi ha de moltes formes diferents.'),
+        o('Des de quin any és possible el divorci a Espanya?',['1812','1981','2014','1492'],'1981'),
         v('Ara les famílies tenen més fills que en l\'època dels besavis.',false,'El nombre de fills s\'ha reduït.')]},
-    {v:[o('Per què la població espanyola està envellint?',['Perquè naixen menys persones i vivim més anys','Perquè els xiquets creixen més de pressa','Perquè hi ha més escoles'],'Perquè naixen menys persones i vivim més anys',null,envellix),
-        o('Quants espanyols tenen més de 65 anys?',['Uns 900','Més de 9 milions','Tots'],'Més de 9 milions'),
-        v('Una població envellix quan hi ha cada vegada més persones majors.',true,null,envellix)]},
-    {v:[o('Per què arriben a Espanya persones d\'altres països?',['Per a millorar la seua vida','Perquè els obliguen','Només per a fer turisme'],'Per a millorar la seua vida','A Espanya les condicions de vida han millorat.'),
-        o('Com són normalment les persones que migren a Espanya?',['Joves','Molt majors','Xiquets sense família'],'Joves'),
+    {v:[o('Per què la població espanyola està envellint?',['Naixen menys persones i vivim més','Els xiquets creixen més de pressa','Hi ha moltes més escoles que abans','La gent es fa vella als 30 anys'],'Naixen menys persones i vivim més',null,envellix),
+        o('Quants espanyols tenen més de 65 anys?',['Uns 900','Més de 9 milions','Tots','Uns 65'],'Més de 9 milions'),
+        ER('On s\'equivoca Hilo?',['A Espanya naixen menys persones que abans.','La gent viu més anys.','Per això la població és cada vegada més jove.','Més de 9 milions tenen més de 65 anys.'],2,'La població envellix: hi ha cada vegada més persones majors.')]},
+    {v:[o('Per què arriben a Espanya persones d\'altres països?',['Per a millorar la seua vida','Perquè els obliguen a vindre','Només per a fer turisme un dia','Per a jugar al futbol'],'Per a millorar la seua vida','A Espanya les condicions de vida han millorat.'),
+        o('Com són normalment les persones que migren a Espanya?',['Joves','Molt majors','Xiquets sense família','Reis i reines'],'Joves'),
         v('Normalment, les persones que arriben a Espanya des d\'altres països són joves.',true)]},
-    {v:[o('A quina edat se\'n van de casa dels pares els joves, hui?',['Als 15 anys','Als quasi 30 anys','Als 60 anys'],'Als quasi 30 anys'),
-        o('Per què els joves tarden tant a emancipar-se?',['Perquè és difícil trobar un treball estable o una casa','Perquè no els agrada viatjar','Perquè l\'escola dura fins als 30'],'Perquè és difícil trobar un treball estable o una casa'),
-        o('Què vol dir «emancipar-se»?',['Anar-se\'n de casa dels pares per a viure pel teu compte','Fer-se major de 65 anys','Canviar de col·legi'],'Anar-se\'n de casa dels pares per a viure pel teu compte')]},
-    {v:[o('Què vol dir ONG?',['Organització No Governamental','Oficina Nacional del Govern','Ordre de Normes Generals'],'Organització No Governamental'),
-        o('Quina d\'estes és una ONG?',['UNICEF','El Congrés dels Diputats','L\'ajuntament'],'UNICEF','També Càritas, Greenpeace o Metges sense Fronteres.'),
+    {v:[o('A quina edat se\'n van de casa dels pares els joves, hui?',['Als 15 anys','Als quasi 30 anys','Als 60 anys','Als 8 anys'],'Als quasi 30 anys'),
+        o('Per què els joves tarden tant a emancipar-se?',['Costa trobar treball o casa','No els agrada gens viatjar','L\'escola dura fins als 30 anys','Els pares no els deixen eixir mai'],'Costa trobar treball o casa','És difícil trobar un treball estable o una casa.'),
+        CA('Com era abans i com és ara?',['Abans','Ara'],[['Les dones demanaven permís',0],['Molts xiquets treballaven',0],['Més fills per família',0],['Escola fins als 16',1],['Divorci possible',1],['Més persones majors',1]])]},
+    {v:[o('Què vol dir ONG?',['Organització No Governamental','Oficina Nacional del Govern d\'Espanya','Ordre de Normes Generals','Obra Nova Gran'],'Organització No Governamental'),
+        T('Quines d\'estes són ONG?',['UNICEF','Càritas','Greenpeace','El Congrés dels Diputats','L\'ajuntament'],['UNICEF','Càritas','Greenpeace']),
         v('Les ONG són part del Govern.',false,'Són independents de l\'administració pública.')]},
-    {v:[o('Per a què es creen les ONG?',['Per a ajudar i defensar les persones més vulnerables','Per a fer les lleis','Per a guanyar eleccions'],'Per a ajudar i defensar les persones més vulnerables'),
-        o('Per què diem que la societat espanyola és solidària?',['Perquè ha creat associacions per a ajudar els qui ho necessiten','Perquè té moltes festes','Perquè té rei'],'Perquè ha creat associacions per a ajudar els qui ho necessiten'),
+    {v:[o('Per a què es creen les ONG?',['Per a ajudar les persones vulnerables','Per a fer les lleis del país','Per a guanyar les eleccions','Per a vendre coses i fer-se rics'],'Per a ajudar les persones vulnerables','Les que ho tenen més difícil.'),
+        v('La societat espanyola és solidària: ha creat associacions per a ajudar.',true),
         ord('Una classe fa com si fora una ONG. Ordena els passos.',['Triar el problema','Pluja d\'idees i alternatives','Pensar les seues conseqüències','Escriure les conclusions'],'Problema → solució → conclusions.')]},
-    {v:[o('De què s\'encarrega el Defensor del Poble?',['De defensar els nostres drets i llibertats','De fer les lleis','De triar el rei'],'De defensar els nostres drets i llibertats','Com el dret a estudiar, a tindre una casa o a la sanitat.'),
-        o('En quina ciutat està l\'edifici del Defensor del Poble?',['Madrid','València','Castelló'],'Madrid'),
-        o('Quina diferència hi ha entre una ONG i el Defensor del Poble?',['L\'ONG és independent; el Defensor del Poble és una institució pública','Cap, són el mateix','El Defensor del Poble és una empresa'],'L\'ONG és independent; el Defensor del Poble és una institució pública')]}
+    {v:[o('De què s\'encarrega el Defensor del Poble?',['De defensar els nostres drets','De fer les lleis del país','De triar el rei o la reina','De cobrar els impostos a tots'],'De defensar els nostres drets','Com el dret a estudiar, a tindre una casa o a la sanitat.'),
+        o('En quina ciutat està l\'edifici del Defensor del Poble?',['Madrid','València','Castelló','Cadis'],'Madrid'),
+        CA('ONG o Defensor del Poble?',['ONG','Defensor del Poble'],[['UNICEF',0],['Independent del Govern',0],['Greenpeace',0],['Institució pública',1],['Està a Madrid',1],['Li pots escriure si no respecten els teus drets',1]])]}
   ]
 });
 })();

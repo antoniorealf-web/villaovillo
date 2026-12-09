@@ -31,7 +31,7 @@ function startQuiz(c){
   pool.forEach(x=>x.due=true);
   if(!pool.length) pool=c.preguntas.map((q,i)=>({q,key:c.id+':'+i,due:false}));
   pool=shuffle(pool.slice(),Math.random).slice(0,6);
-  LQ={c,qs:pool,i:0,ok:0,tries:0,order:[]}; show('quiz'); renderQuiz();
+  pqLimpia(); LQ={c,qs:pool,i:0,ok:0,tries:0,order:[]}; show('quiz'); renderQuiz();
 }
 function renderQuiz(){
   const x=LQ.qs[LQ.i], q=x.q, lg=x.lang||LQ.c.lang, VAL=lg==='ca';
@@ -41,7 +41,8 @@ function renderQuiz(){
   const head=el('div','npcline'); head.innerHTML=`<div class="face"></div><div class="ask">${esc(q.q)}</div>`; head.querySelector('.face').append(npcIcon('sabina',64)); const sp=el('button','speak','🔊'); sp.onclick=()=>speakNow(q.q+(q.opts?'. '+q.opts.join('. '):''),lg); head.append(sp); B.append(head);
   if(q.vis){ const v=el('div','qvis'); v.innerHTML=typeof q.vis==='function'?q.vis():q.vis; v.style.textAlign='center'; B.append(v); }
   const A=el('div','mchoices');
-  if(q.t==='vf') ['Verdadero','Falso'].forEach(o=>{ const b=el('button','btn',o==='Verdadero'?(VAL?'✅ Vertader':'✅ Verdadero'):(VAL?'❌ Fals':'❌ Falso')); b.onclick=()=>answerQuiz(o==='Verdadero'); A.append(b); });
+  if(PQ_TIPOS[q.t]) PQ_TIPOS[q.t].pinta(q,A,B,v=>answerQuiz(v)); // tipos nuevos (js/zonas/preguntas.js)
+  else if(q.t==='vf') ['Verdadero','Falso'].forEach(o=>{ const b=el('button','btn',o==='Verdadero'?(VAL?'✅ Vertader':'✅ Verdadero'):(VAL?'❌ Fals':'❌ Falso')); b.onclick=()=>answerQuiz(o==='Verdadero'); A.append(b); });
   else if(q.t==='ordenar'){
     if(!LQ.order.length&&!LQ.shuffled) LQ.shuffled=shuffle(q.items.slice(),Math.random);
     const chosen=el('div','qorder'); chosen.innerHTML=LQ.order.length?LQ.order.map((o,i)=>`<span class="qchip">${i+1}. ${esc(o)}</span>`).join(''):(VAL?'<span class="counter">Toca en ordre…</span>':'<span class="counter">Toca en orden…</span>'); B.append(chosen);
@@ -55,7 +56,7 @@ function renderQuiz(){
 }
 async function answerQuiz(v){
   const x=LQ.qs[LQ.i], q=x.q, p=P(); p.sr=p.sr||{};
-  const right = q.t==='ordenar' ? JSON.stringify(v)===JSON.stringify(q.items) : q.t==='vf' ? v===q.a : v===q.a;
+  const right = PQ_TIPOS[q.t] ? PQ_TIPOS[q.t].ok(q,v) : q.t==='ordenar' ? JSON.stringify(v)===JSON.stringify(q.items) : q.t==='vf' ? v===q.a : v===q.a;
   if(right){
     if(LQ.tries===0){ LQ.ok++; x.good=true;
       if(x.due&&!LQ.catalog){ const s=p.sr[x.key]||{b:-1}; s.b=Math.min(4,s.b+1); s.n=dayNum(today())+SR_DAYS[s.b]; p.sr[x.key]=s; if(!(p.daily&&p.daily.read)) addMastery(p,'bib',1); /* los repasos extra del mismo día no suman maestría */ } }
@@ -63,14 +64,14 @@ async function answerQuiz(v){
     await new Promise(r=>setTimeout(r,1500)); nextQuiz();
   } else {
     LQ.tries++; LQ.order=[];
-    if(LQ.tries===1&&q.t!=='vf'){ beep(220,0.2,'sawtooth',0.03); $('#qz-msg').textContent='Mmm, no es esa. ¡Piensa otra vez!'; $('#qz-msg').className='bad'; if(q.t==='ordenar') renderQuiz(); return; }
+    if(LQ.tries===1&&q.t!=='vf'){ beep(220,0.2,'sawtooth',0.03); $('#qz-msg').textContent='Mmm, no es esa. ¡Piensa otra vez!'; $('#qz-msg').className='bad'; if(q.t==='ordenar') renderQuiz(); if(PQ_TIPOS[q.t]){ pqLimpia(); renderQuiz(); $('#qz-msg').textContent='Mmm, no está bien. ¡Piensa otra vez!'; $('#qz-msg').className='bad'; } return; }
     if(!LQ.mode) p.sr[x.key]={b:0,n:dayNum(today())+1,f:((p.sr[x.key]||{}).f||0)+1}; x.good=false;
-    const sol=q.t==='ordenar'?q.items.join(' → '):q.t==='vf'?(q.a?'Verdadero':'Falso'):q.a;
+    const sol=pqSol(q);
     await say({face:'🦉',name:'Sabina',text:`La respuesta es: ${sol}. ${q.exp||''}${LQ.mode?'':' Mañana la repasamos otra vez.'}`}); nextQuiz();
   }
 }
 async function nextQuiz(){
-  LQ.i++; LQ.tries=0; LQ.order=[]; LQ.shuffled=null; LQ.optsShuffled=null;
+  LQ.i++; LQ.tries=0; LQ.order=[]; LQ.shuffled=null; LQ.optsShuffled=null; pqLimpia();
   if(LQ.i<LQ.qs.length){ renderQuiz(); return; }
   if(LQ.mode&&!LQ.catalog){ await finRonda(); return; }
   const p=P(), n=LQ.qs.length, ok=LQ.ok, stars=ok>=n?3:ok>=n-2?2:1;

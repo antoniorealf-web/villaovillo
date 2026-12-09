@@ -76,13 +76,13 @@ function lecSeleccion(lista,n){ // lista: [{t, i}] preguntas distintas; una form
 function startLeccion(t){
   const p=P(), e=lecEstado(p,t); if(!e.ok){ toast(e.txt); return; }
   const qs=lecSeleccion(t.preguntas.map((_,i)=>({t,i})),LEC_N);
-  LQ={c:t,qs,i:0,ok:0,tries:0,order:[],mode:'leccion'}; show('quiz'); renderQuiz();
+  pqLimpia(); LQ={c:t,qs,i:0,ok:0,tries:0,order:[],mode:'leccion'}; show('quiz'); renderQuiz();
 }
 async function startRepaso(){
   const p=P(), ap=lecAprendidos(p);
   if(repasosHoy(p)>=2){ await say({face:'🦉',name:'Sabina',text:'Hoy ya has hecho los 2 repasos. ¡Mañana más!'}); return; }
   const pool=[]; ap.forEach(t=>t.preguntas.forEach((_,i)=>pool.push({t,i})));
-  LQ={c:{titulo:'🔁 Repaso',id:'repaso'},qs:lecSeleccion(pool,LEC_N),i:0,ok:0,tries:0,order:[],mode:'repaso'}; show('quiz'); renderQuiz();
+  pqLimpia(); LQ={c:{titulo:'🔁 Repaso',id:'repaso'},qs:lecSeleccion(pool,LEC_N),i:0,ok:0,tries:0,order:[],mode:'repaso'}; show('quiz'); renderQuiz();
 }
 async function finRonda(){
   const p=P(), n=LQ.qs.length, ok=LQ.ok, rep=LQ.mode==='repaso', t=LQ.c; let aprendido=false, primera=false, premio;
@@ -100,7 +100,7 @@ async function finRonda(){
   p.coins+=coins; p.counters.earned+=coins; p.counters.reads=(p.counters.reads||0)+1; addXP(p,xp); logAct(p,'b',n,ok,rep?'repaso':t.id);
   save(`Biblioteca: ${rep?'repaso':t.titulo} ${ok}/${n}`); fanfare();
   const fallos=LQ.qs.filter(x=>!x.good), stars=ok>=n?3:ok>=n-2?2:1;
-  const lista=fallos.length?`<div style="text-align:left;font-size:17px;margin-top:6px"><b>Para repasar:</b><br>${fallos.map(x=>'• '+esc(x.q.q)+' → <b>'+esc(x.q.t==='vf'?(x.q.a?'Verdadero':'Falso'):x.q.t==='ordenar'?x.q.items.join(' → '):x.q.a)+'</b>').join('<br>')}</div>`:'';
+  const lista=fallos.length?`<div style="text-align:left;font-size:17px;margin-top:6px"><b>Para repasar:</b><br>${fallos.map(x=>'• '+esc(x.q.q)+' → <b>'+esc(pqSol(x.q))+'</b>').join('<br>')}</div>`:'';
   const sinL=!rep&&lecSinLibro(t);
   const msg=ok>=n?(aprendido?(t.serie?'¡Capítulo aprendido! 🌟 Ya puedes empezar el siguiente.':'¡Tema aprendido! 🌟 Ya solo saldrá en los repasos.'):(rep?'¡Repaso perfecto!':'¡Ronda perfecta! Para aprender el tema hace falta otra ronda perfecta en otro día.')):ok>=n-2?(sinL?'¡Casi! Repasa el capítulo en tu libro y vuelve a intentarlo.':'¡Casi! Lee el libro y vuelve a intentarlo.'):(sinL?'Todavía no. Vuelve a leer el capítulo con calma en tu libro y lo intentas otra vez.':'Todavía no. Lee el libro con calma y vuelve a intentarlo.');
   const tope=(premio>coins)?'<div class="counter">Hoy has llegado al tope de botones de la Biblioteca.</div>':'';
