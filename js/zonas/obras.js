@@ -3,7 +3,7 @@
    TALLER DE OBRAS (desde el 9 dic 2026)
    Cabaña de troncos junto al puente, arriba del camino. Trabajan Lía (la arquitecta: dibuja los planos)
    y Rufo el castor (el maestro de obras). Funciona como el puente: cada obra se paga entre las dos.
-   - Una obra se apunta con obra({id, n, e, precio, txt, cuando?, req?, hecha?}):
+   - Una obra se apunta con obra({id, n, e, precio, txt, donde?, forma, cuando?, req?}) (forma: su dibujo, ver obras-dentro.js):
        cuando()  → si se puede ver y aportar ahora (p. ej. solo en Navidad); por defecto, siempre.
        req       → plano por maestría: {area:'telar'|'pan'|'bib', nivel, grupo?:'6'|'9'}. Basta con que una de
                    las dos lo alcance. Es sorpresa: en la maestría solo pone «Lía tiene algo preparado».
@@ -32,42 +32,7 @@ function obrasPlanoNuevo(p,a,l){
     addNews(p,'📐','ha conseguido un plano nuevo para el Taller de obras: '+o.n); });
 }
 
-/* ---------- la pantalla del taller ---------- */
-function obraFila(o){
-  const t=Math.min(o.precio,obraTotal(o.id)), pct=Math.round(t/o.precio*100), hecha=t>=o.precio;
-  const partes=DB.profiles.filter(Boolean).map(q=>`${esc(q.name)}: 🔘 ${obraAport(q,o.id)}`).join(' · ');
-  return `<div class="ecard" style="text-align:left;margin:6px 0;padding:10px 12px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:34px">${o.e}</div><div style="flex:1"><div style="font-weight:800;font-size:19px">${esc(o.n)}</div><div class="counter">${esc(o.txt||'')}</div></div></div>
-    <div class="pbar" style="height:14px;margin-top:6px"><i style="width:${pct}%"></i></div><div class="counter">${hecha?'✅ ¡Construido!':'🔘 '+t+' de '+o.precio+' botones'} · ${partes}</div>
-    ${hecha||VISIT||REMOTO?'':`<button class="btn green" data-obra="${o.id}" style="margin-top:6px">🪵 Aportar botones</button>`}</div>`;
-}
-async function openTaller(){
-  const p=P(), vis=obrasVisibles(), pend=vis.filter(o=>!obraHecha(o)), ver=VISIT||REMOTO||!p;
-  let text;
-  if(!vis.length) text='¡Hola! Aquí dibujamos los planos de los edificios nuevos del pueblo. Ahora mismo estoy pensando en el siguiente… ¡Volved pronto!';
-  else if(!pend.length) text='¡Todo lo que teníamos en los planos está construido! Estoy dibujando ideas nuevas. ¡Volved pronto!';
-  else text='¡Bienvenida al Taller de obras! Yo dibujo los planos y Rufo construye. Si aportáis botones entre las dos, ¡el pueblo crecerá!';
-  const pr=say({face:'🦦',name:NPCS.lia.n,text,speak:!ver,html:(vis.length?vis.map(obraFila).join(''):'')+(ver?'':`<div class="counter" style="text-align:center;margin-top:4px">Tú tienes 🔘 ${p.coins}</div>`),buttons:[{t:'Cerrar',cls:'primary'}]});
-  document.querySelectorAll('#dlgbox [data-obra]').forEach(b=>b.onclick=()=>{ $('#dlgbox .dlgbtns button').click(); obraAportar(obraDe(b.dataset.obra)); });
-  return pr;
-}
-async function obraAportar(o){
-  const p=P(); if(!o||!p||VISIT||REMOTO) return;
-  const falta=o.precio-obraTotal(o.id); if(falta<=0){ toast('¡Ya está construido!'); return openTaller(); }
-  const r=await say({face:'🦫',name:NPCS.rufo.n,speak:false,text:`¡A trabajar! Para «${o.n}» faltan ${falta} botones. ¿Cuántos pones?`,
-    html:`<div style="font-size:18px;font-weight:800;text-align:center">Tú tienes 🔘 ${p.coins}</div>`,
-    buttons:[{t:'Ahora no'},{t:'Aportar 10',cls:'green'},{t:'Aportar 50',cls:'green'},{t:'Aportar lo que falta',cls:'primary'}]});
-  if(!r) return openTaller();
-  const want=r===1?10:r===2?50:falta, give=Math.min(want,p.coins,falta);
-  if(give<=0){ toast('No tienes botones suficientes. ¡Completa encargos!'); return; }
-  p.obras=p.obras||{a:{}}; p.obras.a=p.obras.a||{};
-  p.coins-=give; p.obras.a[o.id]=(p.obras.a[o.id]||0)+give;
-  addNews(p,'🪵',`ha puesto ${give} botones para «${o.n}»`);
-  const hecha=obraHecha(o);
-  if(hecha) addNews(p,o.e,`¡«${o.n}» está terminado! Lo habéis construido entre las dos`);
-  save(`Aportó ${give} botones para ${o.n}`); updateHUD(); sfxBuy();
-  if(hecha){ fanfare(); await say({center:true,html:`<div class="reward"><div style="font-size:60px">${o.e}</div><div style="font-size:28px;font-weight:800">¡${esc(o.n)} terminado!</div><div style="font-size:18px">Rufo: «¡Gracias, ${esc(p.name)}! Lo habéis construido entre las dos.»</div>${o.donde?`<div class="counter">${esc(o.donde)}</div>`:''}</div>`,buttons:[{t:'¡Qué bien!',cls:'primary'}]}); }
-  else { toast(`🪵 ¡Gracias! Van ${obraTotal(o.id)} de ${o.precio}`); openTaller(); }
-}
+/* La pantalla del taller por dentro, los dibujos de cada obra y los diálogos están en obras-dentro.js. */
 
 /* ---------- el edificio: cabaña de troncos con rueda de agua y chimenea ---------- */
 function tallerRueda(c,cx,cy,r){

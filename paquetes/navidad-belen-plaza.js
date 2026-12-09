@@ -9,6 +9,7 @@
 const BPZ={x:950,y:878,w:140,h:106};
 const BPZ_OBRA=obra({ id:'belenPlaza', n:'Belén de la plaza', e:'🌟', precio:500,
   txt:'Un gran Belén en la plaza del pueblo, para todas las Navidades.', donde:'Lo veréis en la plaza cada Navidad.',
+  forma:[{t:'r',x:-44,y:-6,w:88,h:6,c:'#7fc06a'},{t:'r',x:-30,y:-40,w:60,h:34,c:'#c98f5a'},{t:'p',p:[[-38,-38],[0,-62],[38,-38]],c:'#8a5a36'},{t:'r',x:-10,y:-30,w:20,h:24,c:'#4a3424'},{t:'c',x:0,y:-72,r:5,c:'#f4c430'}],
   cuando:()=>paqActivo(NAV) });
 // piezas del Belén grande: [id, x, y (pie, desde el centro abajo), tamaño, volteada]
 const BPZ_PIEZAS=[['montana',-48,-30,0.42,0],['portal',4,-8,0.55,0],['palmera',-58,-6,0.42,0],['estrella',6,-98,0.36,0],
@@ -30,7 +31,7 @@ function bpzDibuja(c,b){
   BPZ_PIEZAS.forEach(([id,x,y,s,f])=>{ const pz=blPieza(id); if(!pz) return; c.save(); c.translate(cx+x,by-30+y); c.scale(f?-s:s,s); try{ pz.d(c,null,tGlobal,!!f); }catch(e){ apuntaFallo(e,'belenPlaza:'+id); } c.restore(); });
 }
 async function bpzAbre(){
-  if(!obraHecha(BPZ_OBRA)){ if(VISIT||REMOTO||!P()) return openTaller(); return obraAportar(BPZ_OBRA); }
+  if(!obraHecha(BPZ_OBRA)) return openTaller('belenPlaza');
   const partes=DB.profiles.filter(Boolean).map(q=>`<div class="rw-item">${esc(q.name)}: 🔘 ${obraAport(q,'belenPlaza')}</div>`).join('');
   return say({face:'🦫',name:NPCS.rufo.n,text:'¡El gran Belén de la plaza! Lo construisteis entre las dos. Cada Navidad volverá a estar aquí.',html:`<div class="rw-items">${partes}</div>`,buttons:[{t:'¡Qué bonito!',cls:'primary'}]});
 }

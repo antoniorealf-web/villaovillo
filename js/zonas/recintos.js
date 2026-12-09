@@ -33,8 +33,9 @@ function dibujaRecinto(c,kind,t){
   c.fillStyle='rgba(0,0,0,.06)'; for(let x=0;x<ESC_W;x+=60) c.fillRect(x,330,2,50);
   R.dibujo(c,t,'fondo');
   // quien atiende, detrás del mostrador
-  const sc={library:2.5,shop:3.1,bakery:2.8}[kind], y={library:262,shop:266,bakery:272}[kind]; // se ve de cintura para arriba
-  drawNPCFig(c,R.npc,300,y,{t,sc});
+  if(R.npcs) R.npcs.forEach(([k,x,y],i)=>drawNPCFig(c,k,x,y,{t:t+i,sc:R.sc})); // varios detrás del mostrador (el Taller de obras)
+  else { const sc={library:2.5,shop:3.1,bakery:2.8}[kind], y={library:262,shop:266,bakery:272}[kind]; // se ve de cintura para arriba
+    drawNPCFig(c,R.npc,300,y,{t,sc}); }
   R.dibujo(c,t,'mostrador');
 }
 function mostrador(c,col,top){
