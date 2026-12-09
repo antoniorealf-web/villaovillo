@@ -158,6 +158,7 @@ function openBakery(age){
   const out=el('button','btn','← Volver al pueblo'); out.onclick=()=>show('village');
   box.append(go);
   enchufe('panaderia',p).forEach(x=>{ if(x&&x.t&&typeof x.fn==='function'){ const b=el('button','btn',x.t); b.style.fontSize='20px'; b.onclick=x.fn; box.append(b); } }); // botones de los paquetes (p. ej. el turno de Navidad)
+  const cb=creaBoton(p,'pan',openCrearCuenta); if(cb) box.append(cb);
   box.append(out); O.append(box);
   show('bakery'); lugarEscena('bakery',$('#bk-esc'),txt);
 }

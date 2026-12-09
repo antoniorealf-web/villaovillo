@@ -15,6 +15,7 @@ function renderLibrary(){
   const p=P(); $('#lib-coins').textContent='🔘 '+p.coins;
   const L=$('#lib-list'); L.innerHTML='';
   renderTemas(L);
+  const cb=creaBoton(p,'bib',openCrearPregunta); if(cb) L.append(cb);
   const cs=cuadernosFor(p);
   if(!cs.length&&!temasFor(p).length){ L.append(el('div','wnote','🦉 Todavía no hay cuadernos para ti. Papá puede mandar a Claude una foto de los deberes para crear uno.')); return; }
   cs.forEach(c=>{

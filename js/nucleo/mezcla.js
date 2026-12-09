@@ -43,6 +43,8 @@ function mezclaPueblo(pu){
   DB.localMsgs=M.sort((a,b)=>(a.t||0)-(b.t||0)).slice(-200);
   // buzón de ideas
   DB.sugs=unePorId(DB.sugs,pu.sugs,'id',(a,b)=>Object.assign({},a,{leida:!!(a.leida||b.leida),resp:a.resp||b.resp})).sort((a,b)=>(a.t||0)-(b.t||0)).slice(-100);
+  // inventos de las niñas (maestría 11): gana el estado decidido por el alcalde
+  DB.creas=unePorId(DB.creas,pu.creas,'id',(a,b)=>a.estado==='pendiente'&&b.estado!=='pendiente'?b:a).sort((a,b)=>(a.t||0)-(b.t||0)).slice(-100);
   // logros
   const nk=n=>(n.t||0)+'|'+(n.pid||'')+'|'+(n.txt||'');
   DB.news=unePorId((DB.news||[]).map(n=>Object.assign(n,{_k:nk(n)})),(Array.isArray(pu.news)?pu.news:[]).map(n=>Object.assign({},n,{_k:nk(n)})),'_k',a=>a).sort((a,b)=>(a.t||0)-(b.t||0)).slice(-60);

@@ -10,9 +10,9 @@ const MAST={
   bib:{e:'🦉',n:'Biblioteca',th:[0,8,24,48,80,130,190,260,340,440,580,755,965,1210,1490],t:['Lectora','Curiosa','Exploradora','Estudiosa','Sabia','Gran sabia','Maestra sabia','Erudita','Leyenda de la biblioteca','Reina del saber'].concat(MAST_ESTRELLAS('Reina del saber')),u:'preguntas de repaso'}
 };
 const MAST_UNLOCK={
-  telar:{3:'🛖 Cabaña en la tienda',4:'⛺ Tienda de campaña en la tienda',6:'🤖 Huerto del robot (al otro lado del río)',7:'🎡 Noria en la tienda',11:'Retos del telar de nivel 11',12:'Retos del telar de nivel 12'},
-  pan:{2:'🐝 Colmena en la tienda · problemas nuevos',3:'🧺 Cesta de picnic en la tienda',4:'Problemas más difíciles',5:'🎠 Tiovivo en la tienda',11:'Retos 🔥 con decimales (euros y céntimos)',12:'Retos 🔥 con fracciones de una cantidad'},
-  bib:{2:'🎐 Campanilla en la tienda',3:'⛲ Fuente en la tienda',6:'🔭 Laboratorio (al otro lado del río)'}
+  telar:{3:'🛖 Cabaña en la tienda',4:'⛺ Tienda de campaña en la tienda',6:'🤖 Huerto del robot (al otro lado del río)',7:'🎡 Noria en la tienda',11:'✏️ Inventar retos para tu hermana · retos del telar de nivel 11',12:'Retos del telar de nivel 12'},
+  pan:{2:'🐝 Colmena en la tienda · problemas nuevos',3:'🧺 Cesta de picnic en la tienda',4:'Problemas más difíciles',5:'🎠 Tiovivo en la tienda',11:'✏️ Inventar problemas · retos 🔥 con decimales (euros y céntimos)',12:'Retos 🔥 con fracciones de una cantidad'},
+  bib:{2:'🎐 Campanilla en la tienda',3:'⛲ Fuente en la tienda',6:'🔭 Laboratorio (al otro lado del río)',11:'✏️ Inventar preguntas para tu hermana'}
 };
 const ZONE_REQ={huerto:['telar',6],lab:['bib',6]};
 const ZONE_CUANDO={huerto:'se abre el 8 de enero',lab:'llegará más adelante'}; // mientras la zona no esté en el pueblo

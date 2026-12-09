@@ -2,8 +2,9 @@
 /* =========================================================
    BUZÓN: cartas, tareas y retos del alcalde
    ========================================================= */
-const MAIL_ICON={carta:'✉️',casa:'🧹',deberes:'📚',reto:'🎯'};
-const MAIL_NAME={carta:'Carta del alcalde',casa:'Tarea de casa',deberes:'Deberes',reto:'Reto del alcalde'};
+const MAIL_ICON={carta:'✉️',casa:'🧹',deberes:'📚',reto:'🎯',pregunta:'❓'};
+const MAIL_NAME={carta:'Carta del alcalde',casa:'Tarea de casa',deberes:'Deberes',reto:'Reto del alcalde',pregunta:'Pregunta'};
+function mailNombre(m){ const de=m.extra&&m.extra.de; return de&&m.tipo==='reto'?'Reto de '+de:de&&m.tipo==='pregunta'?'Pregunta de '+de:(MAIL_NAME[m.tipo]||'Mensaje'); }
 function myMsgs(){ const p=P(); if(!p) return []; return (DB.msgs||[]).concat(DB.localMsgs||[]).filter(m=>m.para===p.id && m.estado!=='borrada'); }
 function mailCount(){ const p=P(); if(!p) return 0; return myMsgs().filter(m=>!isTask(m)&&(m.estado==='nuevo'||(m.estado==='validada'&&!p.rewarded[m.id]))).length; }
 function setMsgState(m,estado){
@@ -21,7 +22,7 @@ function renderMail(){
   list.forEach(m=>{
     const it=el('div','mitem'+((m.estado==='nuevo'||(m.estado==='validada'&&!p.rewarded[m.id]))?' nuevo':''));
     it.append(el('div','mi',MAIL_ICON[m.tipo]||'✉️'));
-    const tx=el('div','mt',`<b>${MAIL_NAME[m.tipo]||'Mensaje'}${m.premio?` · 🔘 ${m.premio}`:''}</b>${esc(m.texto||'')}`);
+    const tx=el('div','mt',`<b>${esc(mailNombre(m))}${m.premio?` · 🔘 ${m.premio}`:''}</b>${esc(m.texto||'')}`);
     if(m.tipo==='reto'&&m.extra&&m.extra.t) tx.append(fabricCanvas(m.extra.t.split(''),m.extra.w,{s:Math.max(10,Math.min(22,Math.floor(180/m.extra.w)))}));
     it.append(tx);
     const a=el('div','ma');
@@ -31,6 +32,8 @@ function renderMail(){
       if(m.estado==='nuevo') B('Leer','primary',()=>readLetter(m)); else a.append(el('div','counter','Leída'));
     } else if(m.tipo==='reto'){
       if(m.estado==='completado') a.append(el('div','counter','✅ Superado')); else B('🎯 Aceptar reto','primary',()=>openReto(m));
+    } else if(m.tipo==='pregunta'){
+      if(m.estado==='completado') a.append(el('div','counter','✅ Contestada')); else B('❓ Contestar','primary',()=>answerPregunta(m));
     } else {
       if(m.estado==='nuevo') B('✅ ¡Ya la hice!','green',()=>doneTask(m));
       else if(m.estado==='hecha') a.append(el('div','counter','⏳ Esperando a que papá lo compruebe'));
@@ -60,7 +63,7 @@ async function collectTask(m){
 }
 function openReto(m){
   const x=m.extra||{w:6,t:'rwrwrw'};
-  const e={id:'msg_'+m.id,lvl:P().unlocked,type:'custom',npc:'alcalde',title:'Reto del alcalde',story:null,ask:m.texto||'¿Puedes tejer esto?',v6:{w:x.w,t:x.t},v9:{w:x.w,t:x.t},msg:m};
+  const e={id:'msg_'+m.id,lvl:P().unlocked,type:'custom',npc:'alcalde',title:mailNombre(m),story:null,ask:m.texto||'¿Puedes tejer esto?',v6:{w:x.w,t:x.t},v9:{w:x.w,t:x.t},msg:m};
   openPuzzle(e);
 }
 async function successCustom(){
@@ -70,7 +73,8 @@ async function successCustom(){
     p.rewarded[m.id]=1; const coins=m.premio||15; p.coins+=coins; items.push(`🔘 +${coins} botones`);
     const pl=rollPlant(p); p.inv[pl.k]=(p.inv[pl.k]||0)+1; items.push(`${pl.e} ${pl.n}`); p.counters.earned+=coins;
     p.beads.push(mostCommon(PZ.target)); items.push('📿 cuenta nueva');
-    p.fabrics.push({cells:PZ.target.slice(),w:PZ.v.w,name:'Reto del alcalde',by:'alcalde'});
+    p.fabrics.push({cells:PZ.target.slice(),w:PZ.v.w,name:mailNombre(m),by:(m.extra&&m.extra.de)||'alcalde'});
+    if(m.extra&&m.extra.de) addNews(p,'🎯',`ha superado el reto que inventó ${m.extra.de}`);
   }
   recordStats(p,e.id,stars,'custom'); logAct(p,'t',1,stars===3?1:0,'custom'); addMastery(p,'telar',1);
   if(first){ p.counters.retos++; addXP(p,3); items.push('✨ +3 experiencia'); }

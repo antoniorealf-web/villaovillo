@@ -26,6 +26,7 @@ function renderWorkshop(){
   list.append(pr);
   const f=el('button','ecard free'); f.innerHTML='<div class="who">🎨</div><div class="t">Diseño libre</div><div class="badge" style="background:#ece0ff;color:#6a45a8">Crea tu propia tela</div><div class="counter">Se cuelga en el tendedero</div>';
   f.onclick=openDraw; list.append(f);
+  const cb=creaBoton(p,'telar',openCrearTelar); if(cb){ cb.classList.add('ecard'); list.append(cb); }
   const rp=ENC.filter(e=>p.done[e.id]);
   if(rp.length){ H('🔁 Repasar encargos con historia'); rp.forEach(e=>list.append(encCard(e,p.done[e.id],false))); }
 }

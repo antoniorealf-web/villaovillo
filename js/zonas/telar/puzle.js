@@ -12,7 +12,7 @@ function openPuzzle(e,opts={}){
   const age=opts.age||P().age;
   const v=variant(e,age);
   const target = v.t ? v.t.split('') : expand(v.sol);
-  const features = e.type==='seq'?{rep:false,mot:false}: e.type==='rep'?{rep:true,mot:false}: e.type==='custom'?{rep:true,mot:age>7}: {rep:true,mot:true};
+  const features = e.type==='seq'?{rep:false,mot:false}: e.type==='rep'?{rep:true,mot:false}: e.type==='custom'||e.type==='crear'?{rep:true,mot:age>7}: {rep:true,mot:true};
   PZ={e,v,target,features,attempts:0,hints:0,t0:Date.now(),best:v.sol?cardCount(v.sol):target.length,
       prog:{main:[],A:[],B:[],rep:1}, row:'main', running:false, phase:null, predicted:null, fill:null, sel:'r', age};
   PZ.maxCards=v.max||null; PZ.L=e.L||null;
@@ -21,7 +21,8 @@ function openPuzzle(e,opts={}){
   if(e.type==='cab'){ PZ.target=v.t.split('').map(c=>c==='.'?null:c); PZ.prog=[]; PZ.selPath=[]; PZ.best=v.best; }
   if(e.type==='cua'){ PZ.target=v.sol.split(''); PZ.fill=v.giv.split('').map(c=>c==='.'?null:c); PZ.sel=v.syms[0]; PZ.best=0; }
   if(e.type==='hilo'){ PZ.prog=Object.assign({main:[],A:[],B:[],rep:1},clone(v.hilo)); PZ.phase='predict'; PZ.features={rep:true,mot:!!(v.sol.A)}; PZ.locTries=0; PZ.locRight=true; }
-  document.querySelector('#scr-puzzle .pz-left .lbl').textContent=e.type==='cua'?'Cuadro':'Pedido';
+  document.querySelector('#scr-puzzle .pz-left .lbl').textContent=e.type==='cua'?'Cuadro':e.type==='crear'?'Tu reto':'Pedido';
+  if(e.type==='crear') PZ.best=0;
   $('#pz-title').textContent=e.title; $('#pz-type').textContent=TYPE_NAMES[e.type];
   $('#pz-face').innerHTML=''; $('#pz-face').append(npcIcon(e.npc,64)); $('#pz-ask').textContent=e.ask;
   $('#pz-askspeak').onclick=()=>speakNow(e.ask);
@@ -121,7 +122,7 @@ function renderPuzzle(){
     R.append(rb);
   }
   const cnt=cardCount(PZ.prog), raw=PZ.prog.main.length+PZ.prog.A.length+PZ.prog.B.length;
-  if(t!=='falta') R.append(el('div','counter',`Tarjetas usadas: ${cnt}`+(PZ.maxCards?` · 📦 caben ${PZ.maxCards} (llevas ${raw})`:'')+(t!=='seq'&&t!=='hilo'&&t!=='custom'?` · reto: ${PZ.best} o menos`:'')));
+  if(t!=='falta') R.append(el('div','counter',`Tarjetas usadas: ${cnt}`+(PZ.maxCards?` · 📦 caben ${PZ.maxCards} (llevas ${raw})`:'')+(t!=='seq'&&t!=='hilo'&&t!=='custom'&&t!=='crear'?` · reto: ${PZ.best} o menos`:'')));
   if(ph==='predict'){
     const q=el('div','help'); q.style.background='#fff4d6'; q.style.borderColor='#ecd290';
     q.innerHTML='<div style="font-size:30px">🤖</div><div><b>¿El programa de Hilo teje bien la tela del pedido?</b><br>Piénsalo antes de probarlo.</div>';
@@ -143,7 +144,7 @@ function renderPuzzle(){
   R.append(pal);
   const act=el('div','actions');
   if(ph!=='falta'){ const clr=el('button','btn','↺ Borrar todo'); clr.onclick=()=>{ if(PZ.running) return; PZ.prog={main:[],A:[],B:[],rep:1}; PZ.row='main'; renderPuzzle(); renderResult([]); setMsg(''); }; act.append(clr); }
-  if(PZ.attempts>=3&&t!=='falta'){ const h=el('button','btn blue','💡 Pista'); h.onclick=showHint; act.prepend(h); }
+  if(PZ.attempts>=3&&t!=='falta'&&t!=='crear'){ const h=el('button','btn blue','💡 Pista'); h.onclick=showHint; act.prepend(h); }
   if(TEST||VISIT){ const sb=el('button','btn','👁️ Solución'); sb.onclick=showSolution; act.prepend(sb); }
   const slow=el('button','btn','🐢 Despacio'); slow.onclick=()=>{ PZ.slow=true; knit(); }; slow.disabled=PZ.running;
   const run=el('button','btn primary','▶ Tejer'); run.onclick=knit; run.disabled=PZ.running;
@@ -187,6 +188,7 @@ async function knit(){
   PZ.attempts++; PZ.running=true; renderPuzzle(); setMsg('🧶 Tejiendo…');
   await animateKnit(out);
   PZ.running=false;
+  if(PZ.e.type==='crear'){ creaTelarListo(out); return; }
   evaluate(out);
 }
 function firstDiff(a,b){ const n=Math.min(a.length,b.length); for(let i=0;i<n;i++) if(a[i]!==b[i]) return i; return a.length===b.length?-1:n; }
