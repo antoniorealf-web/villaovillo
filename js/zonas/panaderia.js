@@ -47,8 +47,14 @@ const PAN9_LEVELS=[
   {n:'Restas de 3 cifras (una llevada) y 2 cifras × 1',ks:['resta3a','mult21b','cambio','receta','divgrid']},
   {n:'Restas de 3 cifras llevando y 3 cifras × 1',ks:['resta3','resta3','resta3','mult31','mult31','mult31','fraccion','divgrid']},
   {n:'Restas con ceros (503 − 278), 4 cifras × 1 y dos pasos',ks:['resta0','mult41','dospasos3']},
-  {n:'Multiplicar por 2 cifras y repartos con resto',ks:['mult22','resto','dospasos3']}
+  {n:'Multiplicar por 2 cifras y repartos con resto',ks:['mult22','resto','dospasos3']},
+  {n:'Decimales: euros y céntimos',ks:['decsuma','decresta','deccambio','decpor']},
+  {n:'Fracciones de una cantidad',ks:['fraccant','fraccant','fracfalta','fracpie']}
 ];
+// Los dos últimos escalones (desde el 9 dic 2026) salen solos como reto 🔥 con Panadería 11 (decimales) y 12 (fracciones);
+// papá puede poner cualquier escalón como nivel. panTope: el último escalón que puede salir como reto.
+function panTope(p){ const m=(p&&p.mastery)?mLevel(p,'pan'):0; return m>=12?7:m>=11?6:5; }
+const euros=c=>(c/100).toFixed(2).replace('.',',')+' €';
 const PAN_TIER={'-2':'🌱 Repaso','-1':'🌱 Repaso','1':'🔥 Reto'};
 function panLvOf(p){ return Math.max(0,Math.min(PAN9_LEVELS.length-1,p.panLv==null?3:p.panLv)); }
 function digits(n){ return String(n).split('').map(Number); }
@@ -60,7 +66,8 @@ function colOp(a,b,op){ // cuenta colocada en vertical, como en el cuaderno
 function genMath9(p){
   const center=panLvOf(p), r=Math.random();
   const off=r<0.05?-2:r<0.25?-1:r<0.85?0:1;
-  const lv=Math.max(0,Math.min(PAN9_LEVELS.length-1,center+off));
+  let lv=Math.max(0,Math.min(PAN9_LEVELS.length-1,center+off));
+  if(off===1&&center<6){ const tope=panTope(p); if(lv>5) lv=5; if(tope>5&&Math.random()<0.5) lv=rr(6,tope); } // retos con decimales o fracciones según la maestría
   const tier=Math.max(-2,Math.min(1,lv-center));
   const k=pick(PAN9_LEVELS[lv].ks);
   const E=['🥐','🧁','🍪','🥖','🍩','🥨'], e=pick(E);
@@ -92,6 +99,21 @@ function genMath9(p){
   else if(k==='mult41'){ const [a,b]=carryMul(4); q=Object.assign(mul(a,b),{a:a*b,exp:`${a} × ${b} = ${a*b}`}); }
   else if(k==='mult22'){ const a=rr(12,49), b=rr(11,19); q=Object.assign(bare?{q:`Haz la cuenta: ${a} × ${b}`,vis:colOp(a,b,'×'),say:`${a} por ${b}`}:{q:`En la panadería hay ${b} estantes con ${a} ${e} cada uno. ¿Cuántos ${e} hay?`},{a:a*b,exp:`${a} × ${b} = ${a*b}`}); }
   else if(k==='divgrid'){ q=genDivGrid(); }
+  else if(k==='decsuma'){ const a=rr(55,395), b=rr(35,260), A=pick(['una barra de pan','un bizcocho','una caja de galletas']), Bn=pick(['un cruasán','una magdalena','un zumo']);
+    q={q:`${A[0].toUpperCase()+A.slice(1)} cuesta ${euros(a)} y ${Bn} ${euros(b)}. ¿Cuántos euros cuesta todo? (usa la coma)`,a:(a+b)/100,dec:true,exp:`${euros(a)} + ${euros(b)} = ${euros(a+b)}`}; }
+  else if(k==='decresta'){ const a=rr(250,900), b=rr(60,a-40);
+    q=bare?{q:`Haz la cuenta: ${euros(a).replace(' €','')} − ${euros(b).replace(' €','')}`,vis:colOp(euros(a).replace(' €',''),euros(b).replace(' €',''),'−'),say:`${euros(a)} menos ${euros(b)}`,a:(a-b)/100,dec:true,exp:`${euros(a)} − ${euros(b)} = ${euros(a-b)}`}
+      :{q:`Bruno tenía ${euros(a)} en la caja y ha pagado ${euros(b)} de levadura. ¿Cuántos euros le quedan? (usa la coma)`,a:(a-b)/100,dec:true,exp:`${euros(a)} − ${euros(b)} = ${euros(a-b)}`}; }
+  else if(k==='deccambio'){ const n=rr(2,4), pr=rr(12,36)*5, tot=n*pr, pay=tot<500?500:tot<1000?1000:2000;
+    q={q:`Compras ${n} magdalenas a ${euros(pr)} cada una y pagas con un billete de ${pay/100} €. ¿Cuánto te devuelven? (usa la coma)`,vis:`<div class="mvis">${'🧁'.repeat(n)}</div>`,a:(pay-tot)/100,dec:true,exp:`${n} × ${euros(pr)} = ${euros(tot)}; ${euros(pay)} − ${euros(tot)} = ${euros(pay-tot)}`}; }
+  else if(k==='decpor'){ const pr=rr(11,49)*5, n=rr(3,6);
+    q={q:`Una bolsa de pan cuesta ${euros(pr)}. ¿Cuánto cuestan ${n} bolsas? (usa la coma)`,a:pr*n/100,dec:true,exp:`${n} × ${euros(pr)} = ${euros(pr*n)}`}; }
+  else if(k==='fraccant'){ const d=pick([2,3,4,5,6,8,10]), nu=rr(1,d-1), u=rr(3,12), t=d*u;
+    q={q:pick([`Bruno ha hecho ${t} ${e} y ya ha vendido ${nu}/${d}. ¿Cuántos ha vendido?`,`¿Cuánto es ${nu}/${d} de ${t}?`,d===2?`En una bandeja hay ${t} ${e}. La mitad son de chocolate. ¿Cuántos son de chocolate?`:`En una bandeja hay ${t} ${e}. ${nu===1?'Un':nu} ${['','','','tercio','cuarto','quinto','sexto','','octavo','','décimo'][d]}${nu>1?'s':''} ${nu===1?'es':'son'} de chocolate. ¿Cuántos son de chocolate?`]),a:nu*u,exp:`${t} : ${d} = ${u}; ${u} × ${nu} = ${nu*u}`}; }
+  else if(k==='fracfalta'){ const d=pick([3,4,5,6,8]), nu=rr(1,d-1), u=rr(3,10), t=d*u;
+    q={q:`Bruno tenía ${t} ${e} y ha vendido ${nu}/${d}. ¿Cuántos le quedan?`,a:t-nu*u,exp:`${nu}/${d} de ${t} son ${nu*u}; ${t} − ${nu*u} = ${t-nu*u}. También: quedan ${d-nu}/${d} de ${t}.`}; }
+  else if(k==='fracpie'){ const d=pick([4,6,8,10,12]), c=rr(1,d-1), u=rr(2,4), t=d*u;
+    q={q:`Bruno ha cortado una tarta en ${d} trozos iguales y se han comido ${c}. Si la tarta entera tenía ${t} fresas repartidas igual en cada trozo, ¿cuántas fresas quedan?`,vis:pieSVG(d,c),a:(d-c)*u,exp:`Cada trozo tiene ${t} : ${d} = ${u} fresas; quedan ${d-c} trozos: ${d-c} × ${u} = ${(d-c)*u}`}; }
   else if(k==='resto'){ const b=rr(3,9), c=rr(4,12), s=rr(1,b-1), n=b*c+s; q={q:`Bruno reparte ${n} ${e} en bolsas de ${b}. Llena todas las bolsas que puede. ¿Cuántos ${e} le sobran?`,a:s,exp:`${b} × ${c} = ${b*c}; ${n} − ${b*c} = ${s}. Sobran ${s}.`}; }
   else if(k==='dospasos3'){ const a=rr(105,248), b=rr(3,4), c=rr(120,a*b-60); q={q:`Bruno hornea ${b} bandejas de ${a} ${e}. Vende ${c}. ¿Cuántos le quedan?`,a:a*b-c,exp:`${a} × ${b} = ${a*b}; ${a*b} − ${c} = ${a*b-c}`}; }
   else if(k==='cambio'){ const n=rr(2,5), pr=rr(2,9), tot=n*pr, pay=tot<20?20:50; q={q:`Compras ${n} barras de pan a ${pr} botones cada una y pagas con ${pay}. ¿Cuánto te devuelven?`,vis:`<div class="mvis">${'🥖'.repeat(n)}</div>`,a:pay-tot,exp:`${n} × ${pr} = ${tot}; ${pay} − ${tot} = ${pay-tot}`}; }
@@ -153,8 +175,8 @@ function renderBakery(){
   else {
     A.append(el('div','mdisp',MZ.input||'&nbsp;'));
     const pad=el('div','mpad');
-    ['1','2','3','4','5','6','7','8','9','⌫','0','✔'].forEach(k=>{ const b=el('button','btn'+(k==='✔'?' green':''),k); b.onclick=()=>{
-      if(k==='⌫') MZ.input=MZ.input.slice(0,-1); else if(k==='✔'){ if(MZ.input!=='') answerMath(+MZ.input); return; } else if(MZ.input.length<5) MZ.input+=k;
+    (q.dec?['1','2','3','4','5','6','7','8','9',',','0','⌫','✔']:['1','2','3','4','5','6','7','8','9','⌫','0','✔']).forEach(k=>{ const b=el('button','btn'+(k==='✔'?' green':''),k); b.onclick=()=>{
+      if(k==='⌫') MZ.input=MZ.input.slice(0,-1); else if(k==='✔'){ if(MZ.input!==''&&MZ.input!==',') answerMath(+MZ.input.replace(',','.')); return; } else if(k===','){ if(!MZ.input.includes(',')) MZ.input=(MZ.input||'0')+','; } else if(MZ.input.length<6) MZ.input+=k;
       beep(600,0.03); renderBakery(); }; pad.append(b); });
     A.append(pad);
   }
@@ -163,14 +185,14 @@ function renderBakery(){
 }
 async function answerMath(v){
   const q=MZ.qs[MZ.i], p=P(); p.math=p.math||{}; const st=p.math[q.k]=p.math[q.k]||{ok:0,total:0};
-  if(String(v)===String(q.a)){
+  if(String(v)===String(q.a)||(q.dec&&typeof v==='number'&&Math.abs(v-q.a)<0.001)){
     if(MZ.tries===0){ MZ.ok++; q.good=true; st.ok++; } st.total++;
     fanfare(); $('#bk-msg').textContent='¡Correcto! '+q.exp; $('#bk-msg').className='good';
     await new Promise(r=>setTimeout(r,1300)); nextMath();
   } else {
     MZ.tries++;
     if(MZ.tries===1){ beep(220,0.2,'sawtooth',0.03); $('#bk-msg').textContent='¡Casi! Vuelve a mirarlo con calma.'; $('#bk-msg').className='bad'; MZ.input=''; setTimeout(()=>{ const d=document.querySelector('.mdisp'); if(d) d.innerHTML='&nbsp;'; },300); speakAuto('Casi. Vuelve a mirarlo con calma.'); }
-    else { st.total++; q.good=false; await say({face:'🐻',name:'Bruno',text:`La respuesta es ${q.a}. ${q.exp}. ¡La próxima seguro que sí!`}); nextMath(); }
+    else { st.total++; q.good=false; await say({face:'🐻',name:'Bruno',text:`La respuesta es ${q.dec?String(q.a.toFixed(2)).replace('.',',')+' €':q.a}. ${q.exp}. ¡La próxima seguro que sí!`}); nextMath(); }
   }
 }
 async function nextMath(){

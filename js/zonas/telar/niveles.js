@@ -2,9 +2,11 @@
 /* =========================================================
    NIVELES DE RETO DEL TELAR (dificultad adaptativa)
    ========================================================= */
-/* p.tlv[tipo] = nivel de reto 1..10. Sube tras 2 encargos seguidos perfectos y baja tras 2 atascos (p.tlvRun). */
+/* p.tlv[tipo] = nivel de reto 1..12. Sube tras 2 encargos seguidos perfectos y baja tras 2 atascos (p.tlvRun).
+   Los niveles 11 y 12 (desde el 9 dic 2026) solo se alcanzan solos con Telar 11 y Telar 12 (tlvTope); papá puede ponerlos siempre. */
 const TLV_TYPES=['seq','reglas','rep','mot','hilo','cab','cua','falta'];
-const TLV_MAX=10;
+const TLV_MAX=12;
+function tlvTope(p){ const m=(p&&p.mastery)?mLevel(p,'telar'):0; return m>=12?12:m>=11?11:10; }
 TYPE_NAMES.falta='Tarjeta perdida';
 ASK.falta='¡Se me han perdido tarjetas del programa! ¿Sabes cuáles faltan para que salga mi tela?';
 HELP.falta='A este programa le faltan tarjetas (las de «?»). Toca un «?» y luego elige la tarjeta que va ahí. Si falta el número de Repetir, ponlo con – y +. Después pulsa «Tejer».';
@@ -16,7 +18,7 @@ function tlvUpdate(p,t,perfect,stuck){
   p.tlv=p.tlv||{}; p.tlvRun=p.tlvRun||{};
   const cur=tlvOf(p,t); let r=p.tlvRun[t]||0, res=null;
   if(perfect) r=r>0?r+1:1; else if(stuck) r=r<0?r-1:-1; else r=0;
-  const cap=(p.tlvCap&&p.tlvCap[t])||TLV_MAX;
+  const cap=Math.min((p.tlvCap&&p.tlvCap[t])||TLV_MAX,Math.max(tlvTope(p),cur));
   if(r>=2&&cur<cap){ p.tlv[t]=cur+1; r=0; res='up'; }
   else if(r<=-2&&cur>1){ p.tlv[t]=cur-1; r=0; res='down'; }
   else if(!p.tlv[t]) p.tlv[t]=cur;
@@ -37,10 +39,10 @@ function genEncargo(p,seed,kind,id,forceType){
   const motAB=(w,mainLen,rep)=>{ const A=motif(w); let B; do{ B=motif(w); }while(B.join('')===A.join(''));
     let main; do{ main=Array.from({length:mainLen},()=>R()<0.5?'A':'B'); }while(!main.includes('A')||!main.includes('B')); return {A,B,main,rep}; };
   let v;
-  if(type==='seq'){ const n=small?Math.min(12,4+L):Math.min(16,6+L); const t=Array.from({length:n},()=>pk(cols)); v={w:n<=8?n:Math.ceil(n/2),t:t.join('')}; }
+  if(type==='seq'){ const n=small?Math.min(12,4+L):Math.min(L>=11?18:16,6+L); const t=Array.from({length:n},()=>pk(cols)); v={w:n<=8?n:Math.ceil(n/2),t:t.join('')}; }
   else if(type==='reglas'){
     const diag=small?L>=8:L>=6;
-    if(diag){ const Lm=small?3:ri(3,4), m=motif(Lm), w=Lm*2, h=small?4:5, t=[];
+    if(diag){ const Lm=small?3:(L>=11?ri(4,5):ri(3,4)), m=motif(Lm), w=Lm*2, h=small?4:5, t=[];
       for(let r=0;r<h;r++) for(let c=0;c<w;c++) t.push(m[(c+r)%Lm]);
       const nh=Math.min(w*2,(small?3:4)+Math.floor(L/3)); const cand=shuffle([...Array(t.length).keys()].filter(i=>i>=w*2),R).slice(0,nh).sort((a,b)=>a-b);
       v={w,t:t.join(''),miss:nh,holes:cand,diag:true};
@@ -54,18 +56,18 @@ function genEncargo(p,seed,kind,id,forceType){
       v={w,t:t.join(''),miss,holes};
     }
   }
-  else if(type==='rep'){ const Lm=small?Math.min(5,2+Math.floor(L/3)):Math.min(7,3+Math.floor(L/2)), m=motif(Lm), w=small?6:8;
+  else if(type==='rep'){ const Lm=small?Math.min(5,2+Math.floor(L/3)):Math.min(L>=11?8:7,3+Math.floor(L/2)), m=motif(Lm), w=small?6:(L>=11?10:8);
     v={w,sol:{main:m,rep:Math.max(3,Math.ceil(w*(small?2:3)/Lm))}}; if(L>=3) v.max=Lm+(L>=6?0:2); }
-  else if(type==='cab'){ const tier=L<=3?1:(L<=(small?7:5))?2:3; const d=genCabDesign2(R,small,tier,L); v=makeCabVariant(d.t,d.w,d.h); if(L>=4) v.max=v.best+(L>=7?1:3); }
+  else if(type==='cab'){ const tier=L<=3?1:(L<=(small?7:5))?2:3; const d=genCabDesign2(R,small,tier,L); v=makeCabVariant(d.t,d.w,d.h); if(L>=4) v.max=v.best+(L>=11?0:L>=7?1:3); }
   else if(type==='cua'){ v=genCua2(R,small,L); }
-  else if(type==='mot'){ const w=small?4:(L>=5?8:6); const big=!small&&L>=6; const sol=motAB(w,big?ri(3,4):(small?Math.min(6,3+Math.floor(L/3)):Math.min(9,4+Math.floor(L/2))),big?2:1);
+  else if(type==='mot'){ const w=small?4:(L>=5?8:6); const big=!small&&L>=6; const sol=motAB(w,big?(L>=11?ri(4,5):ri(3,4)):(small?Math.min(6,3+Math.floor(L/3)):Math.min(9,4+Math.floor(L/2))),big?2:1);
     v={w,sol}; if(L>=3) v.max=cardCount(sol)+(L>=6?0:2); }
   else if(type==='hilo'){
     const w=small?4:6; const withRep=L>=4; const sol=motAB(w,withRep?ri(2,3):(small?ri(4,5):ri(5,7)),withRep?ri(2,3):1);
     const h=clone(sol), bugs=[];
     if(R()<0.65){
       const modes=L<=3?['tok','col','pop']:['tok','col','rep','swap'];
-      const nb=L>=7?2:1; const used=new Set();
+      const nb=L>=11?3:L>=7?2:1; const used=new Set();
       for(let b=0;b<nb;b++){ let mode; do{ mode=pk(modes); }while(used.has(mode)&&used.size<modes.length); used.add(mode);
         if(mode==='tok'){ const i=ri(0,h.main.length-1); h.main[i]=h.main[i]==='A'?'B':'A'; bugs.push({row:'main',i}); }
         else if(mode==='col'){ const r=pk(['A','B']), i=ri(0,w-1); const opts=cols.concat(COLOR_KEYS).filter(c=>c!==h[r][i]); h[r][i]=opts[0]; bugs.push({row:r,i}); }
@@ -82,8 +84,8 @@ function genEncargo(p,seed,kind,id,forceType){
     const useMot=small?L>=6:L>=4; const w=small?(useMot?4:6):(useMot?6:8);
     let sol; if(useMot) sol=motAB(w,small?ri(3,4):ri(4,6),1); else { const Lm=small?Math.min(4,2+Math.floor(L/3)):Math.min(6,3+Math.floor(L/2)); sol={main:motif(Lm),rep:Math.max(3,Math.ceil(w*2/Lm))}; }
     const slots=[]; ['main','A','B'].forEach(r=>(sol[r]||[]).forEach((_,i)=>slots.push({row:r,i})));
-    const nb=L>=7?3:L>=4?2:1; const blanks=shuffle(slots,R).slice(0,nb);
-    if(L>=5&&R()<0.6){ blanks.pop(); blanks.push({rep:true}); }
+    const nb=L>=11?4:L>=7?3:L>=4?2:1; const blanks=shuffle(slots,R).slice(0,nb);
+    if(L>=5&&(L>=11||R()<0.6)){ blanks.pop(); blanks.push({rep:true}); }
     v={w,sol,blanks};
   }
   const npcs=['rosa','tomas','coco'].concat(lv>=2?['bruno','lia']:[]).concat(lv>=3?['nube']:[]);
@@ -135,7 +137,7 @@ function genCua2(R,small,L){
   const g=Array(n*n).fill(null);
   const fill=i=>{ if(i===n*n) return true; for(const v of shuffle(syms.slice(),R)){ if(cuaOk(g,n,box,i,v)){ g[i]=v; if(fill(i+1)) return true; g[i]=null; } } return false; };
   fill(0);
-  const sol=g.slice(), giv=g.slice(), maxRemove=small?Math.min(6,3+Math.floor(L/2)):Math.min(12,5+L);
+  const sol=g.slice(), giv=g.slice(), maxRemove=small?Math.min(6,3+Math.floor(L/2)):(L>=11?L+2:Math.min(12,5+L));
   let removed=0;
   for(const i of shuffle([...Array(n*n).keys()],R)){
     if(removed>=maxRemove) break;

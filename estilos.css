@@ -189,6 +189,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none}
 .mplus{font-size:30px;font-weight:800}
 .mpad{display:grid;grid-template-columns:repeat(3,78px);gap:8px}
 .mpad .btn{font-size:28px;min-height:62px}
+.mpad .btn.green:nth-child(13){grid-column:1/-1}
 
 /* ---------- robot del huerto (js/zonas/huerto/) ---------- */
 .rbstage{display:flex;justify-content:center;margin:6px 0}

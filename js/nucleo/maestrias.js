@@ -2,14 +2,16 @@
 /* =========================================================
    MAESTRÍAS POR ÁREA y PUENTE DE LÍA
    ========================================================= */
+// Niveles 11-15 (desde el 9 dic 2026): el título del 10 con estrellas, de ⭐ a ⭐⭐⭐⭐⭐.
+function MAST_ESTRELLAS(t){ return [1,2,3,4,5].map(n=>t+' '+'⭐'.repeat(n)); }
 const MAST={
-  telar:{e:'🧶',n:'Telar',th:[0,5,15,30,50,80,120,170,230,300],t:['Aprendiz','Hiladora','Tejedora','Bordadora','Tejedora experta','Maestra del telar','Gran maestra','Programadora del telar','Leyenda del telar','Reina del telar'],u:'encargos del telar'},
-  pan:{e:'🥐',n:'Panadería',th:[0,10,30,60,100,160,240,340,460,600],t:['Pinche','Ayudante de horno','Amasadora','Repostera','Panadera','Pastelera','Panadera experta','Maestra panadera','Gran maestra panadera','Reina del horno'],u:'problemas de mates'},
-  bib:{e:'🦉',n:'Biblioteca',th:[0,8,24,48,80,130,190,260,340,440],t:['Lectora','Curiosa','Exploradora','Estudiosa','Sabia','Gran sabia','Maestra sabia','Erudita','Leyenda de la biblioteca','Reina del saber'],u:'preguntas de repaso'}
+  telar:{e:'🧶',n:'Telar',th:[0,5,15,30,50,80,120,170,230,300,380,480,600,740,900],t:['Aprendiz','Hiladora','Tejedora','Bordadora','Tejedora experta','Maestra del telar','Gran maestra','Programadora del telar','Leyenda del telar','Reina del telar'].concat(MAST_ESTRELLAS('Reina del telar')),u:'encargos del telar'},
+  pan:{e:'🥐',n:'Panadería',th:[0,10,30,60,100,160,240,340,460,600,730,900,1100,1330,1590],t:['Pinche','Ayudante de horno','Amasadora','Repostera','Panadera','Pastelera','Panadera experta','Maestra panadera','Gran maestra panadera','Reina del horno'].concat(MAST_ESTRELLAS('Reina del horno')),u:'problemas de mates'},
+  bib:{e:'🦉',n:'Biblioteca',th:[0,8,24,48,80,130,190,260,340,440,580,755,965,1210,1490],t:['Lectora','Curiosa','Exploradora','Estudiosa','Sabia','Gran sabia','Maestra sabia','Erudita','Leyenda de la biblioteca','Reina del saber'].concat(MAST_ESTRELLAS('Reina del saber')),u:'preguntas de repaso'}
 };
 const MAST_UNLOCK={
-  telar:{3:'🛖 Cabaña en la tienda',4:'⛺ Tienda de campaña en la tienda',6:'🤖 Huerto del robot (al otro lado del río)',7:'🎡 Noria en la tienda'},
-  pan:{2:'🐝 Colmena en la tienda · problemas nuevos',3:'🧺 Cesta de picnic en la tienda',4:'Problemas más difíciles',5:'🎠 Tiovivo en la tienda'},
+  telar:{3:'🛖 Cabaña en la tienda',4:'⛺ Tienda de campaña en la tienda',6:'🤖 Huerto del robot (al otro lado del río)',7:'🎡 Noria en la tienda',11:'Retos del telar de nivel 11',12:'Retos del telar de nivel 12'},
+  pan:{2:'🐝 Colmena en la tienda · problemas nuevos',3:'🧺 Cesta de picnic en la tienda',4:'Problemas más difíciles',5:'🎠 Tiovivo en la tienda',11:'Retos 🔥 con decimales (euros y céntimos)',12:'Retos 🔥 con fracciones de una cantidad'},
   bib:{2:'🎐 Campanilla en la tienda',3:'⛲ Fuente en la tienda',6:'🔭 Laboratorio (al otro lado del río)'}
 };
 const ZONE_REQ={huerto:['telar',6],lab:['bib',6]};
