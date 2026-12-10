@@ -8,6 +8,8 @@
    - {t:'error', q, frases:[…], mal:índice}: Hilo ha escrito un resumen con un dato equivocado; tocar la frase mala.
    - {t:'cajas', q, cajas:['A','B'(,'C')], items:[[texto,índice de su caja],…]}: clasificar (6 a 8 cosas).
    - {t:'huecos', q, texto:'… ___ … ___ …', a:[palabras en orden], banco:[a + alguna de sobra]}: completar la frase.
+   - {t:'escribe', q:'… ___ …', a:[respuestas válidas]} (desde el 10 dic 2026): la niña escribe la palabra que falta. Mayúsculas y espacios
+       dan igual, los acentos no (si solo falla un acento, la pista lo dice: pista(q,v)). Botones con à è é í ò ó ú ç l·l.
    Cada tipo: pinta(q,A,B,listo) dibuja los botones en A y llama a listo(respuesta) cuando está completa;
    ok(q,v) dice si es correcta; sol(q) es el texto de la solución.
    Las reglas para escribir preguntas están en las Instrucciones vivas («Cómo se escriben las preguntas»).
@@ -62,6 +64,22 @@ const PQ_TIPOS={
     ok:(q,v)=>q.items.every(([it,ci])=>v[it]===ci),
     sol:q=>q.cajas.map((cj,ci)=>cj+': '+q.items.filter(x=>x[1]===ci).map(x=>x[0]).join(', ')).join(' · ')
   },
+  escribe:{
+    pinta(q,A,B,listo){
+      const ca=pqLang(); PQ.txt=PQ.txt||'';
+      B.append(el('div','counter pq-ayuda',ca?'Escriu la paraula que falta. Compte amb els accents!':'Escribe la palabra que falta. ¡Cuidado con los acentos!'));
+      const i=el('input','inputline pq-escribe'); i.value=PQ.txt; ['autocomplete','autocorrect','autocapitalize','spellcheck'].forEach(a=>i.setAttribute(a,'off'));
+      const envia=()=>{ if(i.value.trim()) listo(i.value); };
+      i.oninput=()=>{ PQ.txt=i.value; ok.disabled=!i.value.trim(); }; i.onkeydown=ev=>{ if(ev.key==='Enter') envia(); };
+      const t=el('div','pq-teclas'); ['à','è','é','í','ò','ó','ú','ç','l·l',"'"].forEach(k=>{ const b=el('button','btn',k);
+        b.onclick=()=>{ const s=i.selectionStart==null?i.value.length:i.selectionStart, e=i.selectionEnd==null?s:i.selectionEnd; i.value=i.value.slice(0,s)+k+i.value.slice(e); PQ.txt=i.value; ok.disabled=false; i.focus(); i.setSelectionRange(s+k.length,s+k.length); beep(600,0.03); }; t.append(b); });
+      const ok=el('button','btn primary pq-ok',ca?'✔ Comprova':'✔ Comprobar'); ok.disabled=!PQ.txt.trim(); ok.onclick=envia;
+      A.append(i,t,ok); setTimeout(()=>{ try{ i.focus(); }catch(e){} },50);
+    },
+    ok:(q,v)=>q.a.some(x=>pqNorm(x)===pqNorm(v)),
+    pista:(q,v)=>q.a.some(x=>pqSinAcc(x)===pqSinAcc(v))?(pqLang()?'Gairebé! Mira l’accent i torna-ho a provar.':'¡Casi! Mira el acento y prueba otra vez.'):null,
+    sol:q=>q.a[0]+(q.a.length>1?(pqLang()?' (també: ':' (también: ')+q.a.slice(1).join(', ')+')':'')
+  },
   huecos:{
     pinta(q,A,B,listo){
       const ca=pqLang(), trozos=q.texto.split('___'); PQ.pon=PQ.pon||[]; PQ.banco=PQ.banco||shuffle(q.banco.slice(),Math.random);
@@ -78,5 +96,7 @@ const PQ_TIPOS={
     sol:q=>{ let k=0; return q.texto.replace(/___/g,()=>q.a[k++]); }
   }
 };
-function pqLimpia(){ PQ.sel=null; PQ.orden=null; PQ.izq=null; PQ.der=null; PQ.un=null; PQ.cog=null; PQ.en=null; PQ.pon=null; PQ.banco=null; }
+function pqNorm(s){ return String(s||'').toLowerCase().replace(/[’`´]/g,"'").replace(/l\.l/g,'l·l').replace(/\s+/g,' ').trim(); }
+function pqSinAcc(s){ return pqNorm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+function pqLimpia(){ PQ.txt=null; PQ.sel=null; PQ.orden=null; PQ.izq=null; PQ.der=null; PQ.un=null; PQ.cog=null; PQ.en=null; PQ.pon=null; PQ.banco=null; }
 function pqSol(q){ return PQ_TIPOS[q.t]?PQ_TIPOS[q.t].sol(q):q.t==='ordenar'?q.items.join(' → '):q.t==='vf'?(pqLang()?(q.a?'Vertader':'Fals'):(q.a?'Verdadero':'Falso')):q.a; }

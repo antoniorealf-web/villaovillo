@@ -442,3 +442,8 @@ textarea.code{width:100%;height:120px;font-family:monospace;font-size:12px;borde
 .pq-fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fffaf1;border:2px solid var(--line);border-radius:14px;padding:6px 10px}
 .pq-cosa{flex:1 1 160px;font-size:19px;font-weight:700}
 .mchoices .pq-caja{font-size:16px;padding:6px 12px;min-height:40px}.mchoices .pq-caja.on{background:#4a8fdc;color:#fff}
+
+/* escribir la respuesta (Biblioteca, tipo escribe) */
+.pq-escribe{width:100%;max-width:420px;font-size:28px;text-align:center;margin:6px auto;display:block}
+.pq-teclas{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.pq-teclas .btn{min-width:54px;font-size:22px;padding:6px 10px}

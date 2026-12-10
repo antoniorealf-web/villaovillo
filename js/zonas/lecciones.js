@@ -26,6 +26,8 @@ function lecApunta(p,rep){
 function lecCuesta(t,s){ // preguntas que se le resisten: la última vez mal, o menos del 60 % con 2 o más intentos
   return Object.entries(s.q||{}).filter(([i,a])=>a[2]===0||(a[0]>=2&&a[1]/a[0]<0.6)).map(([i])=>t.preguntas[i]&&t.preguntas[i].v[0].q).filter(Boolean); }
 function lecRondas(t){ return t.rondas||2; }
+// Cómo se llama cada parte de una serie: «Capítulo» (libros) o lo que diga serie.parte (p. ej. «Sessió», desde el 10 dic 2026)
+function lecParte(t){ return (t.serie&&t.serie.parte)||'Capítulo'; }
 function lecSinLibro(t){ return !(t.libro&&t.libro.length); }
 // Temas que se ven ahora: los normales y, de cada serie, los capítulos abiertos y los ya aprendidos
 function lecVisibles(p){ const out=[], series={};
@@ -40,15 +42,15 @@ function lecEstado(p,t){ const s=lecT(p,t.id); if(s.ap) return {ok:false,txt:'�
 function lecAprendidos(p){ return temasFor(p).filter(t=>lecT(p,t.id).ap); }
 function repasosHoy(p){ return p.lec.rep.date===today()?p.lec.rep.n:0; }
 function lecTarjeta(p,t){ const s=lecT(p,t.id), e=lecEstado(p,t), n=new Set(s.dias).size, R=lecRondas(t);
-  const card=el('button','ecard'); card.innerHTML=`<div class="who">${t.emoji||'📗'}</div><div class="t">${esc(t.titulo)}</div><div class="badge">${t.serie?'Capítulo '+t.serie.orden+' · '+esc(t.serie.titulo):esc(t.asignatura||'Tema')+' · Lección'}</div><div class="pbar"><i style="width:${s.ap?100:Math.round(Math.min(R,n)/R*100)}%"></i></div><div class="counter">${R>1?(s.ap?R:n)+' de '+R+' rondas perfectas · ':''}${e.txt}</div>`;
+  const card=el('button','ecard'); card.innerHTML=`<div class="who">${t.emoji||'📗'}</div><div class="t">${esc(t.titulo)}</div><div class="badge">${t.serie?lecParte(t)+' '+t.serie.orden+' · '+esc(t.serie.titulo):esc(t.asignatura||'Tema')+' · Lección'}</div><div class="pbar"><i style="width:${s.ap?100:Math.round(Math.min(R,n)/R*100)}%"></i></div><div class="counter">${R>1?(s.ap?R:n)+' de '+R+' rondas perfectas · ':''}${e.txt}</div>`;
   card.onclick=()=>menuTema(t); return card; }
 function renderTemas(L){
   const p=P(), vis=lecVisibles(p), series={};
   vis.forEach(t=>{ if(!t.serie){ L.append(lecTarjeta(p,t)); return; } (series[t.serie.id]=series[t.serie.id]||[]).push(t); });
   Object.values(series).forEach(cs=>{ const S=cs[0].serie, todos=temasFor(p).filter(t=>t.serie&&t.serie.id===S.id), ap=cs.filter(t=>lecT(p,t.id).ap);
-    L.append(el('div','wsec',`📚 ${S.titulo}${S.autor?' · '+S.autor:''} · ${ap.length} de ${S.total||todos.length} capítulos`));
+    const pl=S.parte?S.parte.toLowerCase()+(S.parte.endsWith('ó')?'ns':'s'):'capítulos'; L.append(el('div','wsec',`📚 ${S.titulo}${S.autor?' · '+S.autor:''} · ${ap.length} de ${S.total||todos.length} ${pl}`));
     cs.filter(t=>!lecT(p,t.id).ap).forEach(t=>L.append(lecTarjeta(p,t)));
-    if(ap.length){ const c=el('div','ecard'); c.innerHTML=`<div class="who">🌟</div><div class="t">Capítulos aprendidos</div><div class="counter">${ap.map(t=>t.serie.orden).sort((a,b)=>a-b).join(', ')} · ya salen en los repasos</div>`; L.append(c); }
+    if(ap.length){ const c=el('div','ecard'); c.innerHTML=`<div class="who">🌟</div><div class="t">${S.parte?S.parte+'s apreses':'Capítulos aprendidos'}</div><div class="counter">${ap.map(t=>t.serie.orden).sort((a,b)=>a-b).join(', ')} · ya salen en los repasos</div>`; L.append(c); }
     if(!cs.some(t=>!lecT(p,t.id).ap)) L.append(el('div','wnote','🦉 ¡Has hecho todos los capítulos que tengo! Papá traerá más pronto.')); });
   const ap=lecAprendidos(p);
   if(ap.length){ const r=repasosHoy(p), card=el('button','ecard practice'); card.innerHTML=`<div class="who">🔁</div><div class="t">Repaso de lo aprendido</div><div class="badge">${ap.length} tema${ap.length>1?'s':''}</div><div class="counter">${r>=2?'✅ Hoy ya has hecho los 2 repasos':'Repasos de hoy: '+r+' de 2'}</div>`; card.onclick=()=>startRepaso(); L.append(card); }
@@ -56,7 +58,7 @@ function renderTemas(L){
 async function menuTema(t){
   const p=P(), e=lecEstado(p,t);
   const b=lecSinLibro(t)?[]:[{t:'📖 Leer el libro'}]; if(e.ok) b.push({t:'✏️ Hacer la ronda',cls:'primary'}); b.push({t:'← Volver'});
-  const r=await say({face:'🦉',name:'Sabina',text:`${t.serie?'Capítulo '+t.serie.orden+': ':''}${t.titulo}. ${e.txt}.${t.serie&&e.ok?' ¿Ya lo has leído en tu libro?':''}`,buttons:b,speak:false});
+  const r=await say({face:'🦉',name:'Sabina',text:`${t.serie?lecParte(t)+' '+t.serie.orden+': ':''}${t.titulo}. ${e.txt}.${t.serie&&e.ok&&lecSinLibro(t)?' ¿Ya lo has leído en tu libro?':''}`,buttons:b,speak:false});
   const lab=b[r]&&b[r].t;
   if(lab==='📖 Leer el libro') openLibro(t); else if(lab==='✏️ Hacer la ronda') startLeccion(t);
 }
@@ -102,7 +104,7 @@ async function finRonda(){
   const fallos=LQ.qs.filter(x=>!x.good), stars=ok>=n?3:ok>=n-2?2:1;
   const lista=fallos.length?`<div style="text-align:left;font-size:17px;margin-top:6px"><b>Para repasar:</b><br>${fallos.map(x=>'• '+esc(x.q.q)+' → <b>'+esc(pqSol(x.q))+'</b>').join('<br>')}</div>`:'';
   const sinL=!rep&&lecSinLibro(t);
-  const msg=ok>=n?(aprendido?(t.serie?'¡Capítulo aprendido! 🌟 Ya puedes empezar el siguiente.':'¡Tema aprendido! 🌟 Ya solo saldrá en los repasos.'):(rep?'¡Repaso perfecto!':'¡Ronda perfecta! Para aprender el tema hace falta otra ronda perfecta en otro día.')):ok>=n-2?(sinL?'¡Casi! Repasa el capítulo en tu libro y vuelve a intentarlo.':'¡Casi! Lee el libro y vuelve a intentarlo.'):(sinL?'Todavía no. Vuelve a leer el capítulo con calma en tu libro y lo intentas otra vez.':'Todavía no. Lee el libro con calma y vuelve a intentarlo.');
+  const msg=ok>=n?(aprendido?(t.serie?`¡${lecParte(t)} aprendido! 🌟 Ya puedes empezar el siguiente.`:'¡Tema aprendido! 🌟 Ya solo saldrá en los repasos.'):(rep?'¡Repaso perfecto!':(f=>`¡Ronda perfecta! Para aprenderlo hace falta${f>1?'n':''} ${f>1?f+' rondas perfectas más':'otra ronda perfecta'}, en días distintos.`)(Math.max(1,lecRondas(t)-((lecT(p,t.id).dias||[]).length))))):ok>=n-2?(sinL?'¡Casi! Repasa el capítulo en tu libro y vuelve a intentarlo.':'¡Casi! Lee el libro y vuelve a intentarlo.'):(sinL?'Todavía no. Vuelve a leer el capítulo con calma en tu libro y lo intentas otra vez.':'Todavía no. Lee el libro con calma y vuelve a intentarlo.');
   const tope=(premio>coins)?'<div class="counter">Hoy has llegado al tope de botones de la Biblioteca.</div>':'';
   await say({center:true,html:`<div class="reward"><div class="stars">${starsHTML(stars)}</div><div style="font-size:26px;font-weight:800">${ok} de ${n} a la primera</div><div class="rw-items">${coins?`<div class="rw-item">🔘 +${coins} botones</div>`:''}${xp?`<div class="rw-item">✨ +${xp} experiencia</div>`:''}</div><div style="font-size:19px">🦉 «${msg}»</div>${lista}${tope}</div>`});
   await dailyBonusCheck(p); await afterRewards();

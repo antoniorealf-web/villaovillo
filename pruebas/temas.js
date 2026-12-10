@@ -21,6 +21,7 @@ function revisa(t,q,donde){
     case 'parejas': if(!Array.isArray(q.pares)||q.pares.length<3||q.pares.length>5) mal('parejas: entre 3 y 5'); if(new Set(q.pares.map(x=>x[1])).size!==q.pares.length||new Set(q.pares.map(x=>x[0])).size!==q.pares.length) mal('parejas repetidas'); break;
     case 'error': if(!Array.isArray(q.frases)||q.frases.length<3||!(q.mal>=0&&q.mal<q.frases.length)) mal('«error»: 3 frases o más y mal dentro'); break;
     case 'cajas': if(!Array.isArray(q.cajas)||q.cajas.length<2||q.cajas.length>3) mal('cajas: 2 o 3'); if(!Array.isArray(q.items)||q.items.length<4||q.items.some(x=>!(x[1]>=0&&x[1]<q.cajas.length))) mal('cajas: cosas sin caja'); break;
+    case 'escribe': if(!Array.isArray(q.a)||!q.a.length||q.a.some(x=>typeof x!=='string'||!x.trim())) mal('escribe: sin respuestas'); if(!/___/.test(q.q)) mal('escribe: falta el hueco ___ en la frase'); break;
     case 'huecos': { const n=(q.texto.match(/___/g)||[]).length; if(!n||n!==q.a.length) mal('huecos: no cuadran con las respuestas'); if(q.a.some(x=>!q.banco.includes(x))) mal('huecos: respuesta fuera del banco'); if(q.banco.length<=q.a.length) mal('huecos: el banco necesita alguna de sobra'); break; }
     default: mal('tipo desconocido '+q.t);
   }
