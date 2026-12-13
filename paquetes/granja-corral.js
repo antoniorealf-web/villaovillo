@@ -10,7 +10,7 @@
      (establo) piden instalaciones del Taller (paso 8 del plan).
    - Los animales andan sueltos (GC.st, no se guarda); la niña anda tocando el suelo. En el corral de la
      hermana o en el paseo del alcalde solo se mira.
-   - Por hacer (paso 5): comer, beber, acariciar, corazones que suben y bajan y crecer.
+   - Cuidarlos (comer, beber, acariciar, corazones y crecer): paquetes/granja-cuidar.js.
    ========================================================= */
 const GJ_TIPOS=6, GJ_FAMILIA=4, GJ_CORAZON=[10,25,45,70,100];
 (function(){ if(document.getElementById('scr-corral')) return;
@@ -51,7 +51,8 @@ function gcMini(k,e,macho){ const key=k+e+(macho?'m':'h'); if(GC_MINI[key]) retu
   const E=GJ_ESP[k], s=Math.min(1.8,70/(E.alto*[0.58,0.8,1][e]))*0.95; c.translate(60,76); gjAnimal(c,k,e,{sc:s,macho,t:0.4}); return GC_MINI[key]=cv.toDataURL(); }
 function gcCorazon(c,x,y,r,fr,dorado){ const P=()=>{ c.beginPath(); c.moveTo(x,y+r*0.9); c.bezierCurveTo(x-r*1.4,y-r*0.1,x-r*0.6,y-r*1.1,x,y-r*0.35); c.bezierCurveTo(x+r*0.6,y-r*1.1,x+r*1.4,y-r*0.1,x,y+r*0.9); c.closePath(); };
   P(); c.fillStyle='#fff'; c.fill(); if(fr>0){ c.save(); P(); c.clip(); c.fillStyle=dorado?'#f4c430':'#e4574f'; c.fillRect(x-r*1.5,y+r*0.9-(r*2)*fr,r*3,r*2*fr+1); c.restore(); } P(); ol(c,1.6); }
-function gcEtiqueta(c,x,y,nombre,pts){ c.font='bold 15px "Baloo 2",sans-serif'; const w=Math.max(c.measureText(nombre).width+16,96);
+function gcEtiqueta(c,x,y,nombre,pts,hambre){ c.font='bold 15px "Baloo 2",sans-serif'; const w=Math.max(c.measureText(nombre).width+16,96);
+  if(hambre) gcCuenco(c,x+w/2+14,y-12);
   roundRect(c,x-w/2,y-34,w,38,12); c.fillStyle='rgba(255,250,240,.93)'; c.fill(); ol(c,2); c.fillStyle=OUT; c.textAlign='center'; c.textBaseline='middle'; c.fillText(nombre,x,y-24);
   GJ_CORAZON.forEach((th,i)=>{ const lo=i?GJ_CORAZON[i-1]:0; gcCorazon(c,x-36+i*18,y-7,6.5,Math.max(0,Math.min(1,((pts||0)-lo)/(th-lo))),(pts||0)>=100); }); }
 function gcFondo(W,H,col){ // lo que no se mueve, dibujado una vez
@@ -87,7 +88,7 @@ function gcSitio(seed){ for(let i=0;i<40;i++){ const x=60+Math.random()*(GC.W-12
 /* ---------- abrir ---------- */
 function openCorral(q,o){ o=o||{};
   if(!q) return; GC.p=q; GC.vis=!!(o.visita||VISIT||REMOTO||q!==P()); GC.st={};
-  if(!GC.vis) gcIni(q);
+  if(!GC.vis){ gcIni(q); gcAlEntrar(q); }
   GC.yo=GC.vis?null:{x:GC.W*0.5,y:GC.H-60,tx:GC.W*0.5,ty:GC.H-60,dir:1,mv:false};
   $('#gc-ttl').textContent='🐄 Corral de '+q.name;
   gcBarra(); show('corral'); gcTam();
@@ -98,7 +99,10 @@ function gcBarra(){
   const b=$('#gc-bar'); b.innerHTML=''; const q=GC.p, G=gcLee(q), otra=DB.profiles.find(x=>x&&x!==q);
   const ces=(typeof huLee==='function'&&huLee(q))?huLee(q).cesta||{}:{}; const cs=Object.keys(ces).filter(k=>ces[k]).map(k=>HU_CULT[k].e+' '+ces[k]).join('  ');
   $('#gc-chip').textContent=GC.vis?'👀 De visita':(cs?'🧺 '+cs:'🧺 Cesta vacía');
-  if(!GC.vis){ const r=el('button','btn primary','👒 Remedios'); r.onclick=()=>gcTienda(); b.append(r); }
+  if(!GC.vis&&G.an.length){ const hoy=today(), ham=G.an.filter(gcHambre).length;
+    const c1=el('button','btn '+(ham?'primary':''),ham?`🥕 Dar de comer (${ham})`:'🥕 Todos han comido'); c1.onclick=()=>gcDarDeComer(); b.append(c1);
+    const c2=el('button','btn '+(G.beb!==hoy?'primary':''),G.beb!==hoy?'💧 Llenar el bebedero':'💧 Bebedero lleno'); c2.onclick=()=>gcBebedero(); b.append(c2); }
+  if(!GC.vis){ const r=el('button','btn','👒 Remedios'); r.onclick=()=>gcTienda(); b.append(r); }
   if(!GC.vis&&otra){ const v=el('button','btn','👀 Corral de '+otra.name); v.onclick=()=>openCorral(otra,{visita:1}); b.append(v); }
   if(GC.vis&&!VISIT&&!REMOTO&&P()&&q!==P()){ const v=el('button','btn','↩ Mi corral'); v.onclick=()=>openCorral(P()); b.append(v); }
   if(!G.an.length) b.append(el('div','counter',GC.vis?'Todavía no tiene animales.':'Tu corral está vacío. ¡Habla con Remedios para comprar tu primera cría!'));
@@ -129,13 +133,15 @@ function gcDibuja(){
     E.push({y:s.y,d:()=>{ c.save(); c.translate(s.x,s.y+(s.mv?-Math.abs(Math.sin(t*9+s.x))*2:0)); gjPinta(c,a,{sc:Es.sc,flip:s.dir<0,t:t+s.x/50,blink:((t+s.x)%3.6)>3.45}); c.restore(); }}); });
   if(GC.yo){ const y=GC.yo; E.push({y:y.y,d:()=>drawHero(c,y.x,y.y,{look:lookOf(q),t,sc:1.7,dir:y.dir,moving:y.mv,blink:(t%3.4)>3.25})}); }
   E.push({y:GC.H-40,d:()=>drawNPCFig(c,'remedios',GC.W-80,GC.H-40,{t,sc:1.9,dir:-1})});
+  if(gcLee(q).beb!==today()) gcBebederoVacio(c);
   E.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
-  G.an.forEach(a=>{ const s=GC.st[a.id]; if(!s) return; const h=GJ_ESP[a.k].alto*GJ_ESP[a.k].sc*[0.58,0.8,1][gjEtapa(a)]; gcEtiqueta(c,s.x,s.y-h-8,a.n,a.pts); });
+  G.an.forEach(a=>{ const s=GC.st[a.id]; if(!s) return; const h=GJ_ESP[a.k].alto*GJ_ESP[a.k].sc*[0.58,0.8,1][gjEtapa(a)]; gcEtiqueta(c,s.x,s.y-h-8,a.n,a.pts,!GC.vis&&gcHambre(a)); });
+  gcEfectos(c,GC.dt||0.016);
   const nl=nightLevel(); if(nl>0.05){ c.fillStyle=`rgba(20,30,70,${nl*0.38})`; c.fillRect(0,0,GC.W,GC.H); }
 }
 function gcBucle(ts){
   if(curScreen!=='corral'){ GC.raf=null; return; }
-  const dt=GC.last?Math.min(0.05,(ts-GC.last)/1000):0.016; GC.last=ts; GC.t+=dt;
+  const dt=GC.last?Math.min(0.05,(ts-GC.last)/1000):0.016; GC.last=ts; GC.t+=dt; GC.dt=dt;
   gcPaso(dt); gcDibuja(); GC.raf=requestAnimationFrame(gcBucle);
 }
 $('#gc-cv').addEventListener('pointerdown',ev=>{
@@ -147,15 +153,22 @@ $('#gc-cv').addEventListener('pointerdown',ev=>{
 });
 
 /* ---------- ficha de un animal ---------- */
-function gcFicha(a){
-  const E=GJ_ESP[a.k], e=gjEtapa(a), n=gcCorazones(a.pts), dias=Math.max(0,dayNum(today())-dayNum(a.desde||today()));
+async function gcFicha(a){
+  const E=GJ_ESP[a.k], e=gjEtapa(a), n=gcCorazones(a.pts), dias=Math.max(0,dayNum(today())-dayNum(a.desde||today())), hoy=today();
   const sexo=a.s?(a.s==='h'?'hembra':'macho'):'todavía no se sabe si es macho o hembra';
   const cor=GJ_CORAZON.map((th,i)=>i<n?(a.pts>=100?'💛':'❤️'):'🤍').join('');
-  say({face:'👒',name:a.n,speak:false,html:`<div style="text-align:center"><img src="${gcMini(a.k,e,a.s==='m')}" style="width:180px"></div>
+  const th=GJ_CRECE[E.tam], crece=e<2?`Días bien comidos: ${a.dc||0} de ${th[e]} para ser ${e===0?'joven':'adult'+(a.s==='h'?'a':'o')}.`:'Ya es adult'+(a.s==='h'?'a':'o')+'.';
+  const mia=!GC.vis&&GC.p===P()&&!VISIT&&!REMOTO;
+  const estado=mia?`${a.ult===hoy?'✅ Hoy ya ha comido.':'🍽️ Tiene hambre.'} ${a.car===hoy?'❤️ Ya le has dado mimos.':''}`:'';
+  const btn=[{t:'¡Hasta luego!'}]; if(mia&&a.car!==hoy) btn.push({t:'👋 Acariciar',cls:'green'}); if(mia&&a.ult!==hoy) btn.push({t:'🥕 Dar de comer',cls:'primary'});
+  const r=await say({face:'👒',name:a.n,speak:false,html:`<div style="text-align:center"><img src="${gcMini(a.k,e,a.s==='m')}" style="width:180px"></div>
     <div style="font-size:20px;text-align:center"><b>${esc(gjNombreDe(a))}</b> · ${sexo}</div>
     <div style="font-size:26px;text-align:center;margin:6px 0">${cor}</div>
-    <div class="counter" style="text-align:center">${dias===0?'Ha llegado hoy al corral.':dias===1?'Lleva 1 día en el corral.':'Lleva '+dias+' días en el corral.'}</div>`,
-    buttons:[{t:'¡Hasta luego!',cls:'primary'}]});
+    <div class="counter" style="text-align:center">${dias===0?'Ha llegado hoy al corral.':dias===1?'Lleva 1 día en el corral.':'Lleva '+dias+' días en el corral.'} ${crece}</div>
+    ${estado?`<div style="text-align:center;margin-top:4px">${estado}</div>`:''}
+    <div class="counter" style="text-align:center">👒 Pista de Remedios: le encanta ${E.fav.map(k=>HU_CULT[k].e+' '+HU_CULT[k].n.toLowerCase()).join(' y ')}.</div>`,buttons:btn});
+  const t=btn[r]&&btn[r].t;
+  if(t==='👋 Acariciar') await gcAcariciar(a); else if(t==='🥕 Dar de comer') await gcComer(a);
 }
 
 /* ---------- Remedios: bienvenida y puesto de crías ---------- */
