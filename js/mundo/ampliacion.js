@@ -16,20 +16,20 @@
 const AMP={
   ancho:3200, arriba:560,
   zonas:{
-    granja:{x:1060,y:-480,w:640,h:400},
+    granja:{x:900,y:-480,w:860,h:400}, // ensanchada el 13 dic 2026 (dos corrales, paquetes/granja.js)
     huerto:{x:2180,y:360,w:600,h:400},
     lab:{x:2270,y:1080,w:420,h:340},
     reservado:{x:2120,y:-480,w:780,h:600}
   },
-  puertas:{ granja:[1380,-50], huerto:[2480,792] },
+  puertas:{ granja:[1330,-50], huerto:[2480,792] },
   almendro:[2135,1060], // el almendro centenario (paquetes/otra-orilla.js); el bosque le deja sitio
   caminos:[ // se dibujan junto con ROADS (dos puntos = recta)
-    [[1610,468],[1610,-40]], [[1610,-40],[1380,-40]], [[1380,-40],[1380,-78]],
+    [[1610,468],[1610,-40]], [[1610,-40],[1330,-40]], [[1330,-40],[1330,-78]],
     [[1985,830],[2480,830]], [[2480,830],[2480,762]], [[2480,830],[2480,1080]]
   ],
   farolas:[[1645,200],[1645,-20],[2030,790],[2520,880]],
   rocas:[[2950,420,1.1],[2100,1200,0.9],[1860,-260,0.8],[3080,1260,1]],
-  arbustos:[[1020,-120],[1740,-120],[2050,1310],[2830,840],[2240,1480],[900,-420]]
+  arbustos:[[860,-110],[1790,-150],[2050,1310],[2830,840],[2240,1480],[840,-300]]
 };
 let AMPLIO=false; // se fija en fijaMundo() al dibujar el pueblo
 function ampActivo(){ try{ const d=PAQUETES.find(x=>x.id==='otra-orilla'); return !!d&&paqActivo(d); }catch(e){ return false; } }
@@ -40,7 +40,7 @@ function fijaMundo(){
   return true;
 }
 /* una zona del otro lado que ya tiene su paquete (edificio activo, p. ej. 'huertoVivo') deja de dibujarse cerrada */
-function zonaAbierta(k){ const id={huerto:'huertoVivo',lab:'labVivo'}[k]; return !!id&&edificiosActivos().some(e=>e.id===id); }
+function zonaAbierta(k){ const id={huerto:'huertoVivo',lab:'labVivo',granja:'granja'}[k]; return !!id&&edificiosActivos().some(e=>e.id===id); }
 function zona(k){ return AMPLIO&&AMP.zonas[k]?AMP.zonas[k]:B[k]; }
 function bgClave(){ return (DECO.fondoClave||'')+(AMPLIO?'|amp':''); }
 
@@ -120,7 +120,7 @@ function ampFondo(c){
 /* ---------- sitios cerrados de lo nuevo (debajo de todo, como el huerto y el laboratorio) ---------- */
 function ampZonasPueblo(c){
   const g=AMP.zonas.granja;
-  if(vis(g.x+g.w/2,g.y+g.h/2,g.w)) lockedX(c,g,'🐄','Granja','Abre con tu huerto');
+  if(!zonaAbierta('granja')&&vis(g.x+g.w/2,g.y+g.h/2,g.w)) lockedX(c,g,'🐄','Granja','Muy pronto');
   const R=AMP.zonas.reservado;
   if(vis(R.x+R.w/2,R.y+R.h/2,R.w)) signX(c,R.x+R.w/2,R.y+R.h-40,'🌼 Pradera libre');
 }

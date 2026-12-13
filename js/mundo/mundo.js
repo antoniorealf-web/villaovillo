@@ -364,7 +364,7 @@ function openMap(){
   (AMPLIO?FOREST.filter(t=>t.x<=1975).concat(AMP_BOSQUE()):FOREST).forEach(t=>{ c.fillStyle='#4f9e45'; c.beginPath(); c.arc(t.x,t.y-30,26*t.s,0,Math.PI*2); c.fill(); });
   const lab=(b,t)=>{ c.font="800 44px 'Baloo 2',sans-serif"; c.textAlign='center'; c.textBaseline='middle'; const tw=c.measureText(t).width+40; roundRect(c,b.x+b.w/2-tw/2,b.y+b.h/2-34,tw,68,18); c.fillStyle='rgba(255,250,241,.95)'; c.fill(); ol(c,5); c.fillStyle='#5a3d22'; c.fillText(t,b.x+b.w/2,b.y+b.h/2+2); };
   eds.forEach(e=>{ if(e.mapa&&e.mapa.etiqueta) lab(edRect(e),edVal(e.mapa.etiqueta,e)); });
-  if(!zonaAbierta('huerto')) lab(zona('huerto'),'🤖 🔒'); if(!zonaAbierta('lab')) lab(zona('lab'),'🔭 🔒'); if(AMPLIO) lab(zona('granja'),'🐄 🔒');
+  if(!zonaAbierta('huerto')) lab(zona('huerto'),'🤖 🔒'); if(!zonaAbierta('lab')) lab(zona('lab'),'🔭 🔒'); if(AMPLIO&&!zonaAbierta('granja')) lab(zona('granja'),'🐄 🔒');
   c.fillStyle=p.color; c.beginPath(); c.arc(player.x,player.y-20,30,0,Math.PI*2); c.fill(); ol(c,8); c.font='40px serif'; c.fillStyle='#000'; c.fillText('⭐',player.x,player.y-20);
   cv.onclick=ev=>{ const rr=cv.getBoundingClientRect(); const x=(ev.clientX-rr.left)/s, y=(ev.clientY-rr.top)/s+WY0; ov.classList.remove('on'); handleWorldTap(x,y); };
 }
