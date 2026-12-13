@@ -5,7 +5,7 @@
      campos): {id, k: especie de GJ_ESP, s:'m'|'h'|null (null = nacida en el corral, aún sin descubrir),
      n: nombre, v: variante de color, dc: días bien comidos, pts: puntos de cariño (corazones en 10/25/45/70/100),
      ult: último día que comió, desde: día que llegó, comp: 1 si se compró}.
-   - Se compran crías a Remedios (gcTienda): macho o hembra, nombre (lo escribe la niña o elige una idea).
+   - Se compran crías a Remedios (gcTienda → gcComprar; vender: gjVender en granja-familias.js): macho o hembra, nombre (lo escribe la niña o elige una idea).
      Hasta 6 tipos (GJ_TIPOS) y familias de hasta 4 (GJ_FAMILIA). Patos (estanque) y burros y caballos
      (establo) piden instalaciones del Taller (paso 8 del plan).
    - Los animales andan sueltos (GC.st, no se guarda); la niña anda tocando el suelo. En el corral de la
@@ -37,9 +37,10 @@ function gcIni(p){ const G=paqDatosNina(p,'granja'); if(!G.an){ G.an=[]; G.venta
 function gcTipos(G){ return [...new Set(G.an.map(a=>a.k))]; }
 function gcCorazones(pts){ return GJ_CORAZON.filter(x=>(pts||0)>=x).length; }
 function gcPuedeComprar(G,k){
-  const E=GJ_ESP[k], tipos=gcTipos(G);
-  if(E.pide&&!(G.inst&&G.inst[E.pide])) return GJ_PIDE[E.pide];
-  if(!tipos.includes(k)&&tipos.length>=GJ_TIPOS) return `Ya tienes ${GJ_TIPOS} tipos de animales. ¡Tu corral está lleno de vida!`;
+  const E=GJ_ESP[k], tipos=gcTipos(G), q=P(), max=typeof gcTiposMax==='function'?gcTiposMax(q):GJ_TIPOS;
+  if(E.pide&&!(typeof gjInst==='function'&&gjInst(q,E.pide))) return GJ_PIDE[E.pide];
+  if(!tipos.includes(k)&&tipos.length>=max) return `Ya tienes ${max} tipos de animales. ¡Tu corral está lleno de vida!`+(max<10?' Rufo puede hacerlo más grande en el Taller de obras.':'');
+  if((G.espera||{})[k]&&G.an.filter(a=>a.k===k).length>=GJ_FAMILIA-1) return 'Esa familia está esperando una cría y ya no caben más.';
   if(G.an.filter(a=>a.k===k).length>=GJ_FAMILIA) return `Ya tienes una familia de ${GJ_FAMILIA}. No caben más ${E.n.toLowerCase()}.`;
   return '';
 }
@@ -55,7 +56,7 @@ function gcEtiqueta(c,x,y,nombre,pts,hambre){ c.font='bold 15px "Baloo 2",sans-s
   if(hambre) gcCuenco(c,x+w/2+14,y-12);
   roundRect(c,x-w/2,y-34,w,38,12); c.fillStyle='rgba(255,250,240,.93)'; c.fill(); ol(c,2); c.fillStyle=OUT; c.textAlign='center'; c.textBaseline='middle'; c.fillText(nombre,x,y-24);
   GJ_CORAZON.forEach((th,i)=>{ const lo=i?GJ_CORAZON[i-1]:0; gcCorazon(c,x-36+i*18,y-7,6.5,Math.max(0,Math.min(1,((pts||0)-lo)/(th-lo))),(pts||0)>=100); }); }
-function gcFondo(W,H,col){ // lo que no se mueve, dibujado una vez
+function gcFondo(W,H,col,q){ // lo que no se mueve, dibujado una vez
   const cv=document.createElement('canvas'), d=Math.min(2,window.devicePixelRatio||1); cv.width=W*d; cv.height=H*d; const c=cv.getContext('2d'); c.scale(d,d);
   const top=GC.top, bot=H-110;
   const g=c.createLinearGradient(0,top,0,H); g.addColorStop(0,'#a9cf6c'); g.addColorStop(1,'#9cc45f'); c.fillStyle=g; c.fillRect(0,0,W,H);
@@ -79,6 +80,7 @@ function gcFondo(W,H,col){ // lo que no se mueve, dibujado una vez
   c.fillStyle=OUT; c.fillText('Bebedero',bx,byy+16);
   c.save(); c.translate(W-190,top+176); c.scale(1.6,1.6); gjGallinero(c,0,0,col); c.restore();
   gjPaca(c,W*0.47,top+40,1.2); gjPaca(c,W*0.52,top+50,1.1);
+  if(q&&typeof gjInstFondo==='function') gjInstFondo(c,q,W,H,top);
   return cv;
 }
 const GC_TAPA=()=>{ const W=GC.W, top=GC.top; return [{x:W*0.18-90,y:top+110,w:180,h:50},{x:W*0.64-70,y:top+130,w:140,h:50},{x:W-210,y:top+40,w:150,h:150},{x:W*0.45,y:top,w:150,h:60},{x:W-140,y:GC.H-150,w:120,h:140}]; };
@@ -101,6 +103,7 @@ function gcBarra(){
   $('#gc-chip').textContent=GC.vis?'👀 De visita':(cs?'🧺 '+cs:'🧺 Cesta vacía');
   if(!GC.vis&&G.an.length){ const hoy=today(), ham=G.an.filter(gcHambre).length;
     const c1=el('button','btn '+(ham?'primary':''),ham?`🥕 Dar de comer (${ham})`:'🥕 Todos han comido'); c1.onclick=()=>gcDarDeComer(); b.append(c1);
+    if(ham>1&&typeof gjInst==='function'&&gjInst(q,'comedero')){ const ct=el('button','btn green','🥕 Comida para todos'); ct.onclick=()=>gjComidaTodos(); b.append(ct); }
     const c2=el('button','btn '+(G.beb!==hoy?'primary':''),G.beb!==hoy?'💧 Llenar el bebedero':'💧 Bebedero lleno'); c2.onclick=()=>gcBebedero(); b.append(c2); }
   if(!GC.vis){ const r=el('button','btn','👒 Remedios'); r.onclick=()=>gcTienda(); b.append(r); }
   if(!GC.vis&&typeof gjHacerEncargo==='function'){ const hecho=G.enc&&G.enc.f===today()&&G.enc.e&&G.enc.r.length>=G.enc.e.preguntas.length; const en=el('button','btn '+(hecho?'':'primary'),hecho?'📋 Encargo hecho':'📋 Encargo de Remedios'); en.onclick=()=>gjHacerEncargo(); b.append(en); }
@@ -129,7 +132,7 @@ function gcPaso(dt){
 }
 function gcDibuja(){
   const cv=$('#gc-cv'); if(!cv||!GC.s) return; const c=cv.getContext('2d'), k=GC.s*GC.d, q=GC.p, G=gcLee(q);
-  const key=q.id+q.color+GC.W; if(GC.bgKey!==key){ GC.bg=gcFondo(GC.W,GC.H,q.color); GC.bgKey=key; }
+  const inst=typeof GJ_INST!=='undefined'?Object.keys(GJ_INST).filter(k=>gjInst(q,k)).join(','):'', key=q.id+q.color+GC.W+inst; if(GC.bgKey!==key){ GC.bg=gcFondo(GC.W,GC.H,q.color,q); GC.bgKey=key; }
   c.setTransform(1,0,0,1,0,0); c.drawImage(GC.bg,0,0,cv.width,cv.height); c.setTransform(k,0,0,k,0,0);
   const E=[]; const t=GC.t;
   G.an.forEach(a=>{ const s=GC.st[a.id]; if(!s) return; const Es=GJ_ESP[a.k];
@@ -137,6 +140,7 @@ function gcDibuja(){
   if(GC.yo){ const y=GC.yo; E.push({y:y.y,d:()=>drawHero(c,y.x,y.y,{look:lookOf(q),t,sc:1.7,dir:y.dir,moving:y.mv,blink:(t%3.4)>3.25})}); }
   E.push({y:GC.H-40,d:()=>drawNPCFig(c,'remedios',GC.W-80,GC.H-40,{t,sc:1.9,dir:-1})});
   if(gcLee(q).beb!==today()) gcBebederoVacio(c);
+  if(typeof gjNidoDibujo==='function') gjNidoDibujo(c,q);
   E.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
   G.an.forEach(a=>{ const s=GC.st[a.id]; if(!s) return; const h=GJ_ESP[a.k].alto*GJ_ESP[a.k].sc*[0.58,0.8,1][gjEtapa(a)]; gcEtiqueta(c,s.x,s.y-h-8,a.n,a.pts,!GC.vis&&gcHambre(a)); });
   gcEfectos(c,GC.dt||0.016);
@@ -181,9 +185,15 @@ async function gcBienvenida(q){
   await say({face:'👒',name:'Remedios',text:`Puedes tener hasta ${GJ_TIPOS} tipos de animales, y de cada tipo una familia de hasta ${GJ_FAMILIA}. Cuando quieras tu primera cría, tócame. ¡Yo te la traigo!`});
 }
 async function gcTienda(){
+  const p=P(); if(!p||GC.vis) return; const G=gcIni(p);
+  if(!G.an.length||typeof gjVender!=='function') return gcComprar();
+  const r=await say({face:'👒',name:'Remedios',text:'¿Qué te apetece?',buttons:[{t:'Ahora no'},{t:'🚚 Llevar un animal a la granja de mi prima'},{t:'🐣 Comprar una cría',cls:'primary'}]});
+  if(r===2) return gcComprar(); if(r===1) return gjVender();
+}
+async function gcComprar(){
   const p=P(); if(!p||GC.vis) return; const G=gcIni(p), tipos=gcTipos(G);
-  const html=`<div class="counter" style="margin-bottom:6px">Tienes 🔘 ${p.coins} · Tipos: ${tipos.length} de ${GJ_TIPOS}</div><div class="gc-tienda">${Object.keys(GJ_ESP).map(k=>{ const E=GJ_ESP[k], no=gcPuedeComprar(G,k);
-    return `<div class="gc-esp${no?' no':''}" data-k="${k}"><img src="${gcMini(k,0,false)}"><div>${E.n}</div><small>${no?'🔒 '+(E.pide&&!(G.inst&&G.inst[E.pide])?'Pide '+(E.pide==='estanque'?'estanque':'establo'):'No cabe'):'🔘 '+E.p+' · cría'}</small></div>`; }).join('')}</div>`;
+  const html=`<div class="counter" style="margin-bottom:6px">Tienes 🔘 ${p.coins} · Tipos: ${tipos.length} de ${gcTiposMax(p)}</div><div class="gc-tienda">${Object.keys(GJ_ESP).map(k=>{ const E=GJ_ESP[k], no=gcPuedeComprar(G,k);
+    return `<div class="gc-esp${no?' no':''}" data-k="${k}"><img src="${gcMini(k,0,false)}"><div>${E.n}</div><small>${no?'🔒 '+(E.pide&&!gjInst(p,E.pide)?'Pide '+(E.pide==='estanque'?'estanque':'establo'):'No cabe'):'🔘 '+E.p+' · cría'}</small></div>`; }).join('')}</div>`;
   let elegido=null;
   const pr=say({face:'👒',name:'Remedios',speak:false,text:'¿Qué cría te apetece? Todas vienen muy pequeñitas.',html,buttons:[{t:'Ahora no'}]});
   setTimeout(()=>document.querySelectorAll('.gc-esp').forEach(d=>d.onclick=()=>{ elegido=d.dataset.k; document.querySelector('#dlg.on .dlgbtns button').click(); }),30);

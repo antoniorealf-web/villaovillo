@@ -27,6 +27,7 @@ function gcAlEntrar(p){
   if(typeof gjAlbAlDia==='function') gjAlbAlDia(G);
   G.an.forEach(a=>{ const ult=a.ult||a.desde||hoy, sin=dayNum(hoy)-dayNum(ult)-1, debe=Math.max(0,sin-1);
     if(debe>(a.pd||0)){ const antes=gcCorazones(a.pts); a.pts=Math.max(0,(a.pts||0)-2*(debe-(a.pd||0))); a.pd=debe; if(gcCorazones(a.pts)<antes) tristes.push(a.n); } });
+  if(typeof gjNacimientos==='function') setTimeout(()=>{ if(curScreen==='corral'&&!GC.vis&&GC.p===p) gjNacimientos(p); },1600);
   if(tristes.length){ saveQuiet(); setTimeout(()=>{ if(curScreen==='corral'&&!GC.vis) say({face:'👒',name:'Remedios',text:`${tristes.slice(0,3).join(', ')} ${tristes.length>1?'te han echado':'te ha echado'} de menos. Si les das de comer cada día, el cariño vuelve enseguida.`}); },900); }
 }
 function gcSube(p,G,a,n,motivo){
@@ -41,8 +42,9 @@ function gcCuenta(p,G,a){ // ¿cuenta hoy como día bien comido?
   const e0=gjEtapa(a); a.dc=(a.dc||0)+1; a.dcd=hoy; const e1=gjEtapa(a);
   if(typeof gjProduce==='function') gjProduce(p,G,a);
   if(e1>e0&&typeof gjPrevision==='function') gjPrevision(p,G,a);
+  let descubre=''; if(e1===1&&e0===0&&!a.s){ a.s=Math.random()<.5?'m':'h'; descubre=a.s==='h'?'¡Y ya se sabe: es hembra! ':'¡Y ya se sabe: es macho! '; }
   if(e1>e0){ const nom=gjNombreDe(a); addNews(p,e1===2?'🎉':'🌱',`ha visto crecer a ${a.n}: ya es ${e1===2?'adult'+(a.s==='h'?'a':'o'):'joven'} (${nom.toLowerCase()})`); fanfare();
-    setTimeout(()=>say({face:'👒',name:'Remedios',text:`¡Mira a ${a.n}! Ya no es una cría: ahora es ${a.s==='h'?'una':'un'} ${nom.toLowerCase()}. ¡Cómo ha crecido gracias a tus cuidados!`,
+    setTimeout(()=>say({face:'👒',name:'Remedios',text:`¡Mira a ${a.n}! Ya no es una cría: ahora es ${a.s==='h'?'una':'un'} ${nom.toLowerCase()}. ${descubre}¡Cómo ha crecido gracias a tus cuidados!`,
       html:`<div style="text-align:center"><img src="${gcMini(a.k,e1,a.s==='m')}" style="width:180px"></div>`}),600); }
 }
 /* ---------- acciones ---------- */

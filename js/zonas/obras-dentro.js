@@ -163,7 +163,7 @@ function obPanel(){
   if(!marcha.length) box.append(el('div','ecard',`<div class="counter">${vis.length?'¡Todo lo de los planos está construido!':'Todavía no hay ninguna obra.'} Lía está dibujando ideas nuevas.</div>`));
   marcha.forEach(o=>{
     const d=el('div','ecard ob-card'+(o===banco?' sel':'')), top=el('div','ob-top'); top.append(obMiniPlano(o));
-    const partes=DB.profiles.filter(Boolean).map(q=>`${esc(q.name)} ${obraAport(q,o.id)}`).join(' · ');
+    const partes=o.solo?(p?'Para tu corral · la pagas tú':''):DB.profiles.filter(Boolean).map(q=>`${esc(q.name)} ${obraAport(q,o.id)}`).join(' · ');
     top.append(el('div','ob-info',`<div class="ob-nom">${o.e} ${esc(o.n)}</div>${o===banco?'<div class="counter">🔨 En el banco de Rufo</div>':''}<div class="pbar" style="height:14px;margin-top:4px"><i style="width:${Math.round(obProg(o)*100)}%"></i></div><div class="counter">🔘 ${Math.min(o.precio,obraTotal(o.id))} de ${o.precio} · ${partes}</div>${o.txt?`<div class="counter">${esc(o.txt)}</div>`:''}`));
     d.append(top);
     if(o===banco&&!ver){ const b=el('div','ob-btns'), falta=o.precio-obraTotal(o.id);
@@ -195,7 +195,7 @@ async function obAporta(o,want){
   if(give<=0){ const [k,t]=OB_TXT.sinBotones[0]; obHabla(k,t); return say({face:OB_CARA[k],name:NPCS[k].n,text:t}); }
   const d=obDatos(p); d.a[o.id]=(d.a[o.id]||0)+give; d.ult=o.id; d.sel=o.id; d.hoy={dia:today(),n:((d.hoy&&d.hoy.dia===today())?d.hoy.n:0)+give};
   p.coins-=give; addNews(p,'🪵',`ha puesto ${give} botones para «${o.n}»`);
-  const hecha=obraHecha(o); if(hecha) addNews(p,o.e,`¡«${o.n}» está terminado! Lo habéis construido entre las dos`);
+  const hecha=obraHecha(o); if(hecha) addNews(p,o.e,o.solo?`ha terminado «${o.n}» para su corral`:`¡«${o.n}» está terminado! Lo habéis construido entre las dos`);
   save(`Aportó ${give} botones para ${o.n}`); updateHUD(); sfxBuy(); obPanel();
   if(hecha){ fanfare(); OB.sel=null; d.sel=null; obPanel(); await obCharla(OB_TXT.hecha,p,`<div class="reward"><div style="font-size:60px">${o.e}</div><div style="font-size:26px;font-weight:800">¡${esc(o.n)} terminado!</div>${o.donde?`<div class="counter">${esc(o.donde)}</div>`:''}</div>`); return; }
   const r=obProg(o)>=0.8?OB_TXT.casi:give>=50?OB_TXT.mucho:OB_TXT.aporta, [k,t]=obUno(r); obHabla(k,obTxt(t,p)); toast(`🪵 +${give} · van ${obraTotal(o.id)} de ${o.precio}`);

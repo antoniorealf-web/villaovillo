@@ -107,7 +107,8 @@ async function openAlbum(q){
   q=q||GC.p; const G=gcLee(q), propio=!GC.vis&&q===P()&&!VISIT&&!REMOTO; if(propio) gjAlbAlDia(gcIni(q));
   const A=gjAlb(propio?gcIni(q):Object.assign({},G)), ks=Object.keys(GJ_ESP);
   let elegido=null;
-  const html=`<div class="counter" style="margin-bottom:6px">Cada corazón de un animal abre una página de su especie. ¡Léelas y responde para completarlas!</div><div class="gc-tienda">${ks.map(k=>{ const e=A[k];
+  const idos=(G.idos||[]).map(x=>esc(x.n)+' ('+GJ_ESP[x.k].n.toLowerCase().replace(/s$/,'')+')').join(', ');
+  const html=`<div class="counter" style="margin-bottom:6px">Cada corazón de un animal abre una página de su especie. ¡Léelas y responde para completarlas!</div>${idos?`<div class="counter" style="margin-bottom:6px">🚚 Viven en la granja de la prima de Remedios: ${idos}.</div>`:''}<div class="gc-tienda">${ks.map(k=>{ const e=A[k];
       if(!e) return `<div class="gc-esp no"><div style="font-size:48px;line-height:84px">❓</div><div>¿?</div><small>Aún no lo has tenido</small></div>`;
       const hechas=[1,2,3,4,5].filter(n=>gjAlbHecha(e,n)).length;
       return `<div class="gc-esp" data-k="${k}"><img src="${gcMini(k,2,false)}"><div>${GJ_ESP[k].n}</div><small>📖 ${e.pag} de 5 páginas · ⭐ ${hechas}</small></div>`; }).join('')}</div>`;

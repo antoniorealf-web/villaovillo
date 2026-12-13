@@ -10,6 +10,7 @@
    - Lo que aporta cada niña se guarda en SU partida: p.obras.a[id] = botones (como p.bridge).
      Una obra está hecha cuando lo aportado entre las dos llega al precio. No caduca: si una obra de
      temporada no se termina, lo aportado se guarda para la temporada siguiente.
+   - solo:true → obra de una sola niña (instalaciones de su corral): la paga ella sola y es solo suya (obraTotal/obraHecha con p).
    - Los ids no se cambian nunca (están en las partidas).
    ========================================================= */
 const OBRAS=[];
@@ -17,8 +18,9 @@ const OBRAS_SITIO={x:1615,y:590,w:230,h:180,door:[1730,778]};
 function obra(def){ if(!def||!def.id||OBRAS.some(o=>o.id===def.id)) throw new Error('obra repetida o sin id'); OBRAS.push(def); return def; }
 function obraDe(id){ return OBRAS.find(o=>o.id===id); }
 function obraAport(p,id){ return (p&&p.obras&&p.obras.a&&p.obras.a[id])||0; }
-function obraTotal(id){ return DB.profiles.filter(Boolean).reduce((s,p)=>s+obraAport(p,id),0); }
-function obraHecha(o){ o=typeof o==='string'?obraDe(o):o; return !!o&&obraTotal(o.id)>=o.precio; }
+// obra con solo:true (p. ej. instalaciones del corral de cada niña): la paga y la tiene solo la niña que juega (o la que se mira)
+function obraTotal(id,p){ const o=obraDe(id); if(o&&o.solo) return obraAport(p||P(),id); return DB.profiles.filter(Boolean).reduce((s,q)=>s+obraAport(q,id),0); }
+function obraHecha(o,p){ o=typeof o==='string'?obraDe(o):o; return !!o&&obraTotal(o.id,p)>=o.precio; }
 function obraGrupo(p){ return p.age<=7?'6':'9'; }
 function obraPlano(o){ const r=o.req; if(!r) return true; return DB.profiles.some(p=>p&&(!r.grupo||obraGrupo(p)===r.grupo)&&mLevel(p,r.area)>=r.nivel); }
 function obraAhora(o){ try{ return !o.cuando||!!o.cuando(); }catch(e){ return false; } }
