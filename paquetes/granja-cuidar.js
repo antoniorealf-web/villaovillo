@@ -39,6 +39,8 @@ function gcSube(p,G,a,n,motivo){
 function gcCuenta(p,G,a){ // ¿cuenta hoy como día bien comido?
   const hoy=gcHoy(); if(a.ult!==hoy||G.beb!==hoy||a.dcd===hoy) return;
   const e0=gjEtapa(a); a.dc=(a.dc||0)+1; a.dcd=hoy; const e1=gjEtapa(a);
+  if(typeof gjProduce==='function') gjProduce(p,G,a);
+  if(e1>e0&&typeof gjPrevision==='function') gjPrevision(p,G,a);
   if(e1>e0){ const nom=gjNombreDe(a); addNews(p,e1===2?'🎉':'🌱',`ha visto crecer a ${a.n}: ya es ${e1===2?'adult'+(a.s==='h'?'a':'o'):'joven'} (${nom.toLowerCase()})`); fanfare();
     setTimeout(()=>say({face:'👒',name:'Remedios',text:`¡Mira a ${a.n}! Ya no es una cría: ahora es ${a.s==='h'?'una':'un'} ${nom.toLowerCase()}. ¡Cómo ha crecido gracias a tus cuidados!`,
       html:`<div style="text-align:center"><img src="${gcMini(a.k,e1,a.s==='m')}" style="width:180px"></div>`}),600); }

@@ -90,7 +90,7 @@ function huGanaTrabajo(p,R,fin){
   R.cel.forEach((c,i)=>{
     if(c.t==='sw'){ H.cel[i]={c:H.cel[i]?H.cel[i].c:c.c,e:'brote',ag:1,ur:hoy,pd:hoy}; tareas+=2; }
     else if(c.t==='sed'&&H.cel[i]){ H.cel[i].ag=(H.cel[i].ag||0)+1; H.cel[i].ur=hoy; tareas++; }
-    else if(c.t==='mad'&&H.cel[i]){ const k=H.cel[i].c; H.cesta[k]=(H.cesta[k]||0)+1; cosecha[k]=(cosecha[k]||0)+1; H.cel[i]=null; H.tot.cos++; tareas++; }
+    else if(c.t==='mad'&&H.cel[i]){ const k=H.cel[i].c; H.cesta[k]=(H.cesta[k]||0)+1; cosecha[k]=(cosecha[k]||0)+1; if(typeof gjApuntaCosecha==='function') gjApuntaCosecha(p,k,1); H.cel[i]=null; H.tot.cos++; tareas++; }
   });
   if(!H.trab||H.trab.f!==hoy) H.trab={f:hoy,b:0};
   const coins=Math.max(0,Math.min(HU_TRAB_TOPE-H.trab.b,tareas)); H.trab.b+=coins; H.tot.trab++;

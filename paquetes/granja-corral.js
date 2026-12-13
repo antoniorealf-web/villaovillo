@@ -103,6 +103,8 @@ function gcBarra(){
     const c1=el('button','btn '+(ham?'primary':''),ham?`🥕 Dar de comer (${ham})`:'🥕 Todos han comido'); c1.onclick=()=>gcDarDeComer(); b.append(c1);
     const c2=el('button','btn '+(G.beb!==hoy?'primary':''),G.beb!==hoy?'💧 Llenar el bebedero':'💧 Bebedero lleno'); c2.onclick=()=>gcBebedero(); b.append(c2); }
   if(!GC.vis){ const r=el('button','btn','👒 Remedios'); r.onclick=()=>gcTienda(); b.append(r); }
+  if(!GC.vis&&typeof gjHacerEncargo==='function'){ const hecho=G.enc&&G.enc.f===today()&&G.enc.e&&G.enc.r.length>=G.enc.e.preguntas.length; const en=el('button','btn '+(hecho?'':'primary'),hecho?'📋 Encargo hecho':'📋 Encargo de Remedios'); en.onclick=()=>gjHacerEncargo(); b.append(en); }
+  if(typeof openLibreta==='function'){ const li=el('button','btn','📒 Libreta'); li.onclick=()=>openLibreta(q); b.append(li); }
   { const al=el('button','btn','📖 Álbum'); al.onclick=()=>openAlbum(q); b.append(al); }
   if(!GC.vis&&otra){ const v=el('button','btn','👀 Corral de '+otra.name); v.onclick=()=>openCorral(otra,{visita:1}); b.append(v); }
   if(GC.vis&&!VISIT&&!REMOTO&&P()&&q!==P()){ const v=el('button','btn','↩ Mi corral'); v.onclick=()=>openCorral(P()); b.append(v); }
