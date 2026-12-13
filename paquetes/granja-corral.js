@@ -1,0 +1,212 @@
+"use strict";
+/* =========================================================
+   GRANJA · el corral por dentro (pantalla scr-corral, creada desde el paquete), desde el 13 dic 2026
+   - Cada niña tiene su corral: p.paq.granja = {an:[animal], vista, ventas}. Animal (ids fijos, nunca se borran
+     campos): {id, k: especie de GJ_ESP, s:'m'|'h'|null (null = nacida en el corral, aún sin descubrir),
+     n: nombre, v: variante de color, dc: días bien comidos, pts: puntos de cariño (corazones en 10/25/45/70/100),
+     ult: último día que comió, desde: día que llegó, comp: 1 si se compró}.
+   - Se compran crías a Remedios (gcTienda): macho o hembra, nombre (lo escribe la niña o elige una idea).
+     Hasta 6 tipos (GJ_TIPOS) y familias de hasta 4 (GJ_FAMILIA). Patos (estanque) y burros y caballos
+     (establo) piden instalaciones del Taller (paso 8 del plan).
+   - Los animales andan sueltos (GC.st, no se guarda); la niña anda tocando el suelo. En el corral de la
+     hermana o en el paseo del alcalde solo se mira.
+   - Por hacer (paso 5): comer, beber, acariciar, corazones que suben y bajan y crecer.
+   ========================================================= */
+const GJ_TIPOS=6, GJ_FAMILIA=4, GJ_CORAZON=[10,25,45,70,100];
+(function(){ if(document.getElementById('scr-corral')) return;
+  const s=document.createElement('section'); s.id='scr-corral'; s.className='screen';
+  s.innerHTML=`<div class="topbar"><button class="btn" id="gc-back">← Pueblo</button><div class="ttl" id="gc-ttl">🐄 Corral</div><div class="chip" id="gc-chip"></div></div>
+  <div class="gc-wrap"><canvas id="gc-cv"></canvas></div>
+  <div class="gc-bar" id="gc-bar"></div>`;
+  (document.getElementById('scr-huerto')||document.body.lastElementChild).after(s);
+  const st=document.createElement('style'); st.textContent=`#scr-corral{display:none;flex-direction:column}#scr-corral.on{display:flex}
+  .gc-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:6px 10px;min-height:0}
+  #gc-cv{border-radius:18px;box-shadow:0 4px 0 rgba(74,52,36,.25);touch-action:none;max-width:100%;max-height:100%}
+  .gc-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:6px 10px 12px}.gc-bar .btn{font-size:19px;min-height:52px}
+  .gc-tienda{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:52vh;overflow:auto;padding:4px}
+  .gc-esp{background:#fff;border:2.5px solid #4a3424;border-radius:16px;padding:8px;text-align:center;font-weight:800;cursor:pointer}
+  .gc-esp img{width:120px;height:84px;object-fit:contain}.gc-esp.no{opacity:.55}.gc-esp small{display:block;font-weight:600;color:#7a5a3a;font-size:13px}
+  .gc-ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gc-ideas button{font-size:16px;min-height:40px}`;
+  document.head.append(st);
+})();
+const GC={p:null,vis:false,st:{},yo:null,raf:null,last:0,t:0,W:1180,H:650,top:150,bg:null,bgKey:''};
+
+/* ---------- datos ---------- */
+function gcLee(q){ return (q&&q.paq&&q.paq.granja&&q.paq.granja.an)?q.paq.granja:{an:[]}; }
+function gcIni(p){ const G=paqDatosNina(p,'granja'); if(!G.an){ G.an=[]; G.ventas={}; G.desde=today(); } return G; }
+function gcTipos(G){ return [...new Set(G.an.map(a=>a.k))]; }
+function gcCorazones(pts){ return GJ_CORAZON.filter(x=>(pts||0)>=x).length; }
+function gcPuedeComprar(G,k){
+  const E=GJ_ESP[k], tipos=gcTipos(G);
+  if(E.pide&&!(G.inst&&G.inst[E.pide])) return GJ_PIDE[E.pide];
+  if(!tipos.includes(k)&&tipos.length>=GJ_TIPOS) return `Ya tienes ${GJ_TIPOS} tipos de animales. ¡Tu corral está lleno de vida!`;
+  if(G.an.filter(a=>a.k===k).length>=GJ_FAMILIA) return `Ya tienes una familia de ${GJ_FAMILIA}. No caben más ${E.n.toLowerCase()}.`;
+  return '';
+}
+
+/* ---------- dibujos ---------- */
+const GC_MINI={};
+function gcMini(k,e,macho){ const key=k+e+(macho?'m':'h'); if(GC_MINI[key]) return GC_MINI[key];
+  const cv=document.createElement('canvas'); cv.width=240; cv.height=168; const c=cv.getContext('2d'); c.scale(2,2);
+  const E=GJ_ESP[k], s=Math.min(1.8,70/(E.alto*[0.58,0.8,1][e]))*0.95; c.translate(60,76); gjAnimal(c,k,e,{sc:s,macho,t:0.4}); return GC_MINI[key]=cv.toDataURL(); }
+function gcCorazon(c,x,y,r,fr,dorado){ const P=()=>{ c.beginPath(); c.moveTo(x,y+r*0.9); c.bezierCurveTo(x-r*1.4,y-r*0.1,x-r*0.6,y-r*1.1,x,y-r*0.35); c.bezierCurveTo(x+r*0.6,y-r*1.1,x+r*1.4,y-r*0.1,x,y+r*0.9); c.closePath(); };
+  P(); c.fillStyle='#fff'; c.fill(); if(fr>0){ c.save(); P(); c.clip(); c.fillStyle=dorado?'#f4c430':'#e4574f'; c.fillRect(x-r*1.5,y+r*0.9-(r*2)*fr,r*3,r*2*fr+1); c.restore(); } P(); ol(c,1.6); }
+function gcEtiqueta(c,x,y,nombre,pts){ c.font='bold 15px "Baloo 2",sans-serif'; const w=Math.max(c.measureText(nombre).width+16,96);
+  roundRect(c,x-w/2,y-34,w,38,12); c.fillStyle='rgba(255,250,240,.93)'; c.fill(); ol(c,2); c.fillStyle=OUT; c.textAlign='center'; c.textBaseline='middle'; c.fillText(nombre,x,y-24);
+  GJ_CORAZON.forEach((th,i)=>{ const lo=i?GJ_CORAZON[i-1]:0; gcCorazon(c,x-36+i*18,y-7,6.5,Math.max(0,Math.min(1,((pts||0)-lo)/(th-lo))),(pts||0)>=100); }); }
+function gcFondo(W,H,col){ // lo que no se mueve, dibujado una vez
+  const cv=document.createElement('canvas'), d=Math.min(2,window.devicePixelRatio||1); cv.width=W*d; cv.height=H*d; const c=cv.getContext('2d'); c.scale(d,d);
+  const top=GC.top, bot=H-110;
+  const g=c.createLinearGradient(0,top,0,H); g.addColorStop(0,'#a9cf6c'); g.addColorStop(1,'#9cc45f'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  c.fillStyle='#d9b77e'; c.beginPath(); c.ellipse(W*0.5,bot+40,150,40,0,0,Math.PI*2); c.fill(); c.beginPath(); c.ellipse(W*0.36,top+70,230,46,0,0,Math.PI*2); c.fill();
+  c.strokeStyle='rgba(70,120,40,.35)'; c.lineWidth=2; for(let k=0;k<90;k++){ const px=20+seeded(k+700)*(W-40), py=top+30+seeded(k+800)*(H-top-60); c.beginPath(); c.moveTo(px-4,py); c.lineTo(px-2,py-7); c.moveTo(px,py); c.lineTo(px,py-9); c.moveTo(px+4,py); c.lineTo(px+2,py-7); c.stroke(); }
+  for(let k=0;k<14;k++) drawFlower(c,30+seeded(k+900)*(W-60),top+60+seeded(k+950)*(H-top-120),['#ffffff','#f4c430','#e46fa8'][k%3]);
+  // pared del granero, con el portón abierto
+  c.fillStyle='#c8463c'; c.fillRect(-20,-20,W*0.74+20,top+30); c.strokeStyle='rgba(120,30,25,.35)'; c.lineWidth=2.4; for(let px=10;px<W*0.74;px+=22){ c.beginPath(); c.moveTo(px,0); c.lineTo(px,top+10); c.stroke(); }
+  c.beginPath(); c.moveTo(-20,top+10); c.lineTo(W*0.74,top+10); ol(c,3); c.beginPath(); c.moveTo(W*0.74,-20); c.lineTo(W*0.74,top+10); ol(c,3);
+  c.fillStyle='#e9e2d0'; c.fillRect(-20,top+4,W*0.74+20,10); c.beginPath(); c.rect(-20,top+4,W*0.74+20,10); ol(c,2.4);
+  const dx=W*0.3, dw=170; roundRect(c,dx,top-128,dw,140,6); c.fillStyle='#4a2f1e'; c.fill(); ol(c,3);
+  c.fillStyle='#e8c35a'; c.beginPath(); c.moveTo(dx+10,top+12); c.quadraticCurveTo(dx+40,top-40,dx+80,top-20); c.quadraticCurveTo(dx+120,top-50,dx+dw-10,top+12); c.fill();
+  for(const sx of [dx-60,dx+dw]){ roundRect(c,sx,top-128,60,140,4); c.fillStyle='#b23a31'; c.fill(); ol(c,2.6); c.strokeStyle='#f6f1e6'; c.lineWidth=5; c.strokeRect(sx+5,top-123,50,130); c.beginPath(); c.moveTo(sx+6,top-122); c.lineTo(sx+54,top+6); c.moveTo(sx+54,top-122); c.lineTo(sx+6,top+6); c.stroke(); }
+  for(const wx of [60,W*0.74-140]){ roundRect(c,wx,top-110,80,60,6); c.fillStyle='#ffe9a8'; c.fill(); ol(c,2.6); c.strokeStyle='#f6f1e6'; c.lineWidth=4; c.beginPath(); c.moveTo(wx+40,top-110); c.lineTo(wx+40,top-50); c.moveTo(wx,top-80); c.lineTo(wx+80,top-80); c.stroke(); }
+  const sx=W*0.8, sg=c.createLinearGradient(sx,0,sx+110,0); sg.addColorStop(0,'#9fb4c4'); sg.addColorStop(.45,'#d6e2ea'); sg.addColorStop(1,'#8aa0b0'); roundRect(c,sx,-30,110,top+10,8); c.fillStyle=sg; c.fill(); ol(c,3);
+  gjTramo(c,W*0.74,top+16,W+20,top+16,'#f6f1e6'); for(let px=W*0.74+40;px<W;px+=60) gjPoste(c,px,top+16,'#f6f1e6');
+  for(const x of [14,W-14]){ gjTramo(c,x,top+30,x,bot+40,'#f6f1e6'); for(let py=top+60;py<bot+40;py+=70) gjPoste(c,x,py,'#f6f1e6'); }
+  const cx=W*0.18, cy=top+150; roundRect(c,cx-80,cy-28,160,30,8); c.fillStyle='#9a6b3f'; c.fill(); ol(c,2.6); c.fillStyle='#e8c35a'; c.beginPath(); c.ellipse(cx,cy-24,70,9,0,0,Math.PI*2); c.fill();
+  c.fillStyle=OUT; c.font='bold 13px "Baloo 2",sans-serif'; c.textAlign='center'; c.fillText('Comedero',cx,cy+16);
+  const bx=W*0.64, byy=top+170; roundRect(c,bx-60,byy-30,120,32,10); c.fillStyle='#bdb19a'; c.fill(); ol(c,2.6); roundRect(c,bx-52,byy-27,104,12,6); c.fillStyle='#7cc4e8'; c.fill(); c.fillStyle='rgba(255,255,255,.7)'; c.fillRect(bx-40,byy-24,26,3);
+  c.fillStyle=OUT; c.fillText('Bebedero',bx,byy+16);
+  c.save(); c.translate(W-190,top+176); c.scale(1.6,1.6); gjGallinero(c,0,0,col); c.restore();
+  gjPaca(c,W*0.47,top+40,1.2); gjPaca(c,W*0.52,top+50,1.1);
+  return cv;
+}
+const GC_TAPA=()=>{ const W=GC.W, top=GC.top; return [{x:W*0.18-90,y:top+110,w:180,h:50},{x:W*0.64-70,y:top+130,w:140,h:50},{x:W-210,y:top+40,w:150,h:150},{x:W*0.45,y:top,w:150,h:60},{x:W-140,y:GC.H-150,w:120,h:140}]; };
+function gcLibre(x,y){ return x>50&&x<GC.W-50&&y>GC.top+80&&y<GC.H-30&&!GC_TAPA().some(r=>x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h); }
+function gcSitio(seed){ for(let i=0;i<40;i++){ const x=60+Math.random()*(GC.W-120), y=GC.top+90+Math.random()*(GC.H-GC.top-130); if(gcLibre(x,y)) return [x,y]; } return [GC.W/2,GC.H-80]; }
+
+/* ---------- abrir ---------- */
+function openCorral(q,o){ o=o||{};
+  if(!q) return; GC.p=q; GC.vis=!!(o.visita||VISIT||REMOTO||q!==P()); GC.st={};
+  if(!GC.vis) gcIni(q);
+  GC.yo=GC.vis?null:{x:GC.W*0.5,y:GC.H-60,tx:GC.W*0.5,ty:GC.H-60,dir:1,mv:false};
+  $('#gc-ttl').textContent='🐄 Corral de '+q.name;
+  gcBarra(); show('corral'); gcTam();
+  if(!GC.raf){ GC.last=0; GC.raf=requestAnimationFrame(gcBucle); }
+  if(!GC.vis) setTimeout(()=>gcBienvenida(q),350);
+}
+function gcBarra(){
+  const b=$('#gc-bar'); b.innerHTML=''; const q=GC.p, G=gcLee(q), otra=DB.profiles.find(x=>x&&x!==q);
+  const ces=(typeof huLee==='function'&&huLee(q))?huLee(q).cesta||{}:{}; const cs=Object.keys(ces).filter(k=>ces[k]).map(k=>HU_CULT[k].e+' '+ces[k]).join('  ');
+  $('#gc-chip').textContent=GC.vis?'👀 De visita':(cs?'🧺 '+cs:'🧺 Cesta vacía');
+  if(!GC.vis){ const r=el('button','btn primary','👒 Remedios'); r.onclick=()=>gcTienda(); b.append(r); }
+  if(!GC.vis&&otra){ const v=el('button','btn','👀 Corral de '+otra.name); v.onclick=()=>openCorral(otra,{visita:1}); b.append(v); }
+  if(GC.vis&&!VISIT&&!REMOTO&&P()&&q!==P()){ const v=el('button','btn','↩ Mi corral'); v.onclick=()=>openCorral(P()); b.append(v); }
+  if(!G.an.length) b.append(el('div','counter',GC.vis?'Todavía no tiene animales.':'Tu corral está vacío. ¡Habla con Remedios para comprar tu primera cría!'));
+}
+$('#gc-back').onclick=()=>{ show(VISIT?'village':'village'); };
+function gcTam(){ const cv=$('#gc-cv'), wr=cv.parentElement, d=Math.min(2,window.devicePixelRatio||1);
+  const aw=Math.max(300,wr.clientWidth-20), ah=Math.max(200,wr.clientHeight-12), s=Math.min(aw/GC.W,ah/GC.H);
+  cv.style.width=Math.round(GC.W*s)+'px'; cv.style.height=Math.round(GC.H*s)+'px'; cv.width=Math.round(GC.W*s*d); cv.height=Math.round(GC.H*s*d); GC.s=s; GC.d=d; }
+window.addEventListener('resize',()=>{ if(curScreen==='corral') gcTam(); });
+
+/* ---------- movimiento y dibujo ---------- */
+function gcPaso(dt){
+  const G=gcLee(GC.p);
+  G.an.forEach((a,i)=>{ let s=GC.st[a.id]; const E=GJ_ESP[a.k];
+    if(!s){ const [x,y]=gcSitio(); s=GC.st[a.id]={x,y,tx:x,ty:y,dir:Math.random()<.5?1:-1,w:Math.random()*2,mv:false}; }
+    if(s.w>0){ s.w-=dt; s.mv=false; return; }
+    const dx=s.tx-s.x, dy=s.ty-s.y, L=Math.hypot(dx,dy), v=(E.tam==='p'?38:30)*(gjEtapa(a)===0?1.15:1);
+    if(L<3){ s.w=1.5+Math.random()*4; const ang=Math.random()*Math.PI*2, r=60+Math.random()*180; let nx=s.x+Math.cos(ang)*r, ny=s.y+Math.sin(ang)*r*0.6; if(!gcLibre(nx,ny)) [nx,ny]=gcSitio(); s.tx=nx; s.ty=ny; return; }
+    s.mv=true; s.x+=dx/L*Math.min(L,v*dt); s.y+=dy/L*Math.min(L,v*dt); if(Math.abs(dx)>2) s.dir=dx>0?1:-1; });
+  const y=GC.yo; if(y){ const dx=y.tx-y.x, dy=y.ty-y.y, L=Math.hypot(dx,dy); y.mv=L>3; if(y.mv){ const v=150*dt; y.x+=dx/L*Math.min(L,v); y.y+=dy/L*Math.min(L,v); if(Math.abs(dx)>2) y.dir=dx>0?1:-1; } }
+}
+function gcDibuja(){
+  const cv=$('#gc-cv'); if(!cv||!GC.s) return; const c=cv.getContext('2d'), k=GC.s*GC.d, q=GC.p, G=gcLee(q);
+  const key=q.id+q.color+GC.W; if(GC.bgKey!==key){ GC.bg=gcFondo(GC.W,GC.H,q.color); GC.bgKey=key; }
+  c.setTransform(1,0,0,1,0,0); c.drawImage(GC.bg,0,0,cv.width,cv.height); c.setTransform(k,0,0,k,0,0);
+  const E=[]; const t=GC.t;
+  G.an.forEach(a=>{ const s=GC.st[a.id]; if(!s) return; const Es=GJ_ESP[a.k];
+    E.push({y:s.y,d:()=>{ c.save(); c.translate(s.x,s.y+(s.mv?-Math.abs(Math.sin(t*9+s.x))*2:0)); gjPinta(c,a,{sc:Es.sc,flip:s.dir<0,t:t+s.x/50,blink:((t+s.x)%3.6)>3.45}); c.restore(); }}); });
+  if(GC.yo){ const y=GC.yo; E.push({y:y.y,d:()=>drawHero(c,y.x,y.y,{look:lookOf(q),t,sc:1.7,dir:y.dir,moving:y.mv,blink:(t%3.4)>3.25})}); }
+  E.push({y:GC.H-40,d:()=>drawNPCFig(c,'remedios',GC.W-80,GC.H-40,{t,sc:1.9,dir:-1})});
+  E.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
+  G.an.forEach(a=>{ const s=GC.st[a.id]; if(!s) return; const h=GJ_ESP[a.k].alto*GJ_ESP[a.k].sc*[0.58,0.8,1][gjEtapa(a)]; gcEtiqueta(c,s.x,s.y-h-8,a.n,a.pts); });
+  const nl=nightLevel(); if(nl>0.05){ c.fillStyle=`rgba(20,30,70,${nl*0.38})`; c.fillRect(0,0,GC.W,GC.H); }
+}
+function gcBucle(ts){
+  if(curScreen!=='corral'){ GC.raf=null; return; }
+  const dt=GC.last?Math.min(0.05,(ts-GC.last)/1000):0.016; GC.last=ts; GC.t+=dt;
+  gcPaso(dt); gcDibuja(); GC.raf=requestAnimationFrame(gcBucle);
+}
+$('#gc-cv').addEventListener('pointerdown',ev=>{
+  const r=ev.currentTarget.getBoundingClientRect(), x=(ev.clientX-r.left)/GC.s, y=(ev.clientY-r.top)/GC.s, G=gcLee(GC.p);
+  if(Math.hypot(x-(GC.W-80),y-(GC.H-80))<60){ if(!GC.vis) gcTienda(); else say({face:'👒',name:'Remedios',text:'¡Hola! Este es el corral de '+GC.p.name+'. ¿A que está precioso?'}); return; }
+  const toc=G.an.map(a=>{ const s=GC.st[a.id]; if(!s) return null; const E=GJ_ESP[a.k], h=E.alto*E.sc*[0.58,0.8,1][gjEtapa(a)], w=Math.max(40,h*1.1); return (Math.abs(x-s.x)<w/2+10&&y<s.y+12&&y>s.y-h-44)?[a,s.y]:null; }).filter(Boolean).sort((a,b)=>b[1]-a[1]);
+  if(toc.length) return gcFicha(toc[0][0]);
+  if(GC.yo&&gcLibre(x,y)){ GC.yo.tx=x; GC.yo.ty=y; }
+});
+
+/* ---------- ficha de un animal ---------- */
+function gcFicha(a){
+  const E=GJ_ESP[a.k], e=gjEtapa(a), n=gcCorazones(a.pts), dias=Math.max(0,dayNum(today())-dayNum(a.desde||today()));
+  const sexo=a.s?(a.s==='h'?'hembra':'macho'):'todavía no se sabe si es macho o hembra';
+  const cor=GJ_CORAZON.map((th,i)=>i<n?(a.pts>=100?'💛':'❤️'):'🤍').join('');
+  say({face:'👒',name:a.n,speak:false,html:`<div style="text-align:center"><img src="${gcMini(a.k,e,a.s==='m')}" style="width:180px"></div>
+    <div style="font-size:20px;text-align:center"><b>${esc(gjNombreDe(a))}</b> · ${sexo}</div>
+    <div style="font-size:26px;text-align:center;margin:6px 0">${cor}</div>
+    <div class="counter" style="text-align:center">${dias===0?'Ha llegado hoy al corral.':dias===1?'Lleva 1 día en el corral.':'Lleva '+dias+' días en el corral.'}</div>`,
+    buttons:[{t:'¡Hasta luego!',cls:'primary'}]});
+}
+
+/* ---------- Remedios: bienvenida y puesto de crías ---------- */
+async function gcBienvenida(q){
+  const G=gcIni(q); if(G.vista||curScreen!=='corral'||GC.vis) return; G.vista=today(); saveQuiet();
+  await say({face:'👒',name:'Remedios',text:`¡Hola, ${q.name}! Soy Remedios, la granjera. Este es tu corral. Aquí podrás criar animales: llegan de crías y, si los cuidas cada día, crecen y te cogen cariño.`});
+  await say({face:'👒',name:'Remedios',text:`Puedes tener hasta ${GJ_TIPOS} tipos de animales, y de cada tipo una familia de hasta ${GJ_FAMILIA}. Cuando quieras tu primera cría, tócame. ¡Yo te la traigo!`});
+}
+async function gcTienda(){
+  const p=P(); if(!p||GC.vis) return; const G=gcIni(p), tipos=gcTipos(G);
+  const html=`<div class="counter" style="margin-bottom:6px">Tienes 🔘 ${p.coins} · Tipos: ${tipos.length} de ${GJ_TIPOS}</div><div class="gc-tienda">${Object.keys(GJ_ESP).map(k=>{ const E=GJ_ESP[k], no=gcPuedeComprar(G,k);
+    return `<div class="gc-esp${no?' no':''}" data-k="${k}"><img src="${gcMini(k,0,false)}"><div>${E.n}</div><small>${no?'🔒 '+(E.pide&&!(G.inst&&G.inst[E.pide])?'Pide '+(E.pide==='estanque'?'estanque':'establo'):'No cabe'):'🔘 '+E.p+' · cría'}</small></div>`; }).join('')}</div>`;
+  let elegido=null;
+  const pr=say({face:'👒',name:'Remedios',speak:false,text:'¿Qué cría te apetece? Todas vienen muy pequeñitas.',html,buttons:[{t:'Ahora no'}]});
+  setTimeout(()=>document.querySelectorAll('.gc-esp').forEach(d=>d.onclick=()=>{ elegido=d.dataset.k; document.querySelector('#dlg.on .dlgbtns button').click(); }),30);
+  await pr; if(!elegido) return;
+  const k=elegido, E=GJ_ESP[k], no=gcPuedeComprar(G,k);
+  if(no) return say({face:'👒',name:'Remedios',text:no});
+  if(p.coins<E.p) return say({face:'👒',name:'Remedios',text:`Una cría de ${E.n.toLowerCase()} cuesta ${E.p} botones y ahora tienes ${p.coins}. ¡Sigue haciendo encargos y vuelve!`});
+  const rs=await say({face:'👒',name:'Remedios',speak:false,text:'¿Macho o hembra?',html:`<div style="display:flex;justify-content:center;gap:16px"><div style="text-align:center"><img src="${gcMini(k,2,true)}" style="width:130px"><div><b>${E.adulto[0]}</b></div></div><div style="text-align:center"><img src="${gcMini(k,2,false)}" style="width:130px"><div><b>${E.adulto[1]}</b></div></div></div><div class="counter" style="text-align:center">Así será de mayor. Ahora es una cría.</div>`,
+    buttons:[{t:'Cancelar'},{t:E.cria[0]+' (macho)',cls:'primary'},{t:E.cria[1]+' (hembra)',cls:'primary'}]});
+  if(!rs) return; const s=rs===1?'m':'h';
+  const nombre=await gcPideNombre(s,G); if(!nombre) return;
+  const ok=await say({face:'👒',name:'Remedios',text:`¿Me compras ${s==='h'?'esta':'este'} ${E.cria[s==='h'?1:0].toLowerCase()} por ${E.p} botones? Se llamará ${nombre}.`,buttons:[{t:'No'},{t:'¡Sí! 🔘 '+E.p,cls:'green'}]});
+  if(ok!==1||p.coins<E.p||gcPuedeComprar(G,k)) return;
+  p.coins-=E.p; const a={id:'a'+Date.now().toString(36)+Math.floor(Math.random()*100),k,s,n:nombre,v:0,dc:0,pts:0,ult:null,desde:today(),comp:1};
+  G.an.push(a); addNews(p,'🐣',`tiene una cría nueva en su corral: ${nombre}`); save('Compró una cría: '+nombre); sfxBuy();
+  GC.st[a.id]={x:GC.W-160,y:GC.H-60,tx:GC.W*0.6,ty:GC.H-140,dir:-1,w:0,mv:true};
+  gcBarra(); updateHUD&&updateHUD();
+  say({face:'👒',name:'Remedios',text:`¡Aquí tienes a ${nombre}! Ahora es muy pequeñ${s==='h'?'a':'o'}. Muy pronto podrás darle de comer lo que coseches en el huerto.`});
+}
+const GC_IDEAS={h:['Lola','Pipa','Luna','Canela','Nube','Perla','Margarita','Galleta','Rosita','Chispa','Bolita','Estrella','Mora','Lila','Trufa','Menta'],
+  m:['Kiko','Trueno','Copo','Pancho','Toby','Rayo','Pipo','Choco','Lucero','Pompón','Brinco','Bigotes','Botón','Fideo','Nilo','Tizón']};
+async function gcPideNombre(s,G){
+  const usados=new Set(G.an.map(a=>a.n.toLowerCase())), ideas=GC_IDEAS[s].filter(n=>!usados.has(n.toLowerCase())).sort(()=>Math.random()-.5).slice(0,6);
+  const pr=say({face:'👒',name:'Remedios',speak:false,text:(s==='h'?'¿Cómo la quieres llamar?':'¿Cómo lo quieres llamar?')+' Escribe su nombre o elige una idea.',
+    html:`<input class="inputline" id="gc-nom" maxlength="14" style="width:100%;font-size:22px" autocomplete="off"><div class="gc-ideas">${ideas.map(n=>`<button class="btn" data-n="${n}">${n}</button>`).join('')}</div>`,
+    buttons:[{t:'Cancelar'},{t:'¡Ese nombre!',cls:'primary'}]});
+  setTimeout(()=>{ document.querySelectorAll('.gc-ideas button').forEach(b=>b.onclick=()=>{ $('#gc-nom').value=b.dataset.n; }); },30);
+  const r=await pr; const v=(($('#gc-nom')||{}).value||'').trim().replace(/\s+/g,' ');
+  if(r!==1) return null;
+  if(!v){ await say({face:'👒',name:'Remedios',text:'¡Le hace falta un nombre! Escribe uno o elige una idea.'}); return gcPideNombre(s,G); }
+  const n=v.charAt(0).toUpperCase()+v.slice(1);
+  if(usados.has(n.toLowerCase())){ await say({face:'👒',name:'Remedios',text:`Ya tienes un animal que se llama ${n}. Elige otro nombre para no confundirlos.`}); return gcPideNombre(s,G); }
+  return n;
+}
+
+/* ---------- en el pueblo: los animales paseando por su corral ---------- */
+function gjEnCorral(c,r,q){
+  const G=gcLee(q); if(!G.an.length) return; const t=tGlobal;
+  G.an.slice(0,6).forEach((a,i)=>{ const E=GJ_ESP[a.k], f=0.05+i*0.013, ph=i*1.7;
+    const x=r.x+50+(Math.sin(t*f+ph)*0.5+0.5)*(r.w-100), y=r.y+120+(Math.sin(t*f*1.3+ph*2)*0.5+0.5)*(r.h-140), dir=Math.cos(t*f+ph)>=0?1:-1;
+    c.save(); c.translate(x,y); gjPinta(c,a,{sc:E.sc*0.5,flip:dir<0,t:t+i}); c.restore(); });
+}

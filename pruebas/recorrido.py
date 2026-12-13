@@ -25,6 +25,7 @@ PASOS = [
  "if(typeof chHoy==='function'&&chHoy()) void chEncontrado()", "if(typeof CH_SITIOS!=='undefined'&&paqActivo(NAV)){ const p=P(); chD(p).dias['2026-12-02']=1; void chDespedida(p); }", "show('village')",
  "if(typeof navTurnoNavidad==='function'&&paqActivo(NAV)){ openBakery(); navTurnoNavidad(); }", "show('village')",
  "if(typeof navEntregas==='function'&&paqActivo(NAV)){ NAV.ordenes.premio(P(),NAV_PREMIOS[0]); NAV.ordenes.reyes(P(),{r:'nav_bici',b:10,m:'hola'}); renderAlcalde(); }",
+ "if(typeof openCorral==='function'){ const p=P(); p.obras=p.obras||{a:{}}; p.obras.a=p.obras.a||{}; p.obras.a.granja=550; p.coins=500; openCorral(p); gcIni(p).an.push({id:'r1',k:'vaca',s:'h',n:'Lola',v:0,dc:30,pts:60,ult:null,desde:today(),comp:1},{id:'r2',k:'gallina',s:'m',n:'Kiko',v:0,dc:3,pts:5,ult:null,desde:today(),comp:1}); void gcTienda(); }", "if(typeof gcFicha==='function'&&curScreen==='corral') gcFicha(P().paq.granja.an[0])", "if(typeof openCorral==='function'&&DB.profiles[1]) openCorral(DB.profiles[1]===P()?DB.profiles[0]:DB.profiles[1],{visita:1})", "show('village')",
  "if(typeof ADV_REGALOS!=='undefined'&&paqActivo(NAV)){ const p=P(); for(let d=1;d<=24;d++) ADV_REGALOS[d](p); const R=roomOf(p); R.wl[2]='fu_nav_adviento'; R.pat='nav_papel'; casaPon(p,'fu_nav_alfombra'); casaPon(p,'fu_nav_musica'); houseView='room'; openHouse(DB.cur); }", "show('village')",
 ]
 async def main(path):

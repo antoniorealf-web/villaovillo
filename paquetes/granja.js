@@ -7,7 +7,7 @@
    Dibujo elegido: granero rojo con silo en el centro y un corral a cada lado, uno por niña
    (DB.profiles[0] a la izquierda, [1] a la derecha), con su banderín, su cartel y su gallinero de cuento
    pintado de su color. Antes de terminarla se ve el prado con el solar (si ya tienen el plano).
-   Por hacer (pasos 4-10): el corral por dentro, Remedios la granjera, los animales y todo lo demás.
+   Al tocarla (terminada) se entra en el corral de la niña: paquetes/granja-corral.js. Animales: granja-animales.js.
    ========================================================= */
 const GJ_OBRA=obra({ id:'granja', n:'Granja', e:'🐄', precio:550, req:{area:'telar',nivel:7},
   txt:'Un granero rojo con un corral para cada una. Remedios, la granjera, os venderá crías para cuidarlas.',
@@ -107,7 +107,8 @@ async function gjAbre(){
     if(obraPlano(GJ_OBRA)) return openTaller('granja');
     return say({face:'🦦',name:NPCS.lia.n,text:'En este prado tengo pensado algo grande… Cuando una de las dos sea muy buena tejedora en el telar, os enseñaré el plano.'});
   }
-  return say({face:'🦫',name:NPCS.rufo.n,text:'¡La granja está terminada! Remedios, la granjera, está preparando los corrales. Muy pronto podréis entrar.'});
+  if(VISIT){ const i=await elegirNina('¿El corral de quién?'); if(i==null) return; return openCorral(DB.profiles[i],{visita:1}); }
+  return openCorral(P());
 }
 edificio({ id:'granja', ...AMP.zonas.granja, door:AMP.puertas.granja, luz:true, activo:()=>AMPLIO,
   ve:b=>vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)),
