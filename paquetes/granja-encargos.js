@@ -140,10 +140,11 @@ async function gjHacerEncargo(){
   let ganados=0;
   for(let i=E.r.length;i<e.preguntas.length;i++){ const Q=e.preguntas[i]; let intento=0;
     while(true){ const r=await say({face:'👒',name:`Pregunta ${i+1} de ${e.preguntas.length}`,text:Q.q,html:datos,buttons:Q.ops.map(o=>({t:o,cls:'primary'}))}); intento++;
-      if(Q.ops[r]===Q.ok){ const b=intento===1?2:1; p.coins+=b; p.counters.earned+=b; ganados+=b; if(intento===1) addMastery(p,'pan',1); E.r[i]=intento; sfxBuy(); toast(intento===1?`✅ ¡Muy bien! +${b} botones`:`✅ ¡Eso es! +${b}`); save('Encargo de la granja'); break; }
+      if(Q.ops[r]===Q.ok){ const b=intento===1?2:1; p.coins+=b; p.counters.earned+=b; ganados+=b; if(intento===1) addMastery(p,'pan',1); E.r[i]=intento; logAct(p,'ge',1,intento===1?1:0); sfxBuy(); toast(intento===1?`✅ ¡Muy bien! +${b} botones`:`✅ ¡Eso es! +${b}`); save('Encargo de la granja'); break; }
       await say({face:'👒',name:'Remedios',text:'Mmm, no es eso. Vuelve a mirar los datos con calma y piensa qué te preguntan.',html:datos,buttons:[{t:'Otra vez',cls:'primary'}]});
     } }
   if(e.prev){ G.prev={n:e.prev.n,f:e.prev.f,de:today()}; }
+  G.encH=(G.encH||[]).filter(x=>x.f!==today()).concat([{f:today(),t:e.titulo,n:e.preguntas.length,a:E.r.filter(x=>x===1).length}]).slice(-40); // historial para el alcalde y el informe
   await say({face:'👒',name:'Remedios',text:`¡Gracias por tu ayuda! Has ganado ${ganados} botones.${e.prev?` Por cierto: si das de comer cada día a ${e.prev.n}, crecerá el día que has calculado. ¡Ya veremos si aciertas!`:''}`});
   addNews(p,'📋','ha ayudado a Remedios con un encargo de la granja'); save('Encargo de la granja hecho'); if(typeof showRankUps==='function') await showRankUps(); gcBarra();
 }

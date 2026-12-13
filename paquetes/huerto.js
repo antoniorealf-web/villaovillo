@@ -146,6 +146,8 @@ HU_DEF.ordenes={
   niv(p,v){ const H=huIni(p), n=Math.round(+v); if(!(n>=1&&n<=RB_MAX_NIVEL)) return false; H.niv=n; H.run=0; return true; },
   modo(p,v){ if(!['flechas','girar','si'].includes(v)) return false; const H=huIni(p); if(H.modo!==v){ H.modo=v; H.niv=1; H.run=0; } H.listo=null; return true; }
 };
+HU_DEF.informe=function(q){ const H=huLee(q); if(!H) return huAbierta(q)?{abierta:true,entrado:false}:null;
+  return {abierta:huAbierta(q),forma:H.modo,nivel:H.niv,listoPara:H.listo||null,retos:H.tot.retos,perfectos:H.tot.perf,trabajos:H.tot.trab,recogidas:H.tot.cos,cesta:H.cesta||{},programaGuardado:!!H.prog}; };
 HU_DEF.alcalde=function(box){
   const b=box('🤖 Huerto del robot');
   b.append(el('div','counter',`Cada niña tiene su parcela (se abre con el puente y Telar nivel ${zonaNivel('huerto',{age:9})}; la pequeña, Telar ${zonaNivel('huerto',{age:6})}). El nivel del robot sube y baja solo; aquí puedes cambiarlo y decidir cuándo pasa de flechas a girar y de girar a condiciones («si…»).`));

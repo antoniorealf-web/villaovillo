@@ -145,7 +145,7 @@ async function gjAlbPreguntas(q,k,n){
     while(true){ const ops=[buena,...malas].sort(()=>Math.random()-.5);
       const r=await say({face:'👒',name:`Pregunta ${i+1} de ${qs.length}`,text:preg,buttons:ops.map(o=>({t:o,cls:'primary'}))});
       intento++;
-      if(ops[r]===buena){ e.q[n][i]=intento===1?1:2; if(intento===1){ addMastery(p,'bib',1); } sfxBuy(); toast(intento===1?'✅ ¡Muy bien! +1 de Biblioteca':'✅ ¡Eso es!'); break; }
+      if(ops[r]===buena){ e.q[n][i]=intento===1?1:2; if(intento===1){ addMastery(p,'bib',1); } logAct(p,'ga',1,intento===1?1:0); sfxBuy(); toast(intento===1?'✅ ¡Muy bien! +1 de Biblioteca':'✅ ¡Eso es!'); break; }
       await say({face:'👒',name:'Remedios',text:'Casi… Vuelve a leer la página con calma y prueba otra vez.',buttons:[{t:'Otra vez',cls:'primary'}]});
     }
   }

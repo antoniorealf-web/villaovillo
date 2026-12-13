@@ -71,7 +71,7 @@ async function gcComer(a){
   setTimeout(()=>document.querySelectorAll('.gc-ideas button[data-c]').forEach(b=>b.onclick=()=>{ cult=b.dataset.c; document.querySelector('#dlg.on .dlgbtns button').click(); }),30);
   await pr; if(!cult||a.ult===hoy||!(ces[cult]>0)) return;
   ces[cult]--; a.ult=hoy; a.pd=0; gcDiario(G).c[a.id]=cult;
-  const fav=gcFav(a,cult); gcSube(p,G,a,fav?3:2,'comer'); gcCuenta(p,G,a);
+  const fav=gcFav(a,cult); gcSube(p,G,a,fav?3:2,'comer'); gcCuenta(p,G,a); logAct(p,'gc',1,fav?1:0);
   const s=GC.st[a.id]; if(s) GC_FX.push({x:s.x,y:s.y-30,t:0,d:0,e:HU_CULT[cult].e});
   save(`Dio de comer a ${a.n}`); sfxBuy();
   toast(fav?`😋 ¡A ${a.n} le encanta! +3 de cariño`:`🍽️ ${a.n} ha comido. +2 de cariño`,3000);

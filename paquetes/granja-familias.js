@@ -56,7 +56,7 @@ async function gjComidaTodos(){
   if(!ham.length){ toast('🍽️ Hoy ya han comido todos.'); return; }
   let n=0, fav=0;
   ham.forEach(a=>{ const ks=Object.keys(ces).filter(k=>ces[k]>0); if(!ks.length) return; const k=ks.find(x=>gcFav(a,x))||ks.sort((x,y)=>ces[y]-ces[x])[0];
-    ces[k]--; a.ult=hoy; a.pd=0; gcDiario(G).c[a.id]=k; const f=gcFav(a,k); if(f) fav++; gcSube(p,G,a,f?3:2,'comer'); gcCuenta(p,G,a); n++; });
+    ces[k]--; a.ult=hoy; a.pd=0; gcDiario(G).c[a.id]=k; const f=gcFav(a,k); if(f) fav++; logAct(p,'gc',1,f?1:0); gcSube(p,G,a,f?3:2,'comer'); gcCuenta(p,G,a); n++; });
   if(!n) return say({face:'👒',name:'Remedios',text:'Tu cesta está vacía. Recoge verduras en tu huerto y vuelve.'});
   save('Comida para todos'); sfxBuy(); toast(`🥕 ${n} ${n===1?'animal ha':'animales han'} comido${fav?` (${fav} con su favorita)`:''}.${n<ham.length?' ¡Faltan verduras para el resto!':''}`,3200); gcBarra();
 }

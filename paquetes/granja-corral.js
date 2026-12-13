@@ -89,10 +89,10 @@ function gcSitio(seed){ for(let i=0;i<40;i++){ const x=60+Math.random()*(GC.W-12
 
 /* ---------- abrir ---------- */
 function openCorral(q,o){ o=o||{};
-  if(!q) return; GC.p=q; GC.vis=!!(o.visita||VISIT||REMOTO||q!==P()); GC.st={};
+  if(!q) return; GC.p=q; GC.alc=!!o.alcalde; GC.vis=!!(o.visita||o.alcalde||VISIT||REMOTO||q!==P()); GC.st={};
   if(!GC.vis){ gcIni(q); gcAlEntrar(q); }
   GC.yo=GC.vis?null:{x:GC.W*0.5,y:GC.H-60,tx:GC.W*0.5,ty:GC.H-60,dir:1,mv:false};
-  $('#gc-ttl').textContent='🐄 Corral de '+q.name;
+  $('#gc-ttl').textContent='🐄 Corral de '+q.name; $('#gc-back').textContent=GC.alc?'← Alcalde':'← Pueblo';
   gcBarra(); show('corral'); gcTam();
   if(!GC.raf){ GC.last=0; GC.raf=requestAnimationFrame(gcBucle); }
   if(!GC.vis) setTimeout(()=>gcBienvenida(q),350);
@@ -109,11 +109,11 @@ function gcBarra(){
   if(!GC.vis&&typeof gjHacerEncargo==='function'){ const hecho=G.enc&&G.enc.f===today()&&G.enc.e&&G.enc.r.length>=G.enc.e.preguntas.length; const en=el('button','btn '+(hecho?'':'primary'),hecho?'📋 Encargo hecho':'📋 Encargo de Remedios'); en.onclick=()=>gjHacerEncargo(); b.append(en); }
   if(typeof openLibreta==='function'){ const li=el('button','btn','📒 Libreta'); li.onclick=()=>openLibreta(q); b.append(li); }
   { const al=el('button','btn','📖 Álbum'); al.onclick=()=>openAlbum(q); b.append(al); }
-  if(!GC.vis&&otra){ const v=el('button','btn','👀 Corral de '+otra.name); v.onclick=()=>openCorral(otra,{visita:1}); b.append(v); }
-  if(GC.vis&&!VISIT&&!REMOTO&&P()&&q!==P()){ const v=el('button','btn','↩ Mi corral'); v.onclick=()=>openCorral(P()); b.append(v); }
+  if(!GC.vis&&!GC.alc&&otra){ const v=el('button','btn','👀 Corral de '+otra.name); v.onclick=()=>openCorral(otra,{visita:1}); b.append(v); }
+  if(GC.vis&&!GC.alc&&!VISIT&&!REMOTO&&P()&&q!==P()){ const v=el('button','btn','↩ Mi corral'); v.onclick=()=>openCorral(P()); b.append(v); }
   if(!G.an.length) b.append(el('div','counter',GC.vis?'Todavía no tiene animales.':'Tu corral está vacío. ¡Habla con Remedios para comprar tu primera cría!'));
 }
-$('#gc-back').onclick=()=>{ show(VISIT?'village':'village'); };
+$('#gc-back').onclick=()=>{ if(GC.alc){ GC.alc=false; renderAlcalde(); show('alcalde'); return; } show('village'); };
 function gcTam(){ const cv=$('#gc-cv'), wr=cv.parentElement, d=Math.min(2,window.devicePixelRatio||1);
   const aw=Math.max(300,wr.clientWidth-20), ah=Math.max(200,wr.clientHeight-12), s=Math.min(aw/GC.W,ah/GC.H);
   cv.style.width=Math.round(GC.W*s)+'px'; cv.style.height=Math.round(GC.H*s)+'px'; cv.width=Math.round(GC.W*s*d); cv.height=Math.round(GC.H*s*d); GC.s=s; GC.d=d; }

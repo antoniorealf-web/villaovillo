@@ -34,7 +34,8 @@ function buildReport(){
       nivelesReto:Object.fromEntries(TLV_TYPES.map(t=>[t,tlvOf(p,t)])),
       racha:p.days.streak||0,mejorRacha:p.days.best||0,diasJugados:p.days.count||0,medallas:Object.keys(p.medals||{}).length,
       puente:p.bridge||0,tareas:p.counters.tasks||0,retos:p.counters.retos||0,historias:(p.stories||[]).length,
-      tiposTelar:ty,mates:p.math||{},cuadernos:cu,temas:Object.fromEntries(temasFor(p).map(t=>{ const x=lecT(p,t.id); return [t.id,{titulo:t.titulo,aprendido:!!x.ap,perfectas:x.dias.length,aciertos:x.tot||null,rondas:(x.r||[]).slice(-5),flojas:lecCuesta(t,x)}]; })),dias:log};
+      tiposTelar:ty,mates:p.math||{},cuadernos:cu,temas:Object.fromEntries(temasFor(p).map(t=>{ const x=lecT(p,t.id); return [t.id,{titulo:t.titulo,aprendido:!!x.ap,perfectas:x.dias.length,aciertos:x.tot||null,rondas:(x.r||[]).slice(-5),flojas:lecCuesta(t,x)}]; })),dias:log,
+      paq:Object.fromEntries(PAQUETES.filter(d=>typeof d.informe==='function'&&paqActivo(d)).map(d=>{ try{ return [d.id,d.informe(p)]; }catch(e){ return [d.id,null]; } }).filter(x=>x[1]))};
   });
   const data={v:1,fecha:today(),puente:[bridgeTotal(),BRIDGE_GOAL],perfiles:perf,ideas:(DB.sugs||[]).slice(-20).map(s=>({fecha:new Date(s.t).toISOString().slice(0,10),nina:s.nombre,tema:s.cat,texto:s.texto,leida:!!s.leida,resp:s.resp||''})),inventos:(DB.creas||[]).slice(-20).map(c=>({fecha:new Date(c.t).toISOString().slice(0,10),nina:c.nombre,para:c.paraNombre,area:c.area,estado:c.estado,texto:(c.dato&&c.dato.q)||(c.area==='telar'?'reto de tejer con '+((c.dato||{}).cartas)+' tarjetas':''),respuesta:c.dato&&c.dato.a,explica:(c.dato&&c.dato.exp)||''}))};
   return 'VILLAOVILLO-INFORME v1 '+today()+'\n'+JSON.stringify(data);
