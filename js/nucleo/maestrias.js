@@ -10,16 +10,22 @@ const MAST={
   bib:{e:'🦉',n:'Biblioteca',th:[0,8,24,48,80,130,190,260,340,440,580,755,965,1210,1490],t:['Lectora','Curiosa','Exploradora','Estudiosa','Sabia','Gran sabia','Maestra sabia','Erudita','Leyenda de la biblioteca','Reina del saber'].concat(MAST_ESTRELLAS('Reina del saber')),u:'preguntas de repaso'}
 };
 const MAST_UNLOCK={
-  telar:{3:'🛖 Cabaña en la tienda',4:'⛺ Tienda de campaña en la tienda',6:'🤖 Huerto del robot (al otro lado del río)',7:'🎡 Noria en la tienda',11:'✏️ Inventar retos para tu hermana · retos del telar de nivel 11',12:'Retos del telar de nivel 12'},
+  telar:{3:'🛖 Cabaña en la tienda',4:'⛺ Tienda de campaña en la tienda',7:'🎡 Noria en la tienda',11:'✏️ Inventar retos para tu hermana · retos del telar de nivel 11',12:'Retos del telar de nivel 12'},
   pan:{2:'🐝 Colmena en la tienda · problemas nuevos',3:'🧺 Cesta de picnic en la tienda',4:'Problemas más difíciles',5:'🎠 Tiovivo en la tienda',11:'✏️ Inventar problemas · retos 🔥 con decimales (euros y céntimos)',12:'Retos 🔥 con fracciones de una cantidad'},
-  bib:{2:'🎐 Campanilla en la tienda',3:'⛲ Fuente en la tienda',6:'🔭 Laboratorio (al otro lado del río)',11:'✏️ Inventar preguntas para tu hermana'}
+  bib:{2:'🎐 Campanilla en la tienda',3:'⛲ Fuente en la tienda',11:'✏️ Inventar preguntas para tu hermana'}
 };
 const ZONE_REQ={huerto:['telar',6],lab:['bib',6]};
+// Grupo 6 (Cintia): su parcela del huerto se abre con Telar 4 (decidido el 13 dic 2026). Se usa siempre zonaNivel.
+const ZONE_REQ6={huerto:4};
+function zonaNivel(z,p){ p=p||P(); return (p&&p.age<=7&&ZONE_REQ6[z])||ZONE_REQ[z][1]; }
+const ZONE_TXT={huerto:'🤖 Huerto del robot (al otro lado del río)',lab:'🔭 Laboratorio (al otro lado del río)'};
 const ZONE_CUANDO={huerto:'se abre el 8 de enero',lab:'llegará más adelante'}; // mientras la zona no esté en el pueblo
-function mUnlockTxt(a,l){ const t=MAST_UNLOCK[a]&&MAST_UNLOCK[a][l]; if(!t) return '';
-  const z=Object.keys(ZONE_REQ).find(k=>ZONE_REQ[k][0]===a&&ZONE_REQ[k][1]===+l);
-  const ya=z==='huerto'?typeof huActivo==='function'&&huActivo():typeof zonaAbierta==='function'&&zonaAbierta(z);
-  return z&&!ya?t+' · '+ZONE_CUANDO[z]:t; }
+function mUnlockTxt(a,l,p){ p=p||P(); const t=[]; if(MAST_UNLOCK[a]&&MAST_UNLOCK[a][l]) t.push(MAST_UNLOCK[a][l]);
+  Object.keys(ZONE_REQ).filter(z=>ZONE_REQ[z][0]===a&&zonaNivel(z,p)===+l).forEach(z=>{
+    const ya=z==='huerto'?typeof huActivo==='function'&&huActivo():typeof zonaAbierta==='function'&&zonaAbierta(z);
+    t.push(ya?ZONE_TXT[z]:ZONE_TXT[z]+' · '+ZONE_CUANDO[z]); });
+  return t.join(' · '); }
+function mUnlockNiveles(a,p){ return Object.keys(MAST_UNLOCK[a]).map(Number).concat(Object.keys(ZONE_REQ).filter(z=>ZONE_REQ[z][0]===a).map(z=>zonaNivel(z,p))); }
 const BRIDGE_GOAL=400;
 function mLevel(p,a){ const n=(p.mastery&&p.mastery[a])||0, th=MAST[a].th; let l=0; while(l<th.length&&n>=th[l]) l++; return l; }
 function mProgress(p,a){ const n=(p.mastery&&p.mastery[a])||0, l=mLevel(p,a), th=MAST[a].th; if(l>=th.length) return 1; return (n-th[l-1])/(th[l]-th[l-1]); }
@@ -34,7 +40,7 @@ function addMastery(p,a,n=1){
 async function showRankUps(){
   while(masteryQueue.length){
     const [a,l]=masteryQueue.shift(), M=MAST[a]; sfxLevel();
-    const un=mUnlockTxt(a,l); const nx=l<M.th.length?`Siguiente: ${M.t[l]} (${M.th[l]} ${M.u})`:'¡Has llegado a lo más alto!';
+    const un=mUnlockTxt(a,l,P()); const nx=l<M.th.length?`Siguiente: ${M.t[l]} (${M.th[l]} ${M.u})`:'¡Has llegado a lo más alto!';
     await say({center:true,html:`<div class="reward"><div style="font-size:60px">${M.e}</div><div style="font-size:26px;font-weight:800">¡${M.n} nivel ${l}: ${M.t[l-1]}!</div><div class="rw-items"><div class="rw-item">🔘 +${5*l} botones</div><div class="rw-item">${M.e} dije para tu pulsera</div>${un?`<div class="rw-item">🔓 ${un}</div>`:''}${typeof obraPlanoEn==='function'&&obraPlanoEn(a,l,P())?`<div class="rw-item">📐 ¡Lía ha dibujado un plano nuevo! Ve al Taller de obras</div>`:''}</div><div style="font-size:16px;color:var(--soft)">${nx}</div></div>`,buttons:[{t:'¡Bien!',cls:'primary'}]});
     speakAuto(`${M.n}, nivel ${l}: ${M.t[l-1]}`);
   }
@@ -72,7 +78,7 @@ function drawBridgeX(c){
   else { signX(c,1830,760,`🚧 ${Math.round(pr*100)}%`); }
 }
 function zoneMsg(z){
-  const [a,l]=ZONE_REQ[z], p=P(), M=MAST[a];
+  const a=ZONE_REQ[z][0], p=P(), l=zonaNivel(z,p), M=MAST[a];
   if(!bridgeDone()) return say({face:'🦦',name:NPCS.lia.n,text:'Primero hay que terminar el puente. ¡Tócame junto al río para ayudarme!'});
   if(mLevel(p,a)<l) return say({face:z==='huerto'?'🤖':'🦉',name:z==='huerto'?'Hilo':'Sabina',text:`Para entrar aquí necesitas ${M.n} nivel ${l} (${M.t[l-1]}). Ahora tienes nivel ${mLevel(p,a)}. ¡Sigue practicando!`});
   return say({face:z==='huerto'?'🤖':'🦉',name:z==='huerto'?'Hilo':'Sabina',text:'¡Ya tienes el nivel! Estamos terminando de prepararlo. ¡Muy pronto podrás entrar!'});
@@ -82,8 +88,8 @@ function renderMasteryTab(body,p){
   Object.entries(MAST).forEach(([a,M])=>{
     const l=mLevel(p,a), n=(p.mastery&&p.mastery[a])||0; const next=l<M.th.length?`${n} / ${M.th[l]} ${M.u} para «${M.t[l]}»`:'¡Nivel máximo!';
     const sorpresa=lv=>typeof obraPlanoEn==='function'&&obraPlanoEn(a,+lv,p); // los planos del Taller de obras son sorpresa
-    const lvs=[...new Set(Object.keys(MAST_UNLOCK[a]).map(Number).concat(typeof obrasNiveles==='function'?obrasNiveles(a).filter(x=>sorpresa(x)):[]))].sort((x,y)=>x-y);
-    const un=lvs.map(lv=>{ const t=[mUnlockTxt(a,lv)].filter(Boolean); if(sorpresa(lv)) t.push(lv<=l?'📐 Un plano para el Taller de obras':'📐 Lía tiene algo preparado…'); return `<div class="md">${lv<=l?'✅':'🔒'} Nivel ${lv}: ${esc(t.join(' · '))}</div>`; }).join('');
+    const lvs=[...new Set(mUnlockNiveles(a,p).concat(typeof obrasNiveles==='function'?obrasNiveles(a).filter(x=>sorpresa(x)):[]))].sort((x,y)=>x-y);
+    const un=lvs.map(lv=>{ const t=[mUnlockTxt(a,lv,p)].filter(Boolean); if(sorpresa(lv)) t.push(lv<=l?'📐 Un plano para el Taller de obras':'📐 Lía tiene algo preparado…'); return `<div class="md">${lv<=l?'✅':'🔒'} Nivel ${lv}: ${esc(t.join(' · '))}</div>`; }).join('');
     const c=el('div','medal'); c.style.alignItems='flex-start';
     c.innerHTML=`<div class="me">${M.e}</div><div style="flex:1"><div class="mn">${M.n} · nivel ${l}</div><div class="md"><b>${M.t[l-1]}</b></div><div class="pbar"><i style="width:${Math.round(mProgress(p,a)*100)}%"></i></div><div class="md">${next}</div>${un}</div>`;
     g.append(c);
@@ -92,5 +98,5 @@ function renderMasteryTab(body,p){
   body.append(g);
 }
 
-function zoneReqText(z){ const [a,l]=ZONE_REQ[z], p=P(); if(!bridgeDone()) return '🌉 Falta terminar el puente'; return mLevel(p,a)>=l?'¡Muy pronto!':`${MAST[a].e} ${MAST[a].n} nivel ${l}`; }
+function zoneReqText(z){ const a=ZONE_REQ[z][0], p=P(), l=zonaNivel(z,p); if(!bridgeDone()) return '🌉 Falta terminar el puente'; return mLevel(p,a)>=l?'¡Muy pronto!':`${MAST[a].e} ${MAST[a].n} nivel ${l}`; }
 $('#hud-name').style.cursor='pointer'; $('#hud-name').onclick=()=>openBook('maestrias');

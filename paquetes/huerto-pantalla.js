@@ -67,13 +67,13 @@ function huRender(){
   if(!p||VISIT||REMOTO){
     Rt.append(el('div','wsec','Las parcelas'));
     DB.profiles.filter(Boolean).forEach(q=>{ const H=huLee(q), d=card(q.name);
-      if(!H){ d.append(el('div','counter',huAbierta(q)?'Aún no ha entrado en su parcela.':`🔒 Se abre con Telar nivel ${ZONE_REQ.huerto[1]}.`)); return; }
+      if(!H){ d.append(el('div','counter',huAbierta(q)?'Aún no ha entrado en su parcela.':`🔒 Se abre con Telar nivel ${zonaNivel('huerto',q)}.`)); return; }
       const n=huCuenta(H); d.append(el('div','counter',`${HU_MODOS[H.modo]} · nivel ${H.niv} · ${n.sem+n.sed+n.regada} plantas, ${n.mad} maduras`));
       const b=el('button','btn','🧩 Probar un reto de su nivel'); b.onclick=()=>openRobot(rbGenera(H.modo,H.niv,'vis'+Date.now()),{catalog:true,volver:()=>openHuerto()}); d.append(b); });
     return;
   }
   if(!huAbierta(p)){
-    const d=card('Tu parcela'); d.append(el('div','',`🔒 Tu parcela se abre cuando tengas <b>Telar nivel ${ZONE_REQ.huerto[1]}</b>. Ahora tienes el nivel ${mLevel(p,'telar')}. ¡Sigue tejiendo encargos!`));
+    const d=card('Tu parcela'); d.append(el('div','',`🔒 Tu parcela se abre cuando tengas <b>Telar nivel ${zonaNivel('huerto',p)}</b>. Ahora tienes el nivel ${mLevel(p,'telar')}. ¡Sigue tejiendo encargos!`));
     d.append(el('div','counter','Mientras tanto, mira lo que crece en la parcela de tu hermana.')); return;
   }
   const H=huIni(p), n=huCuenta(H);

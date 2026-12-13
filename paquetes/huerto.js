@@ -3,7 +3,7 @@
    PAQUETE: HUERTO DEL ROBOT 🤖 (con la otra orilla, desde el 8 ene 2027)
    ---------------------------------------------------------
    Un huerto compartido al otro lado del río con una parcela por niña (Cintia 4×4, Berta 5×5).
-   La parcela de cada una se abre cuando tiene el puente terminado y Telar nivel 6; la de la hermana se ve siempre.
+   La parcela de cada una se abre cuando tiene el puente terminado y Telar nivel 6 (grupo 6: Telar 4, zonaNivel); la de la hermana se ve siempre.
    - Sembrar: la niña elige semillas de temporada (HU_TEMP) y marca huecos de su parcela.
    - Trabajo de hoy (huTrabajo): el reto del robot sale del estado real de su parcela: plantar y regar lo
      sembrado, regar lo que tiene sed y recoger lo maduro. Cada planta pide agua cada día; con HU_CULT[c].r
@@ -51,7 +51,7 @@ function huIni(p){ // crea los datos la primera vez (nunca en el paseo del alcal
   if(!H.W){ H.W=huTam(p); H.cel=Array(H.W*H.W).fill(null); H.niv=1; H.run=0; H.modo=rbModoDe(p.age); H.cesta={}; H.retos={}; H.trab={}; H.tot={retos:0,perf:0,trab:0,cos:0}; H.desde=today(); }
   return H;
 }
-function huAbierta(p){ return !!p&&huActivo()&&bridgeDone()&&mLevel(p,'telar')>=ZONE_REQ.huerto[1]; }
+function huAbierta(p){ return !!p&&huActivo()&&bridgeDone()&&mLevel(p,'telar')>=zonaNivel('huerto',p); }
 function huMes(){ return +today().slice(5,7); }
 function huTemporada(){ return HU_TEMP[huMes()]; }
 /* estado de una casilla hoy: null · 'sem' (semilla marcada) · 'sed' · 'regada' · 'mad' */
@@ -148,11 +148,11 @@ HU_DEF.ordenes={
 };
 HU_DEF.alcalde=function(box){
   const b=box('🤖 Huerto del robot');
-  b.append(el('div','counter',`Cada niña tiene su parcela (se abre con el puente y Telar nivel ${ZONE_REQ.huerto[1]}). El nivel del robot sube y baja solo; aquí puedes cambiarlo y decidir cuándo pasa de flechas a girar y de girar a condiciones («si…»).`));
+  b.append(el('div','counter',`Cada niña tiene su parcela (se abre con el puente y Telar nivel ${zonaNivel('huerto',{age:9})}; la pequeña, Telar ${zonaNivel('huerto',{age:6})}). El nivel del robot sube y baja solo; aquí puedes cambiarlo y decidir cuándo pasa de flechas a girar y de girar a condiciones («si…»).`));
   DB.profiles.filter(Boolean).forEach(q=>{
     const H=huLee(q), card=el('div','panel'); card.style.cssText='margin:10px 0;background:#f4fbef';
     card.append(el('div','wsec',esc(q.name)));
-    if(!huAbierta(q)) card.append(el('div','counter',`🔒 Parcela cerrada: Telar nivel ${mLevel(q,'telar')} de ${ZONE_REQ.huerto[1]}${bridgeDone()?'':' · falta el puente'}.`));
+    if(!huAbierta(q)) card.append(el('div','counter',`🔒 Parcela cerrada: Telar nivel ${mLevel(q,'telar')} de ${zonaNivel('huerto',q)}${bridgeDone()?'':' · falta el puente'}.`));
     if(!H){ card.append(el('div','counter','Todavía no ha entrado en su parcela.')); b.append(card); return; }
     const n=huCuenta(H), Rt=huRetosHoy(H), ces=Object.keys(H.cesta||{}).filter(k=>H.cesta[k]);
     card.append(el('div','',`<b>${HU_MODOS[H.modo]} · nivel ${H.niv}</b> · retos de hoy: ${Rt.est.filter(Boolean).length}/${HU_RETOS} ${Rt.est.map(s=>s?'★'.repeat(s):'').filter(Boolean).join(' ')}`));
@@ -173,6 +173,23 @@ HU_DEF.alcalde=function(box){
   });
 };
 
+/* ---------- aviso: «¡el huerto ya está abierto!» (13 dic 2026) ----------
+   Una vez por niña, en el pueblo, el primer día que su parcela está abierta y aún no ha entrado
+   (el 8 de enero, o el día que llegue al nivel de Telar que le toca). Se apunta en p.paq.huerto.aviso. */
+const HUA={t:0,ocupado:false};
+async function huAviso(p){
+  if(Date.now()-HUA.t<1500) return; HUA.t=Date.now();
+  if(HUA.ocupado||!p||VISIT||REMOTO||curScreen!=='village'||document.querySelector('#dlg.on')) return;
+  const H=paqDatosNina(p,'huerto'); if(H.aviso||H.W||!huAbierta(p)) return;
+  HUA.ocupado=true;
+  try{ H.aviso=today(); saveQuiet(); sfxLevel();
+    const r=await say({face:'🤖',name:'Hilo',text:`¡${p.name}, el huerto ya está abierto! Cruza el puente: al otro lado del río tienes tu propia parcela. Siembra semillas y prográmame para plantar, regar y recoger.`,
+      buttons:[{t:'Luego'},{t:'¡Vamos al huerto!',cls:'primary'}]});
+    if(r===1&&P()===p&&curScreen==='village') openHuerto(); }
+  finally{ HUA.ocupado=false; }
+}
+HU_DEF.enchufes.pueblo=function(ctx){ if(ctx&&ctx.p) setTimeout(()=>huAviso(ctx.p),0); return {}; };
+
 /* ---------- en el pueblo: el huerto con las dos parcelas ---------- */
 /* bancal de madera con las casillas de una niña (también en la pantalla del huerto) */
 function huDibujaParcela(c,q,x0,y0,cs,t){
@@ -189,7 +206,7 @@ function huDibujaParcela(c,q,x0,y0,cs,t){
     const sw=Math.min(L-10,118), sh=34, sx=x0+L/2-sw/2, sy=y0+L/2-sh/2;
     c.strokeStyle='#6e4a2a'; c.lineWidth=2; c.beginPath(); c.moveTo(sx+16,sy); c.lineTo(x0+L/2,sy-14); c.lineTo(sx+sw-16,sy); c.stroke();
     c.fillStyle='#c99560'; roundRect(c,sx,sy,sw,sh,8); c.fill(); c.fillStyle='#4a2f18'; c.font='bold 15px "Baloo 2",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-    c.fillText(`🔒 Telar ${ZONE_REQ.huerto[1]}`,x0+L/2,sy+sh/2+1); }
+    c.fillText(`🔒 Telar ${zonaNivel('huerto',q)}`,x0+L/2,sy+sh/2+1); }
 }
 function huCartel(c,x,y,txt,col){ // cartel de madera con dos patas
   c.font='bold 16px "Baloo 2",sans-serif'; const w=Math.max(70,c.measureText(txt).width+34);

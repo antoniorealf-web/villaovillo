@@ -5,7 +5,7 @@
    el huerto del robot, el laboratorio y una pradera libre. El dibujo y los sitios están en js/mundo/ampliacion.js;
    este paquete solo dice cuándo se enciende (papá también puede encenderlo antes en «Paquetes del pueblo»).
    Se espera a después de Reyes para no tener que nevar lo nuevo. No guarda nada en las partidas.
-   Siguientes piezas (paquetes propios): huerto del robot (abre a cada niña con Telar 6) y granja (con su parcela).
+   Siguientes piezas (paquetes propios): huerto del robot (abre a cada niña con Telar 6; Cintia, grupo 6, con Telar 4) y granja (con su parcela).
    ========================================================= */
 paquete({ id:'otra-orilla', nombre:'La otra orilla', emoji:'🌾', cuando:{desde:'2027-01-08',hasta:'2999-12-31'},
   info(){ return 'Pueblo más grande: granja arriba, huerto y laboratorio al otro lado del río'; },
