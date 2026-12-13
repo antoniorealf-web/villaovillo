@@ -103,6 +103,7 @@ function gcBarra(){
     const c1=el('button','btn '+(ham?'primary':''),ham?`🥕 Dar de comer (${ham})`:'🥕 Todos han comido'); c1.onclick=()=>gcDarDeComer(); b.append(c1);
     const c2=el('button','btn '+(G.beb!==hoy?'primary':''),G.beb!==hoy?'💧 Llenar el bebedero':'💧 Bebedero lleno'); c2.onclick=()=>gcBebedero(); b.append(c2); }
   if(!GC.vis){ const r=el('button','btn','👒 Remedios'); r.onclick=()=>gcTienda(); b.append(r); }
+  { const al=el('button','btn','📖 Álbum'); al.onclick=()=>openAlbum(q); b.append(al); }
   if(!GC.vis&&otra){ const v=el('button','btn','👀 Corral de '+otra.name); v.onclick=()=>openCorral(otra,{visita:1}); b.append(v); }
   if(GC.vis&&!VISIT&&!REMOTO&&P()&&q!==P()){ const v=el('button','btn','↩ Mi corral'); v.onclick=()=>openCorral(P()); b.append(v); }
   if(!G.an.length) b.append(el('div','counter',GC.vis?'Todavía no tiene animales.':'Tu corral está vacío. ¡Habla con Remedios para comprar tu primera cría!'));
@@ -195,7 +196,7 @@ async function gcTienda(){
   const ok=await say({face:'👒',name:'Remedios',text:`¿Me compras ${s==='h'?'esta':'este'} ${E.cria[s==='h'?1:0].toLowerCase()} por ${E.p} botones? Se llamará ${nombre}.`,buttons:[{t:'No'},{t:'¡Sí! 🔘 '+E.p,cls:'green'}]});
   if(ok!==1||p.coins<E.p||gcPuedeComprar(G,k)) return;
   p.coins-=E.p; const a={id:'a'+Date.now().toString(36)+Math.floor(Math.random()*100),k,s,n:nombre,v:0,dc:0,pts:0,ult:null,desde:today(),comp:1};
-  G.an.push(a); addNews(p,'🐣',`tiene una cría nueva en su corral: ${nombre}`); save('Compró una cría: '+nombre); sfxBuy();
+  G.an.push(a); if(typeof gjAlbEntra==='function') gjAlbEntra(G,k); addNews(p,'🐣',`tiene una cría nueva en su corral: ${nombre}`); save('Compró una cría: '+nombre); sfxBuy();
   GC.st[a.id]={x:GC.W-160,y:GC.H-60,tx:GC.W*0.6,ty:GC.H-140,dir:-1,w:0,mv:true};
   gcBarra(); updateHUD&&updateHUD();
   say({face:'👒',name:'Remedios',text:`¡Aquí tienes a ${nombre}! Ahora es muy pequeñ${s==='h'?'a':'o'}. Muy pronto podrás darle de comer lo que coseches en el huerto.`});

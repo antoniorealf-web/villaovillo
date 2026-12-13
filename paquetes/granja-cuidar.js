@@ -24,6 +24,7 @@ function gcApunta(G,a){ gcDiario(G).p[a.id]=a.pts||0; }
 /* al entrar la dueña: bajan los corazones de los que llevan más de un día sin comer */
 function gcAlEntrar(p){
   const G=gcIni(p), hoy=gcHoy(), tristes=[];
+  if(typeof gjAlbAlDia==='function') gjAlbAlDia(G);
   G.an.forEach(a=>{ const ult=a.ult||a.desde||hoy, sin=dayNum(hoy)-dayNum(ult)-1, debe=Math.max(0,sin-1);
     if(debe>(a.pd||0)){ const antes=gcCorazones(a.pts); a.pts=Math.max(0,(a.pts||0)-2*(debe-(a.pd||0))); a.pd=debe; if(gcCorazones(a.pts)<antes) tristes.push(a.n); } });
   if(tristes.length){ saveQuiet(); setTimeout(()=>{ if(curScreen==='corral'&&!GC.vis) say({face:'👒',name:'Remedios',text:`${tristes.slice(0,3).join(', ')} ${tristes.length>1?'te han echado':'te ha echado'} de menos. Si les das de comer cada día, el cariño vuelve enseguida.`}); },900); }
@@ -31,6 +32,7 @@ function gcAlEntrar(p){
 function gcSube(p,G,a,n,motivo){
   const antes=gcCorazones(a.pts); a.pts=Math.min(100,(a.pts||0)+n); const ahora=gcCorazones(a.pts);
   gcApunta(G,a); const s=GC.st[a.id]; if(s) for(let i=0;i<Math.min(3,n);i++) GC_FX.push({x:s.x+(i-1)*14,y:s.y-GJ_ESP[a.k].alto*GJ_ESP[a.k].sc*0.6,t:0,d:i*0.15,e:'❤️'});
+  if(ahora>antes&&typeof gjAlbAbre==='function'&&gjAlbAbre(G,a.k,ahora)) setTimeout(()=>toast('📖 ¡Página nueva en el álbum de la granja!',3000),3300);
   if(ahora>antes){ sfxLevel(); const extra=ahora===5?' ¡Su corazón brilla dorado!':ahora===1?' Ahora vendrá a saludarte.':'';
     toast(`${a.n} te quiere más: ${'❤️'.repeat(ahora)}${extra}`,3200); if(ahora>=3) addNews(p,'❤️',`tiene a ${a.n} con ${ahora} corazones`); }
 }
