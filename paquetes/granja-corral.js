@@ -85,15 +85,16 @@ function gcFondo(W,H,col,q){ // lo que no se mueve, dibujado una vez
   if(q&&typeof gjInstFondo==='function') gjInstFondo(c,q,W,H,top);
   return cv;
 }
-const GC_TAPA=()=>{ const W=GC.W, top=GC.top, q=GC.p, ins=k=>q&&typeof gjInst==='function'&&gjInst(q,k); return [{x:W-165,y:top+262,w:140,h:50},...(ins('estanque')?[{x:W*0.36-128,y:GC.H-196,w:256,h:92}]:[]),...(ins('establo')?[{x:30,y:top+190,w:155,h:150}]:[]),{x:W*0.18-90,y:top+110,w:180,h:50},{x:W*0.64-70,y:top+130,w:140,h:50},{x:W-210,y:top+40,w:150,h:150},{x:W*0.45,y:top,w:150,h:60},{x:W-140,y:GC.H-150,w:120,h:140}]; };
+const GC_TAPA=()=>{ const W=GC.W, top=GC.top, q=GC.p, ins=k=>q&&typeof gjInst==='function'&&gjInst(q,k); return [{x:W-165,y:top+262,w:140,h:50},...(ins('estanque')?[{x:W*0.36-128,y:GC.H-196,w:256,h:92}]:[]),...(ins('establo')?[{x:30,y:top+190,w:155,h:150}]:[]),{x:W*0.18-90,y:top+110,w:180,h:50},{x:W*0.64-70,y:top+130,w:140,h:50},{x:W-210,y:top+40,w:150,h:150},{x:W*0.45,y:top,w:150,h:60},{x:W-140,y:GC.H-150,w:120,h:140},...(typeof GJP_TAPA==='function'?GJP_TAPA():[])]; };
 function gcLibre(x,y){ return x>50&&x<GC.W-50&&y>GC.top+130&&y<GC.H-30&&!GC_TAPA().some(r=>x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h); }
 function gcLinea(x0,y0,x1,y1){ for(let t=0.1;t<1;t+=0.1) if(!gcLibre(x0+(x1-x0)*t,y0+(y1-y0)*t)) return false; return true; } // sin cruzar el estanque ni el establo
 function gcSitio(seed){ for(let i=0;i<40;i++){ const x=60+Math.random()*(GC.W-120), y=GC.top+90+Math.random()*(GC.H-GC.top-130); if(gcLibre(x,y)) return [x,y]; } return [GC.W/2,GC.H-80]; }
 
 /* ---------- abrir ---------- */
 function openCorral(q,o){ o=o||{};
-  if(!q) return; GC.p=q; GC.alc=!!o.alcalde; GC.vis=!!(o.visita||o.alcalde||VISIT||REMOTO||q!==P()); GC.st={};
+  if(!q) return; GC.p=q; GC.alc=!!o.alcalde; GC.vis=!!(o.visita||o.alcalde||VISIT||REMOTO||q!==P()); GC.st={}; GC.pe=null; GC.pelota=null;
   if(!GC.vis){ gcIni(q); gcAlEntrar(q); }
+  if(typeof gjPerroPrepara==='function') gjPerroPrepara();
   GC.yo=GC.vis?null:{x:GC.W*0.5,y:GC.H-60,tx:GC.W*0.5,ty:GC.H-60,dir:1,mv:false};
   $('#gc-ttl').textContent='🐄 Corral de '+q.name; $('#gc-back').textContent=GC.alc?'← Alcalde':'← Pueblo';
   gcBarra(); show('corral'); gcTam();
@@ -111,6 +112,7 @@ function gcBarra(){
   if(!GC.vis){ const r=el('button','btn','👒 Remedios'); r.onclick=()=>gcTienda(); b.append(r); }
   if(typeof gjNivG==='function'){ const nv=el('button','btn','🌾 Nivel '+gjNivG(q)); nv.onclick=()=>gjVerNivel(q); b.append(nv); }
   if(!GC.vis&&typeof gjHacerEncargo==='function'){ const hecho=G.enc&&G.enc.f===today()&&G.enc.e&&G.enc.r.length>=G.enc.e.preguntas.length; const en=el('button','btn '+(hecho?'':'primary'),hecho?'📋 Encargo hecho':'📋 Encargo de Remedios'); en.onclick=()=>gjHacerEncargo(); b.append(en); }
+  if(!GC.vis&&typeof gjPastPendiente==='function'&&gjPastPendiente(q)){ const pa=el('button','btn primary','🐑 Pastoreo'); pa.onclick=()=>gjPastoreo(q,false); b.append(pa); }
   if(!GC.vis&&typeof gjRetosPend==='function'){ const n=gjRetosPend(q).length; if(n){ const rt=el('button','btn primary','🔥 Reto de Remedios'+(n>1?` (${n})`:'')); rt.onclick=()=>gjHacerReto(); b.append(rt); } }
   if(typeof openLibreta==='function'){ const li=el('button','btn','📒 Libreta'); li.onclick=()=>openLibreta(q); b.append(li); }
   { const al=el('button','btn','📖 Álbum'); al.onclick=()=>openAlbum(q); b.append(al); }
@@ -133,11 +135,12 @@ function gcPaso(dt){
     const dx=s.tx-s.x, dy=s.ty-s.y, L=Math.hypot(dx,dy), v=(E.tam==='p'?38:30)*(gjEtapa(a)===0?1.15:1);
     if(L<3){ s.w=1.5+Math.random()*4; const ang=Math.random()*Math.PI*2, r=60+Math.random()*180; let nx=s.x+Math.cos(ang)*r, ny=s.y+Math.sin(ang)*r*0.6; if(!gcLibre(nx,ny)||!gcLinea(s.x,s.y,nx,ny)){ let ok=false; for(let j=0;j<12&&!ok;j++){ [nx,ny]=gcSitio(); ok=gcLinea(s.x,s.y,nx,ny); } if(!ok){ nx=s.x; ny=s.y; } } s.tx=nx; s.ty=ny; return; }
     s.mv=true; s.x+=dx/L*Math.min(L,v*dt); s.y+=dy/L*Math.min(L,v*dt); if(Math.abs(dx)>2) s.dir=dx>0?1:-1; });
+  if(typeof gjPerroPaso==='function') gjPerroPaso(dt); // el perro pastor (granja-perro.js)
   const y=GC.yo; if(y){ const dx=y.tx-y.x, dy=y.ty-y.y, L=Math.hypot(dx,dy); y.mv=L>3; if(y.mv){ const v=150*dt; y.x+=dx/L*Math.min(L,v); y.y+=dy/L*Math.min(L,v); if(Math.abs(dx)>2) y.dir=dx>0?1:-1; } }
 }
 function gcDibuja(){
   const cv=$('#gc-cv'); if(!cv||!GC.s) return; const c=cv.getContext('2d'), k=GC.s*GC.d, q=GC.p, G=gcLee(q);
-  const inst=typeof GJ_INST!=='undefined'?Object.keys(GJ_INST).filter(k=>gjInst(q,k)).join(','):'', key=q.id+q.color+GC.W+inst; if(GC.bgKey!==key){ GC.bg=gcFondo(GC.W,GC.H,q.color,q); GC.bgKey=key; }
+  const inst=typeof GJ_INST!=='undefined'?Object.keys(GJ_INST).filter(k=>gjInst(q,k)).join(','):'', key=q.id+q.color+GC.W+inst+((G.perro||{}).n||''); if(GC.bgKey!==key){ GC.bg=gcFondo(GC.W,GC.H,q.color,q); GC.bgKey=key; }
   c.setTransform(1,0,0,1,0,0); c.drawImage(GC.bg,0,0,cv.width,cv.height); c.setTransform(k,0,0,k,0,0);
   const E=[]; const t=GC.t;
   G.an.forEach(a=>{ const s=GC.st[a.id]; if(!s) return; const Es=GJ_ESP[a.k];
@@ -146,8 +149,10 @@ function gcDibuja(){
   E.push({y:GC.H-40,d:()=>drawNPCFig(c,'remedios',GC.W-80,GC.H-40,{t,sc:1.9,dir:-1})});
   if(gcLee(q).beb!==today()) gcBebederoVacio(c);
   if(typeof gjNidoDibujo==='function') gjNidoDibujo(c,q);
+  if(typeof gjPerroEntidades==='function'){ gjPerroFondoVivo(c); gjPerroEntidades(E,c); }
   E.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
   G.an.forEach(a=>{ const s=GC.st[a.id]; if(!s) return; const h=GJ_ESP[a.k].alto*GJ_ESP[a.k].sc*[0.58,0.8,1][gjEtapa(a)]; gcEtiqueta(c,s.x,s.y-h-8,a.n,a.pts,!GC.vis&&gcHambre(a)); });
+  if(typeof gjPerroEncima==='function') gjPerroEncima(c);
   gcEfectos(c,GC.dt||0.016);
   const nl=nightLevel(); if(nl>0.05){ c.fillStyle=`rgba(20,30,70,${nl*0.38})`; c.fillRect(0,0,GC.W,GC.H); }
 }
@@ -159,6 +164,7 @@ function gcBucle(ts){
 $('#gc-cv').addEventListener('pointerdown',ev=>{
   const r=ev.currentTarget.getBoundingClientRect(), x=(ev.clientX-r.left)/GC.s, y=(ev.clientY-r.top)/GC.s, G=gcLee(GC.p);
   if(Math.hypot(x-(GC.W-80),y-(GC.H-80))<60){ if(!GC.vis) gcTienda(); else say({face:'👒',name:'Remedios',text:'¡Hola! Este es el corral de '+GC.p.name+'. ¿A que está precioso?'}); return; }
+  if(typeof gjPerroToca==='function'&&gjPerroToca(x,y)) return;
   const toc=G.an.map(a=>{ const s=GC.st[a.id]; if(!s) return null; const E=GJ_ESP[a.k], h=E.alto*E.sc*[0.58,0.8,1][gjEtapa(a)], w=Math.max(40,h*1.1); return (Math.abs(x-s.x)<w/2+10&&y<s.y+12&&y>s.y-h-44)?[a,s.y]:null; }).filter(Boolean).sort((a,b)=>b[1]-a[1]);
   if(toc.length) return gcFicha(toc[0][0]);
   if(GC.yo&&gcLibre(x,y)){ GC.yo.tx=x; GC.yo.ty=y; }
@@ -236,7 +242,7 @@ async function gcPideNombre(s,G){
 
 /* ---------- en el pueblo: los animales paseando por su corral ---------- */
 function gjEnCorral(c,r,q){
-  const G=gcLee(q); if(!G.an.length) return; const t=tGlobal;
+  const G=gcLee(q); if(typeof gjPerroEnPueblo==='function') gjPerroEnPueblo(c,r,q); if(!G.an.length) return; const t=tGlobal;
   G.an.slice(0,6).forEach((a,i)=>{ const E=GJ_ESP[a.k], f=0.05+i*0.013, ph=i*1.7;
     const x=r.x+50+(Math.sin(t*f+ph)*0.5+0.5)*(r.w-100), y=r.y+120+(Math.sin(t*f*1.3+ph*2)*0.5+0.5)*(r.h-140), dir=Math.cos(t*f+ph)>=0?1:-1;
     c.save(); c.translate(x,y); gjPinta(c,a,{sc:E.sc*0.5,flip:dir<0,t:t+i}); c.restore(); });

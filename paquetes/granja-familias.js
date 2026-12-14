@@ -44,6 +44,7 @@ function gjInstFondo(c,q,W,H,top){
   if(gjInst(q,'comedero')){ const cx=W*0.18, cy=top+150; roundRect(c,cx-110,cy-30,220,32,8); c.fillStyle='#8a5a36'; c.fill(); ol(c,2.6); c.fillStyle='#e8c35a'; c.beginPath(); c.ellipse(cx,cy-26,98,9,0,0,Math.PI*2); c.fill();
     ['🥕','🥬','🥦','🫘'].forEach((e,i)=>{ c.font='16px serif'; c.textAlign='center'; c.fillStyle='#000'; c.fillText(e,cx-66+i*44,cy-22); });
     c.fillStyle=OUT; c.font='bold 13px "Baloo 2",sans-serif'; c.textAlign='center'; c.fillText('Comedero grande',cx,cy+16); }
+  if(typeof gjPerroFondo==='function') gjPerroFondo(c,q,W,H,top); // caseta del perro (granja-perro.js)
   if(gjInst(q,'nidal')){ const x=W-190-30, y=top+190; roundRect(c,x,y,46,26,8); c.fillStyle='#c99560'; c.fill(); ol(c,2); c.fillStyle='#e8c35a'; c.fillRect(x+4,y+4,38,8); }
 }
 function gjNidoDibujo(c,q){ const G=gcLee(q); if(!G.espera) return; ['gallina','pato'].forEach((k,i)=>{ const e=G.espera[k]; if(!e) return;

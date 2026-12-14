@@ -7,7 +7,14 @@
    Las tarjetas y Repetir funcionan como el cabezal del telar (mismas clases: cbox, repblk, ccard opc):
    tocar una tarjeta de abajo la añade donde está el recuadro azul; tocar una del programa la quita.
    ▶ ejecuta, 🐢 despacio, 👣 paso a paso. Esta pantalla no guarda nada: quien la abre decide qué se gana.
+   Temas (R.tema, RB_TEMAS[tema]): otro aspecto con el mismo motor (el pastoreo de la granja: paquetes/granja-pastoreo.js).
+   Un tema puede traer: titulo, chip, ayuda(R), mision(R), paleta [ops], ops {op:{e,n,paso}}, err {tipo:texto},
+   pend(n), listo, trabajando, fondo(c,bw,bh), casilla(...como rbCasilla), robot(c,x,y,s,d,t,choque),
+   abajo (alto extra bajo el tablero), encima(c,R,x0,y0,cs,bw,bh,t), alAccion(paso), alPreparar(), genera(R,seed).
    ========================================================= */
+const RB_TEMAS={};
+function rbTema(){ return RBZ.R&&RBZ.R.tema&&RB_TEMAS[RBZ.R.tema]||null; }
+function rbOp(op){ const T=rbTema(); return (T&&T.ops&&T.ops[op])||RB_OPS[op]; }
 const RBZ={vi:0,varOk:[],R:null,prog:[],sel:[],running:false,step:null,att:0,opts:{},cel:null,rob:null,vis:null,choque:null,falla:-1,brillo:-1,raf:null,t:0,last:0,fin:null};
 
 /* ---------- dibujo ---------- */
@@ -104,19 +111,20 @@ function rbV(){ const R=RBZ.R; return R&&R.vars?R.vars[RBZ.vi]||R.vars[0]:R; } /
 function rbDibuja(){
   const cv=$('#rb-cv'); if(!cv||!RBZ.R) return;
   const R=rbV(), W=Math.min(640,(cv.parentElement&&cv.parentElement.clientWidth)||400), dpr=Math.min(2,window.devicePixelRatio||1);
-  const cs=Math.min(96,(W-24)/R.w), bw=cs*R.w+24, bh=cs*R.h+24;
+  const T=rbTema(), cs=Math.min(96,(W-24)/R.w), bw=cs*R.w+24, bh=cs*R.h+24+(T&&T.abajo?T.abajo(cs):0);
   if(cv.width!==Math.round(bw*dpr)||cv.height!==Math.round(bh*dpr)){ cv.width=Math.round(bw*dpr); cv.height=Math.round(bh*dpr); cv.style.width=bw+'px'; cv.style.height=bh+'px'; }
   const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,bw,bh);
   // valla de madera y césped
-  c.fillStyle='#8ccf6c'; roundRect(c,0,0,bw,bh,18); c.fill();
+  c.fillStyle='#8ccf6c'; roundRect(c,0,0,bw,bh,18); c.fill(); if(T&&T.fondo) T.fondo(c,bw,bh,cs,R);
   c.strokeStyle='#b07a45'; c.lineWidth=6; roundRect(c,5,5,bw-10,bh-10,14); c.stroke();
   c.fillStyle='#c99560'; for(let k=0;k<=R.w;k++){ roundRect(c,12+k*cs-4,2,8,12,3); c.fill(); roundRect(c,12+k*cs-4,bh-14,8,12,3); c.fill(); }
   for(let k=0;k<=R.h;k++){ roundRect(c,2,12+k*cs-4,12,8,3); c.fill(); roundRect(c,bw-14,12+k*cs-4,12,8,3); c.fill(); }
   const cel=RBZ.cel||R.cel;
-  for(let i=0;i<R.w*R.h;i++) rbCasilla(c,R,cel,i,12,12,cs,RBZ.t,i===RBZ.brillo);
+  for(let i=0;i<R.w*R.h;i++) (T&&T.casilla||rbCasilla)(c,R,cel,i,12,12,cs,RBZ.t,i===RBZ.brillo);
   if(RBZ.falla>=0){ const x=12+(RBZ.falla%R.w)*cs, y=12+Math.floor(RBZ.falla/R.w)*cs; c.strokeStyle='#e4423a'; c.lineWidth=cs*0.08; roundRect(c,x+4,y+4,cs-8,cs-8,cs*0.14); c.stroke(); }
   const v=RBZ.vis||{x:R.ini.x,y:R.ini.y,d:R.ini.d};
-  rbRobot(c,12+(v.x+0.5)*cs,12+(v.y+0.5)*cs,cs,v.d,RBZ.t,!!RBZ.choque);
+  (T&&T.robot||rbRobot)(c,12+(v.x+0.5)*cs,12+(v.y+0.5)*cs,cs,v.d,RBZ.t,!!RBZ.choque);
+  if(T&&T.encima) T.encima(c,R,12,12,cs,bw,bh,RBZ.t);
   if(RBZ.choque){ c.font=`${cs*0.4}px sans-serif`; c.textAlign='center'; c.textBaseline='middle'; const [dx,dy]=RB_DIRS[v.d]; c.fillText('💥',12+(v.x+0.5+dx*0.5)*cs,12+(v.y+0.5+dy*0.5)*cs); }
 }
 function rbBucle(now){
@@ -131,10 +139,10 @@ function rbBucle(now){
 function rbCurList(){ let l=RBZ.prog; for(const s of RBZ.sel){ const e=typeof s==='string', n=l[parseInt(s)]; if(!n||!(e?n.els:n.body)){ RBZ.sel=[]; return RBZ.prog; } l=e?n.els:n.body; } return l; }
 function rbCondBtn(n,R,locked){ const C=RB_CONDS[n.cond]||RB_CONDS.sed, b=el('button','sicond',`${C.e} ${C.c}`); b.title=C.n;
   b.onclick=ev=>{ ev.stopPropagation(); if(locked) return; const L=(R.conds&&R.conds.length?R.conds:['sed']); n.cond=L[(L.indexOf(n.cond)+1)%L.length]; beep(560,0.04); rbLimpiaEstado(); rbRender(); }; return b; }
-function rbCarta(op){ const o=RB_OPS[op], c=el('div','ccard opc rbc rb-'+op); c.innerHTML=`<span>${o.e}</span><small>${o.n}</small>`; return c; }
+function rbCarta(op){ const o=rbOp(op), c=el('div','ccard opc rbc rb-'+op); c.innerHTML=`<span>${o.e}</span><small>${o.n}</small>`; return c; }
 function rbRenderProg(list,path,locked){
   const box=el('div','cbox'+(!locked&&path.join(',')===RBZ.sel.join(',')?' sel':''));
-  if(!list.length) box.append(el('span','empty',path.length?'Toca aquí y añade lo que se repite':'Toca las tarjetas de abajo para programar al robot…'));
+  if(!list.length) box.append(el('span','empty',path.length?'Toca aquí y añade lo que se repite':((rbTema()||{}).vacio||'Toca las tarjetas de abajo para programar al robot…')));
   list.forEach((n,i)=>{
     if(n.op==='if'){
       const b=el('div','repblk siblk'); n._el=b;
@@ -178,9 +186,9 @@ function rbAdd(node){
   const l=rbCurList(); l.push(node); if(node.body) RBZ.sel=RBZ.sel.concat(l.length-1);
   rbLimpiaEstado(); beep(640,0.05); rbRender();
 }
-function rbLimpiaEstado(){ if(RBZ.running||RBZ.step) return; const V=rbV(); RBZ.cel=null; RBZ.rob={x:V.ini.x,y:V.ini.y,d:V.ini.d}; RBZ.choque=null; RBZ.falla=-1; RBZ.brillo=-1; RBZ.fin=null; }
+function rbLimpiaEstado(){ if(RBZ.running||RBZ.step) return; const V=rbV(); RBZ.cel=null; RBZ.rob={x:V.ini.x,y:V.ini.y,d:V.ini.d}; RBZ.choque=null; RBZ.falla=-1; RBZ.brillo=-1; RBZ.fin=null; const T=rbTema(); if(T&&T.alLimpiar) T.alLimpiar(); }
 function rbPaleta(){
-  const R=RBZ.R, ops=(R.modo==='flechas'?['U','R','D','L']:['F','TL','TR']).concat(['P','W','H']);
+  const R=RBZ.R, T=rbTema(), ops=(R.modo==='flechas'?['U','R','D','L']:['F','TL','TR']).concat(T&&T.paleta?T.paleta:['P','W','H']);
   const pal=el('div','palette'); ops.forEach(op=>{ const c=rbCarta(op); c.onclick=()=>rbAdd({op}); pal.append(c); });
   if(rbConRepetir(R.modo,R.nivel)){ const rc=el('div','ccard opc'); rc.style.background='#fff3e0'; rc.innerHTML='<span>🔁</span><small>Repetir</small>'; rc.onclick=()=>rbAdd({op:'rep',n:2,body:[]}); pal.append(rc); }
   if(R.modo==='si'){ // condiciones
@@ -195,14 +203,14 @@ function rbRender(){
   const R=RBZ.R, Rt=$('#rb-right'); Rt.innerHTML='';
   const locked=RBZ.running||!!RBZ.step||!!(RBZ.fin&&RBZ.fin.ok);
   rbPestanas(locked);
-  Rt.append(el('div','lbl','Programa del robot'));
+  Rt.append(el('div','lbl',(rbTema()||{}).programa||'Programa del robot'));
   Rt.append(rbRenderProg(RBZ.prog,[],locked));
   Rt.append(el('div','counter',`Tarjetas usadas: ${rbCuenta(RBZ.prog)}`+(R.max?` · 📦 caben ${R.max}`:'')+` · ⭐⭐⭐ con ${R.best} o menos`));
   Rt.append(el('div','lbl','Tarjetas'));
   Rt.append(rbPaleta());
   const act=el('div','actions');
   if(RBZ.fin&&RBZ.fin.ok){
-    if(RBZ.opts.catalog){ const ot=el('button','btn primary','🔁 Otro reto'); ot.onclick=()=>openRobot(rbGenera(R.modo,R.nivel,'cat'+Date.now()),RBZ.opts); act.append(ot); }
+    if(RBZ.opts.catalog){ const ot=el('button','btn primary','🔁 Otro reto'); ot.onclick=()=>openRobot(rbTema()&&rbTema().genera?rbTema().genera(R,'cat'+Date.now()):rbGenera(R.modo,R.nivel,'cat'+Date.now()),RBZ.opts); act.append(ot); }
     if(RBZ.opts.volver&&!RBZ.opts.catalog){ const sg=el('button','btn primary','Seguir ➜'); sg.onclick=()=>RBZ.opts.volver(); act.append(sg); }
     Rt.append(act); return;
   }
@@ -228,7 +236,7 @@ function rbPestanas(locked){ // con varios huertos: una pestaña por huerto (✓
 function rbMsg(t,cls){ const m=$('#rb-msg'); m.className=cls||''; m.textContent=t||''; }
 
 /* ---------- ejecutar ---------- */
-function rbPrepara(vi){ if(vi!=null) RBZ.vi=vi; const V=rbV(); RBZ.cel=V.cel.map(c=>({p:c.p,t:c.t,c:c.c})); RBZ.rob={x:V.ini.x,y:V.ini.y,d:V.ini.d}; RBZ.vis=Object.assign({},RBZ.rob); RBZ.choque=null; RBZ.falla=-1; RBZ.brillo=-1; RBZ.fin=null;
+function rbPrepara(vi){ if(vi!=null) RBZ.vi=vi; { const T=rbTema(); if(T&&T.alLimpiar) T.alLimpiar(); } const V=rbV(); RBZ.cel=V.cel.map(c=>({p:c.p,t:c.t,c:c.c})); RBZ.rob={x:V.ini.x,y:V.ini.y,d:V.ini.d}; RBZ.vis=Object.assign({},RBZ.rob); RBZ.choque=null; RBZ.falla=-1; RBZ.brillo=-1; RBZ.fin=null;
   return {res:rbRun(V,RBZ.prog),idx:0,vi:RBZ.vi}; }
 function rbLimpiaHL(){ document.querySelectorAll('#rb-right .run').forEach(e=>e.classList.remove('run')); document.querySelectorAll('#rb-right .loopon').forEach(e=>e.classList.remove('loopon')); document.querySelectorAll('#rb-right .vuelta').forEach(e=>e.textContent=''); }
 function rbAplica(S){
@@ -239,7 +247,7 @@ function rbAplica(S){
   if(s.pregunta){ beep(s.v?760:300,0.04,'sine',0.03); }
   else if(s.choca){ RBZ.choque=true; }
   else if(s.falla){ RBZ.falla=s.y*rbV().w+s.x; }
-  else if(s.act){ RBZ.cel[s.i].t=s.t; beep(s.act==='P'?520:s.act==='W'?700:880,0.06,'triangle',0.05); }
+  else if(s.act){ RBZ.cel[s.i].t=s.t; const T=rbTema(); if(T&&T.alAccion) T.alAccion(s); beep(s.act==='P'?520:s.act==='W'?700:880,0.06,'triangle',0.05); }
   else if(s.mv) beep(420,0.03,'sine',0.03);
   S.idx++;
 }
@@ -249,11 +257,11 @@ function rbFin(S,todos){ // todos = lista de resultados de los huertos que se ha
   if(varios) RBZ.varOk[S.vi]=!err&&!pend;
   if(err){
     rbRender(); if(err.node&&err.node._el) err.node._el.classList.add('shake');
-    const m=en+(RB_ERR[err.t]||'¡Uy! Algo no ha salido bien.'); rbMsg(m,'bad'); speakAuto(m); beep(220,0.2,'sawtooth',0.03); return;
+    const T=rbTema(), m=en+((T&&T.err&&T.err[err.t])||RB_ERR[err.t]||'¡Uy! Algo no ha salido bien.'); rbMsg(m,'bad'); speakAuto(m); beep(220,0.2,'sawtooth',0.03); return;
   }
   if(pend){
     const i=RBZ.cel.findIndex(c=>RB_PEND.includes(c.t)); RBZ.brillo=i;
-    rbRender(); const m=en+`¡Casi! Aún queda${pend>1?'n':''} ${pend} cosa${pend>1?'s':''} por hacer. Mira la casilla que brilla.`;
+    rbRender(); const m=en+(rbTema()&&rbTema().pend?rbTema().pend(pend):`¡Casi! Aún queda${pend>1?'n':''} ${pend} cosa${pend>1?'s':''} por hacer. Mira la casilla que brilla.`);
     rbMsg(m,'bad'); speakAuto(m); beep(260,0.15,'sawtooth',0.03); return;
   }
   if(varios&&!todos){ rbRender(); const m=`¡En el huerto ${S.vi+1} funciona! Pulsa ▶ para probarlo en todos.`; rbMsg(m,'good'); speakAuto(m); return; }
@@ -262,7 +270,7 @@ function rbFin(S,todos){ // todos = lista de resultados de los huertos que se ha
   RBZ.fin={ok:true,estrellas:st,tarjetas:n,cesta,intentos:RBZ.att,prog:rbClona(RBZ.prog)};
   let extra=''; if(RBZ.opts.alGanar){ try{ extra=RBZ.opts.alGanar(RBZ.fin)||''; }catch(e){ try{ apuntaFallo(e,'robot'); }catch(_){} } }
   rbRender();
-  const m=(varios?`¡Funciona en los ${RBZ.R.vars.length} huertos! `:'')+(st===3?`¡Perfecto! ⭐⭐⭐ Lo has hecho con ${n} tarjetas.`:`¡Huerto listo! ${'⭐'.repeat(st)} Con ${RBZ.R.best} tarjetas o menos conseguirías las tres estrellas.`)+(extra?' '+extra:'');
+  const m=(varios?`¡Funciona en los ${RBZ.R.vars.length} huertos! `:'')+(st===3?`¡Perfecto! ⭐⭐⭐ Lo has hecho con ${n} tarjetas.`:`${(rbTema()||{}).listo||'¡Huerto listo!'} ${'⭐'.repeat(st)} Con ${RBZ.R.best} tarjetas o menos conseguirías las tres estrellas.`)+(extra?' '+extra:'');
   rbMsg(m,'good'); speakAuto(m); try{ fanfare(); }catch(e){ beep(880,0.1); }
 }
 async function rbEjecuta(slow){
@@ -270,7 +278,7 @@ async function rbEjecuta(slow){
   if(!RBZ.prog.length){ rbMsg('El programa está vacío. ¡Toca las tarjetas!','bad'); return; }
   RBZ.att++; RBZ.running=true; const nv=rbVariantes(RBZ.R).length, todos=[]; RBZ.varOk=[];
   for(let vi=0;vi<nv;vi++){
-    const S=rbPrepara(vi); rbRender(); rbMsg((nv>1?`🏡 Huerto ${vi+1} de ${nv}. `:'')+(slow?'🐢 Mira qué tarjeta se ilumina en cada momento…':'🤖 El robot está trabajando…'));
+    const S=rbPrepara(vi); rbRender(); rbMsg((nv>1?`🏡 Huerto ${vi+1} de ${nv}. `:'')+(slow?'🐢 Mira qué tarjeta se ilumina en cada momento…':(rbTema()||{}).trabajando||'🤖 El robot está trabajando…'));
     const n=S.res.steps.length, delay=slow?650:Math.max(nv>1?120:180,Math.min(420,(nv>1?3500:5000)/Math.max(1,n)));
     while(S.idx<n){ rbAplica(S); await new Promise(r=>setTimeout(r,delay)); if(curScreen!=='robot'){ RBZ.running=false; return; } }
     todos.push(S.res);
@@ -289,36 +297,38 @@ function rbPasoSig(){
   const S=RBZ.step; if(!S) return;
   if(S.idx<S.res.steps.length){ rbAplica(S); const s=S.res.steps[S.idx-1], o=s.node.op;
     if(s.pregunta){ rbMsg(s.fin?'🧱 Hay valla delante: se acaba el Repetir.':`❓ ¿${(RB_CONDS[s.node.cond]||{}).n||''}? ${s.v?'Sí → hace lo de dentro.':'No → '+(s.node.els?'hace lo del «si no».':'se lo salta.')}`); }
-    else rbMsg(s.choca?'💥 ¡Choca!':s.falla?'❌ Ahí no puede hacer eso':o==='P'?'🌱 Planta la semilla':o==='W'?'💧 Riega':o==='H'?'🧺 Recoge la verdura':o==='TL'?'↩️ Gira a la izquierda':o==='TR'?'↪️ Gira a la derecha':'👣 Avanza una casilla'); }
+    else rbMsg(s.choca?'💥 ¡Choca!':s.falla?'❌ Ahí no puede hacer eso':o==='P'?'🌱 Planta la semilla':o==='W'?'💧 Riega':o==='H'?(rbOp('H').paso||'🧺 Recoge la verdura'):o==='TL'?'↩️ Gira a la izquierda':o==='TR'?'↪️ Gira a la derecha':'👣 Avanza una casilla'); }
   if(S.idx>=S.res.steps.length) setTimeout(()=>rbFin(S),350);
 }
 function rbPista(){
   const R=RBZ.R, primero=R.sol[0];
   if(R.modo==='si'){ const m=primero.op==='hasta'||(primero.body&&primero.body[0].op==='hasta')?'💡 Pista: usa 🔁 Repetir hasta la valla y, dentro, 👣 Avanza y un ❓ Si… para cada cosa que puede pasar.':'💡 Pista: dentro de un 🔁 Repetir: 👣 Avanza y luego un ❓ Si… para cada cosa (¿tiene sed?, ¿está madura?…).'; rbMsg(m); speakAuto(m); return; }
   const op=primero.op==='rep'?primero.body[0].op:primero.op;
-  const m=primero.op==='rep'?`💡 Pista: el robot puede empezar con un 🔁 Repetir ×${primero.n} que empiece por ${RB_OPS[op].e} ${RB_OPS[op].n}.`:`💡 Pista: la primera tarjeta puede ser ${RB_OPS[op].e} ${RB_OPS[op].n}.`;
+  const m=primero.op==='rep'?`💡 Pista: puedes empezar con un 🔁 Repetir ×${primero.n} que empiece por ${rbOp(op).e} ${rbOp(op).n}.`:`💡 Pista: la primera tarjeta puede ser ${rbOp(op).e} ${rbOp(op).n}.`;
   rbMsg(m); speakAuto(m);
 }
 
 /* ---------- abrir ---------- */
 function rbAyuda(R){
+  const T=R.tema&&RB_TEMAS[R.tema]; if(T&&T.ayuda) return T.ayuda(R);
   if(R.modo==='si') return 'El robot anda hacia donde mira y no sabe qué se va a encontrar. Con ❓ Si… mira la casilla donde está: si se cumple, hace lo de dentro. Toca la condición del bloque para cambiarla.';
   return R.modo==='flechas'
     ? 'Toca las flechas para llevar al robot por el huerto. Cuando esté encima de una casilla, dile qué hacer: 🌱 plantar, 💧 regar o 🧺 recoger.'
     : 'El robot anda hacia donde mira (la flecha amarilla). 👣 Avanza una casilla; ↩️ y ↪️ lo giran sin moverse. Cuando esté encima de una casilla: 🌱 planta, 💧 riega o 🧺 recoge.';
 }
 function openRobot(R,opts={}){
-  RBZ.R=R; RBZ.opts=opts; RBZ.prog=opts.prog?rbClona(opts.prog):[]; RBZ.sel=[]; RBZ.running=false; RBZ.step=null; RBZ.att=0; RBZ.vis=null; RBZ.vi=0; RBZ.varOk=[]; rbLimpiaEstado();
-  $('#rb-title').textContent='🤖 Huerto del robot';
-  $('#rb-chip').textContent=(opts.catalog?'🧪 ':'')+(R.trabajo?'🌱 Trabajo de hoy · ':'')+(R.modo==='flechas'?'Flechas':R.modo==='si'?'Condiciones':'Girar')+' · nivel '+R.nivel;
+  RBZ.R=R; RBZ.opts=opts; const T=rbTema(); if(T&&T.alPreparar) T.alPreparar(R,opts); RBZ.prog=opts.prog?rbClona(opts.prog):[]; RBZ.sel=[]; RBZ.running=false; RBZ.step=null; RBZ.att=0; RBZ.vis=null; RBZ.vi=0; RBZ.varOk=[]; rbLimpiaEstado();
+  { const f=document.querySelector('#scr-robot .npcline .face'); if(f) f.textContent=T&&T.cara||'🤖'; }
+  $('#rb-title').textContent=T&&T.titulo?T.titulo(R,opts):'🤖 Huerto del robot';
+  $('#rb-chip').textContent=(opts.catalog?'🧪 ':'')+(R.trabajo?'🌱 Trabajo de hoy · ':'')+(T&&T.chip?T.chip+' · ':'')+(R.modo==='flechas'?'Flechas':R.modo==='si'?'Condiciones':'Girar')+' · nivel '+R.nivel;
   $('#rb-ask').textContent=rbAyuda(R);
-  $('#rb-mision').innerHTML=`<div class="rbmis"><b>Hoy toca:</b> ${esc(rbMision(R))}${R.max?` <span class="counter">· como mucho ${R.max} tarjetas</span>`:''}</div>`;
+  $('#rb-mision').innerHTML=`<div class="rbmis"><b>Hoy toca:</b> ${esc(T&&T.mision?T.mision(R):rbMision(R))}${R.max?` <span class="counter">· como mucho ${R.max} tarjetas</span>`:''}</div>`;
   rbMsg(''); show('robot'); rbRender();
   if(!RBZ.raf){ RBZ.last=0; RBZ.raf=requestAnimationFrame(rbBucle); }
-  speakAuto(rbMision(R));
+  speakAuto(T&&T.mision?T.mision(R):rbMision(R));
 }
 $('#rb-back').onclick=()=>{ if(RBZ.running) RBZ.running=false; RBZ.step=null; if(RBZ.opts.volver) RBZ.opts.volver(); else if(RBZ.opts.catalog) openCatalog(); else show('village'); };
-$('#rb-speak').onclick=()=>speakNow(rbAyuda(RBZ.R)+' '+rbMision(RBZ.R));
+$('#rb-speak').onclick=()=>{ const T=rbTema(); speakNow(rbAyuda(RBZ.R)+' '+(T&&T.mision?T.mision(RBZ.R):rbMision(RBZ.R))); };
 window.addEventListener('resize',()=>{ if(curScreen==='robot') rbDibuja(); });
 
 /* ---------- catálogo de pruebas ---------- */
@@ -327,5 +337,6 @@ function rbCatCard(){
   c.innerHTML=`<div class="who">🤖</div><div class="t">Huerto del robot</div><div class="badge">Programar · nuevo</div><div class="counter">Plantar, regar y recoger con tarjetas. Usa el nivel de reto de arriba (1-10).</div>`;
   const row=el('div','choice'); row.style.justifyContent='flex-start';
   [['flechas','👧 6-7 años · flechas'],['girar','👧 8-10 años · girar'],['si','🧠 Condiciones (si…)']].forEach(([m,t])=>{ const b=el('button','',t); b.onclick=()=>{ ensureTestProfile(); openRobot(rbGenera(m,CAT_L,'cat'+Date.now()),{catalog:true}); }; row.append(b); });
+  if(typeof gjPastCatalogo==='function'){ [['flechas','🐕 Pastoreo · flechas'],['girar','🐕 Pastoreo · girar']].forEach(([m,t])=>{ const b=el('button','',t); b.onclick=()=>gjPastCatalogo(m,CAT_L); row.append(b); }); }
   c.append(row); return c;
 }

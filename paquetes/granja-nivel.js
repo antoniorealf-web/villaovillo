@@ -7,6 +7,7 @@
    - Umbrales en GJ_NIVG (mismos para las dos) y títulos en GJ_NIVG_T. Cada nivel abre cosas (GJ_NIVG_ABRE):
      animales (gcPuedeComprar mira gjNivReq) y mejoras del corral (cuando de las obras de GJ_INST mira gjNivInst).
      Lo que aún no se ha ganado sale como sorpresa con candado («❓ Sorpresa · Nivel N»), sin nombre ni dibujo.
+   - Nivel 6: plano de la caseta del perro pastor (granja-perro.js).
    - Exóticos (pavo real 7, alpaca 8, avestruz 9) piden además 3 adultos con 3 corazones (gjExoticoOk); llegan en
      el paso 10: mientras no están en GJ_ESP salen como sorpresa (y «llega muy pronto» si ya tiene el nivel).
    - Al subir: diploma de Remedios (gjDiploma) con lo nuevo; se celebra una vez (G.nivGVisto), aunque suba fuera
@@ -15,7 +16,7 @@
 const GJ_NIVG=[0,40,100,180,280,400,550,720,900,1100]; // puntos para llegar a cada nivel (1-10)
 const GJ_NIVG_T=['Aprendiz','Ayudante','Cuidadora','Granjera','Buena granjera','Pastora','Granjera experta','Gran granjera','Maestra granjera','Granjera de oro'];
 const GJ_NIVG_ABRE={1:['gallina','conejo'],2:['oveja','cabra','i:nidal'],3:['cerdo','pato','i:comedero','i:estanque'],4:['vaca','i:amp1'],5:['burro','caballo','i:establo'],
-  6:['x:perro'],7:['i:amp2','x:pavo'],8:['x:alpaca'],9:['x:avestruz'],10:['x:oro']};
+  6:['i:caseta'],7:['i:amp2','x:pavo'],8:['x:alpaca'],9:['x:avestruz'],10:['x:oro']};
 const GJ_NIVG_X={perro:{n:'Perro pastor',e:'🐕'},pavo:{n:'Pavo real',e:'🦚'},alpaca:{n:'Alpaca',e:'🦙'},avestruz:{n:'Avestruz',e:'🪶'},oro:{n:'Diploma de oro',e:'🏅'}};
 const GJ_XP={dia:3,encargo:2,reto:4,corazon:2,crece:5,pagina:3,cria:5};
 function gjXpDe(q){ return (gcLee(q).xp)||0; }

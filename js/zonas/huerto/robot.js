@@ -183,14 +183,14 @@ function rbPlantilla(tpl,w,h,n,r){
   const [sx,sy]=ops[ri(ops.length)]; return {x:sx,y:sy,mov};
 }
 
-function rbGenera(modo,nivel,seed){
+function rbGenera(modo,nivel,seed,tipos){ // tipos: cambia las tareas posibles (el pastoreo de la granja solo usa 'mad': una oveja que llevar al redil)
   nivel=Math.max(1,Math.min(RB_MAX_NIVEL,nivel|0||1));
   if(modo==='si') return rbGeneraSi(nivel,seed);
-  const L=RB_NIV[modo][nivel], r=rng(String(seed||Math.random()));
+  const L=tipos?Object.assign({},RB_NIV[modo][nivel],{tipos}):RB_NIV[modo][nivel], r=rng(String(seed||Math.random()));
   for(let intento=0;intento<60;intento++){
     const R=rbIntenta(modo,nivel,L,r); if(R) return R;
   }
-  return rbIntenta(modo,1,RB_NIV[modo][1],r); // nunca debería pasar
+  return rbIntenta(modo,1,tipos?Object.assign({},RB_NIV[modo][1],{tipos}):RB_NIV[modo][1],r); // nunca debería pasar
 }
 function rbIntenta(modo,nivel,L,r){
   const ri=k=>Math.floor(r()*k), w=L.w, h=L.h, N=w*h, tpl=L.tpl[ri(L.tpl.length)];

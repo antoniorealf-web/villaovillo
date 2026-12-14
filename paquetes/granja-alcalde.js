@@ -24,7 +24,7 @@ function gjResumenNina(q){
   };
 }
 GJ_DEF.ordenes={ nivE(p,v){ const n=Math.round(+v); if(!(n>=1&&n<=5)) return false; const G=gcIni(p); G.nivE=n; G.nivRun=0; return true; } };
-GJ_DEF.informe=function(q){ const r=gjResumenNina(q); if(!r) return null; r.granjaTerminada=gjGranjaLista(); return r; };
+GJ_DEF.informe=function(q){ const r=gjResumenNina(q); if(!r) return null; r.granjaTerminada=gjGranjaLista(); if(typeof gjPerroResumen==='function') r.perro=gjPerroResumen(q); return r; };
 
 GJ_DEF.alcalde=function(box){
   const b=box('🐄 La granja');
@@ -57,6 +57,16 @@ GJ_DEF.alcalde=function(box){
     const al=Object.entries(R.album); card.append(el('div','counter','📖 Álbum: '+(al.length?al.map(([k,e])=>`${GJ_ESP[k].n} ${e.paginasAbiertas}/5 páginas${e.completas?' ('+'⭐'.repeat(e.completas)+')':''}`).join(' · '):'vacío')));
     const ce=Object.entries(R.cesto).filter(([,n])=>n>0); if(ce.length) card.append(el('div','counter','🧺 Cesto: '+ce.map(([k,n])=>GJ_PROD[k].e+' '+(k==='leche'?gjFmtLeche(n):n+(GJ_PROD[k].u?' '+GJ_PROD[k].u:''))).join(' · ')));
     if(R.criasEnCamino.length) card.append(el('div','counter','🐣 Cría en camino: '+Object.entries(G.espera).map(([k,e])=>{ const m=(G.an||[]).find(x=>x.id===e.madre); return (m?esc(m.n):GJ_ESP[k].n)+(k==='gallina'||k==='pato'?' está empollando':' espera una cría')+' (desde el '+e.f.slice(8)+'/'+e.f.slice(5,7)+')'; }).join(' · ')));
+    if(typeof gjPerroResumen==='function'){ const pr=gjPerroResumen(q);
+      if(pr&&pr.nombre){ const d=gjPerro(q), ps=pr.pastoreo||{};
+        card.append(el('div','',`🐕 <b>${esc(pr.nombre)}</b>, ${pr.etapa} (${pr.raza.toLowerCase()}) · ${'❤️'.repeat(pr.corazones)||'🤍'} · ${pr.comioHoy?'✅ comió hoy':'🦴 hoy aún no ha comido'} · trucos: ${pr.trucos.join(', ')}`));
+        const fila=el('div'); fila.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0';
+        fila.append(el('span','',`🐑 Pastoreo (uno por semana): ${ps.semanaHecha?'esta semana hecho':'esta semana pendiente'} · ${ps.hechos||0} hechos · ${ps.forma==='flechas'?'flechas':'girar'}, nivel <b>${ps.nivel||'—'}</b> de 10`));
+        const sel=el('select'); for(let n=1;n<=10;n++){ const o=el('option','',''+n); o.value=n; if(n===ps.nivel) o.selected=true; sel.append(o); }
+        const bn=el('button','btn','Cambiar nivel'); bn.onclick=async()=>{ if(await alcHaz(q.id,'paq',{id:'granja',campo:'pnv',valor:+sel.value},'Pastoreo de '+q.name+': nivel '+sel.value)){ toast('Nivel cambiado'); renderAlcalde(); } };
+        const otra=ps.forma==='flechas'?'girar':'flechas', bm=el('button','btn',otra==='girar'?'Pasar a girar':'Volver a flechas'); bm.onclick=async()=>{ if(await alcHaz(q.id,'paq',{id:'granja',campo:'pmo',valor:otra},'Pastoreo de '+q.name+': '+otra)){ toast('Cambiado'); renderAlcalde(); } };
+        if(ps.nivel) fila.append(sel,bn,bm); card.append(fila); }
+      else if(pr&&pr.caseta) card.append(el('div','counter','🐕 Tiene la caseta: el cachorro llega la próxima vez que entre en su corral.')); }
     if(R.seFueron.length) card.append(el('div','counter','🚚 En la granja de la prima de Remedios: '+(G.idos||[]).map(x=>esc(x.n)).join(', ')));
     const v=el('button','btn','👀 Ver su corral'); v.style.marginTop='6px'; v.onclick=()=>openCorral(q,{alcalde:1}); card.append(v);
     b.append(card);
