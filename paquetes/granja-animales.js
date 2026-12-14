@@ -129,8 +129,9 @@ function gaPato(c,e,o){ const t=o.t||0;
   c.beginPath(); c.moveTo(10*s,-24*s); c.quadraticCurveTo(12*s,-34*s,15*s,-38*s); c.lineTo(22*s,-34*s); c.quadraticCurveTo(20*s,-26*s,20*s,-20*s); c.closePath(); fillOl(c,'#ffffff',2.4);
   c.save(); c.translate(17*s,-40*s); c.scale(s,s); ell(c,0,0,9,8.5,'#ffffff',2.4); ell(c,10,2,7,3.2,'#f0a030',1.8); gaOjo(c,2,-1,1.9,o.blink); gaMejilla(c,4,3,2); c.restore(); }
 
+const GA_OTROS={}; // dibujos de especies que añaden otros archivos (exóticos: granja-exoticos.js)
 function gjAnimal(c,k,e,o){ o=o||{}; c.save(); if(o.flip) c.scale(-1,1); const S=GA_ESC[e]*(o.sc||1); c.scale(S,S);
-  if(GA_Q[k]) gaCuadrupedo(c,k,e,o); else if(k==='conejo') gaConejo(c,e,o); else if(k==='gallina') gaGallina(c,e,Object.assign({},o,{gallo:!!o.macho})); else if(k==='gallo') gaGallina(c,e,Object.assign({},o,{gallo:1})); else if(k==='pato') gaPato(c,e,o);
+  if(GA_Q[k]) gaCuadrupedo(c,k,e,o); else if(GA_OTROS[k]) GA_OTROS[k](c,e,o); else if(k==='conejo') gaConejo(c,e,o); else if(k==='gallina') gaGallina(c,e,Object.assign({},o,{gallo:!!o.macho})); else if(k==='gallo') gaGallina(c,e,Object.assign({},o,{gallo:1})); else if(k==='pato') gaPato(c,e,o);
   c.restore(); }
 
 const GJ_ESP={

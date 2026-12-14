@@ -12,7 +12,7 @@
      Con datos de su granja cuando los hay (una semana de diario o animales suficientes); si no, inventados.
      Cada acierto a la primera: 2 botones y 1 de maestría de Panadería; después, 1 botón.
    ========================================================= */
-const GJ_PROD={huevo:{e:'🥚',n:'huevos',u:''},leche:{e:'🥛',n:'leche',u:'ml'},lana:{e:'🧶',n:'lana',u:'g'},seta:{e:'🍄',n:'setas',u:''}};
+const GJ_PROD={huevo:{e:'🥚',n:'huevos',u:''},leche:{e:'🥛',n:'leche',u:'ml'},lana:{e:'🧶',n:'lana',u:'g'},seta:{e:'🍄',n:'setas',u:''},pluma:{e:'🪶',n:'plumas',u:''},huevoA:{e:'🥚',n:'huevos de avestruz',u:''}};
 function gjFmtLeche(ml){ return ml>=1000?(ml/1000).toLocaleString('es-ES',{maximumFractionDigits:2})+' l':ml+' ml'; }
 function gjProduce(p,G,a){
   if(gjEtapa(a)<2) return; const d=gcDiario(G); d.pr=d.pr||{}; d.pa=d.pa||{}; G.cesto=G.cesto||{};
@@ -23,6 +23,9 @@ function gjProduce(p,G,a){
   else if(a.k==='oveja'&&a.dc%7===0) pon('lana',300);
   else if(['conejo','burro','caballo'].includes(a.k)&&a.dc%3===0){ p.inv.sh_abono=(p.inv.sh_abono||0)+1; d.pr.abono=(d.pr.abono||0)+1; setTimeout(()=>toast(`🌿 ${a.n} te ha dejado abono para tu jardín (+1 dosis)`,3000),1800); }
   else if(a.k==='cerdo'&&Math.random()<0.25) pon('seta',1);
+  else if(a.k==='pavo') { if(a.s==='h'&&a.dc%4===0) pon('huevo',1); else if(a.s!=='h'&&a.dc%5===0) pon('pluma',1); }
+  else if(a.k==='alpaca'&&a.dc%7===0) pon('lana',250);
+  else if(a.k==='avestruz'&&a.s==='h'&&a.dc%4===0) pon('huevoA',1);
 }
 function gjApuntaCosecha(p,cult,n){ try{ const G=gcIni(p); const d=gcDiario(G); d.rec=d.rec||{}; d.rec[cult]=(d.rec[cult]||0)+n; }catch(e){} }
 
