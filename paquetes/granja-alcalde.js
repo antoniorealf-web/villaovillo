@@ -18,7 +18,7 @@ function gjResumenNina(q){
     animales:(G.an||[]).map(a=>({nombre:a.n,especie:a.k,sexo:a.s||'?',etapa:['cría','joven','adulto'][gjEtapa(a)],corazones:gcCorazones(a.pts||0),cariño:a.pts||0,diasComidos:a.dc||0,comioHoy:a.ult===hoy,diasSinComer:gjDiasSin(a),nacioAqui:!!a.madre})),
     tipos:gcTipos(G).length, tiposMax:typeof gcTiposMax==='function'?gcTiposMax(q):GJ_TIPOS, bebederoHoy:G.beb===hoy,
     instalaciones:typeof GJ_INST!=='undefined'?Object.fromEntries(Object.entries(GJ_INST).map(([k,d])=>[k,[Math.min(d.p,obraAport(q,d.id)),d.p]])):{},
-    nivelEncargos:gjNivE(q), encargos:(G.encH||[]).slice(-14), retosPendientes:typeof gjRetosPend==='function'?gjRetosPend(q).length:0, encargoHoy:G.enc&&G.enc.f===hoy?{titulo:G.enc.e.titulo,hechas:G.enc.r.length,de:G.enc.e.preguntas.length}:null,
+    nivelEncargos:gjNivE(q), nivelGranjera:typeof gjNivG==='function'?gjNivG(q):null, puntosGranjera:G.xp||0, encargos:(G.encH||[]).slice(-14), retosPendientes:typeof gjRetosPend==='function'?gjRetosPend(q).length:0, encargoHoy:G.enc&&G.enc.f===hoy?{titulo:G.enc.e.titulo,hechas:G.enc.r.length,de:G.enc.e.preguntas.length}:null,
     album:Object.fromEntries(Object.entries(alb).map(([k,e])=>[k,{paginasAbiertas:e.pag||0,completas:[1,2,3,4,5].filter(n=>gjAlbHecha(e,n)).length}])),
     cesto:G.cesto||{}, criasEnCamino:Object.keys(G.espera||{}), seFueron:(G.idos||[]).map(x=>x.n+' ('+x.k+', '+x.f+')'), prevision:G.prev||null
   };
@@ -38,6 +38,7 @@ GJ_DEF.alcalde=function(box){
     card.append(el('div','wsec',esc(q.name)));
     if(!R||!R.animales.length){ card.append(el('div','counter','Todavía no tiene animales.')); b.append(card); return; }
     const ham=R.animales.filter(a=>!a.comioHoy).length;
+    if(R.nivelGranjera) card.append(el('div','',`🌾 <b>${GJ_NIVG_T[R.nivelGranjera-1]}</b> · nivel ${R.nivelGranjera} de granjera (${R.puntosGranjera} puntos${R.nivelGranjera<10?', le faltan '+(GJ_NIVG[R.nivelGranjera]-R.puntosGranjera)+' para el siguiente':''})`));
     card.append(el('div','',`<b>${R.animales.length} ${R.animales.length===1?'animal':'animales'} · ${R.tipos} de ${R.tiposMax} tipos</b> · hoy: ${ham?`🥕 ${ham===1?'falta 1':'faltan '+ham} por comer`:'🥕 todos han comido'} · ${R.bebederoHoy?'💧 bebedero lleno':'💧 bebedero vacío'}`));
     const grid=el('div'); grid.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:8px 0';
     (G.an||[]).forEach(a=>{ const ds=gjDiasSin(a), e=gjEtapa(a), th=GJ_CRECE[GJ_ESP[a.k].tam];

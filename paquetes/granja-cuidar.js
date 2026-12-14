@@ -17,7 +17,7 @@ const GC_FX=[]; // corazones y verduras que flotan en el corral
 /* avisos que llegan con retraso (crecer, nidos, corazones que bajan…): esperan a que no haya otro diálogo abierto,
    para no tapar una pregunta o una compra a medias, y salen de uno en uno. Si la niña ya ha salido del corral, no salen. */
 function gcAviso(o,espera){ GC.cola=(GC.cola||Promise.resolve()).then(()=>new Promise(res=>{ let n=0;
-  const t=()=>{ if(curScreen!=='corral'||GC.vis) return res(); if($('#dlg').classList.contains('on')){ if(++n>200) return res(); return setTimeout(t,500); } say(o).then(res); };
+  const t=()=>{ if(curScreen!=='corral'||GC.vis) return res(); if($('#dlg').classList.contains('on')){ if(++n>200) return res(); return setTimeout(t,500); } (typeof o==='function'?Promise.resolve(o()):say(o)).then(res,res); };
   setTimeout(t,espera||600); })); return GC.cola; }
 function gcHoy(){ return today(); }
 function gcHambre(a){ return a.ult!==gcHoy(); }
@@ -33,6 +33,7 @@ function gcAlEntrar(p){
   G.an.forEach(a=>{ const ult=a.ult||a.desde||hoy, sin=dayNum(hoy)-dayNum(ult)-1, debe=Math.max(0,sin-1);
     if(debe>(a.pd||0)){ const antes=gcCorazones(a.pts); a.pts=Math.max(0,(a.pts||0)-2*(debe-(a.pd||0))); a.pd=debe; if(gcCorazones(a.pts)<antes) tristes.push(a.n); } });
   if(typeof gjRetoIni==='function') gjRetoIni(G);
+  if(typeof gjCelebra==='function'&&G.nivGVisto!=null&&gjNivG(p)>G.nivGVisto) gcAviso(()=>gjCelebra(p),1200);
   if(typeof gjNacimientos==='function') GC.cola=(GC.cola||Promise.resolve()).then(()=>new Promise(res=>{ let n=0; const t=()=>{ if(curScreen!=='corral'||GC.vis||GC.p!==p) return res(); if($('#dlg').classList.contains('on')){ if(++n>200) return res(); return setTimeout(t,500); } gjNacimientos(p).then(res,res); }; setTimeout(t,1600); }));
   if(tristes.length){ saveQuiet(); gcAviso({face:'👒',name:'Remedios',text:`${tristes.slice(0,3).join(', ')} ${tristes.length>1?'te han echado':'te ha echado'} de menos. Si les das de comer cada día, el cariño vuelve enseguida.`},900); }
 }
@@ -40,6 +41,7 @@ function gcSube(p,G,a,n,motivo){
   const antes=gcCorazones(a.pts); a.pts=Math.min(100,(a.pts||0)+n); const ahora=gcCorazones(a.pts);
   gcApunta(G,a); const s=GC.st[a.id]; if(s) for(let i=0;i<Math.min(3,n);i++) GC_FX.push({x:s.x+(i-1)*14,y:s.y-GJ_ESP[a.k].alto*GJ_ESP[a.k].sc*0.6,t:0,d:i*0.15,e:'❤️'});
   if(ahora>antes&&typeof gjAlbAbre==='function'&&gjAlbAbre(G,a.k,ahora)) setTimeout(()=>toast('📖 ¡Página nueva en el álbum de la granja!',3000),3300);
+  if(ahora>antes&&typeof gjXp==='function') gjXp(p,'corazon');
   if(ahora>antes){ sfxLevel(); const extra=ahora===5?' ¡Su corazón brilla dorado!':ahora===1?' Ahora vendrá a saludarte.':'';
     toast(`${a.n} te quiere más: ${'❤️'.repeat(ahora)}${extra}`,3200); if(ahora>=3) addNews(p,'❤️',`tiene a ${a.n} con ${ahora} corazones`); }
 }
@@ -49,6 +51,7 @@ function gcCuenta(p,G,a){ // ¿cuenta hoy como día bien comido?
   if(typeof gjProduce==='function') gjProduce(p,G,a);
   if(e1>e0&&typeof gjPrevision==='function') gjPrevision(p,G,a);
   let descubre=''; if(e1===1&&e0===0&&!a.s){ a.s=Math.random()<.5?'m':'h'; descubre=a.s==='h'?'¡Y ya se sabe: es hembra! ':'¡Y ya se sabe: es macho! '; }
+  if(e1>e0&&typeof gjXp==='function') gjXp(p,'crece');
   if(e1>e0){ const nom=gjNombreDe(a); addNews(p,e1===2?'🎉':'🌱',`ha visto crecer a ${a.n}: ya es ${e1===2?'adult'+(a.s==='h'?'a':'o'):'joven'} (${nom.toLowerCase()})`); fanfare();
     gcAviso({face:'👒',name:'Remedios',text:`¡Mira a ${a.n}! Ya no es una cría: ahora es ${a.s==='h'?'una':'un'} ${nom.toLowerCase()}. ${descubre}¡Cómo ha crecido gracias a tus cuidados!`,
       html:`<div style="text-align:center"><img src="${gcMini(a.k,e1,a.s==='m')}" style="width:180px"></div>`}); }
@@ -58,7 +61,7 @@ function gcPuedeCuidar(){ const p=P(); return !!p&&!GC.vis&&!VISIT&&!REMOTO&&GC.
 function gcBebedero(){
   if(!gcPuedeCuidar()) return; const p=P(), G=gcIni(p), hoy=gcHoy();
   if(G.beb===hoy){ toast('💧 El bebedero ya está lleno hoy'); return; }
-  G.beb=hoy; gcDiario(G).b=1; G.an.forEach(a=>gcCuenta(p,G,a)); save('Llenó el bebedero'); beep(700,0.08,'sine',0.05); setTimeout(()=>beep(900,0.08,'sine',0.05),90);
+  G.beb=hoy; gcDiario(G).b=1; G.an.forEach(a=>gcCuenta(p,G,a)); if(typeof gjXpCuidado==='function') gjXpCuidado(p,G); save('Llenó el bebedero'); beep(700,0.08,'sine',0.05); setTimeout(()=>beep(900,0.08,'sine',0.05),90);
   GC_FX.push({x:GC.W*0.64,y:GC.top+120,t:0,d:0,e:'💧'}); toast('💧 ¡Bebedero lleno! Los animales tienen agua fresca.'); gcBarra();
 }
 async function gcAcariciar(a){
@@ -77,7 +80,7 @@ async function gcComer(a){
   setTimeout(()=>document.querySelectorAll('.gc-ideas button[data-c]').forEach(b=>b.onclick=()=>{ cult=b.dataset.c; document.querySelector('#dlg.on .dlgbtns button').click(); }),30);
   await pr; if(!cult||a.ult===hoy||!(ces[cult]>0)) return;
   ces[cult]--; a.ult=hoy; a.pd=0; gcDiario(G).c[a.id]=cult;
-  const fav=gcFav(a,cult); gcSube(p,G,a,fav?3:2,'comer'); gcCuenta(p,G,a); logAct(p,'gc',1,fav?1:0);
+  const fav=gcFav(a,cult); gcSube(p,G,a,fav?3:2,'comer'); gcCuenta(p,G,a); logAct(p,'gc',1,fav?1:0); if(typeof gjXpCuidado==='function') gjXpCuidado(p,G);
   const s=GC.st[a.id]; if(s) GC_FX.push({x:s.x,y:s.y-30,t:0,d:0,e:HU_CULT[cult].e});
   save(`Dio de comer a ${a.n}`); sfxBuy();
   toast(fav?`😋 ¡A ${a.n} le encanta! +3 de cariño`:`🍽️ ${a.n} ha comido. +2 de cariño`,3000);

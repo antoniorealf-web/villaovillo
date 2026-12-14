@@ -19,6 +19,7 @@
 
    Enchufes disponibles hoy (se añaden según los necesite un paquete):
    - tablon(ctx) → lista de carteles para el tablón del pueblo. Ver «Carteles» en js/zonas/tablon/corcho.js.
+   - taller(box, p) → añade cosas al panel del Taller de obras, debajo de los planos (la granja enseña ahí sus sorpresas).
    - tienda(p) → pestañas nuevas en la tienda: [{k, t, render(g, p)}]. Para vender muebles o cosas de jardín, se añaden
      a FURN o SHOP con paq:'<id>' (así no salen en las pestañas de siempre, pero se siguen viendo en casa fuera de temporada)
      y se pintan con tarjetaMueble / tarjetaJardin. Con para:'6' o '9', solo la puede comprar esa niña; once:1, solo una vez.

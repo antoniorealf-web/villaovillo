@@ -174,6 +174,7 @@ function obPanel(){
   const falta=OBRAS.filter(o=>obraAhora(o)&&!obraPlano(o)).length;
   box.append(el('div','wsec','📐 Planos de Lía'));
   box.append(el('div','ecard',`<div style="font-size:30px;letter-spacing:6px">${'📜'.repeat(Math.min(3,vis.length))}${'❓'.repeat(Math.max(1,Math.min(3,falta)))}</div><div class="counter">Lía está dibujando planos nuevos. Cuando subáis de nivel en el telar, la panadería o la biblioteca, puede aparecer uno. ¡Es sorpresa!</div>`));
+  if(!ver) enchufe('taller',box,p); // p. ej. las sorpresas de la granja
   box.append(el('div','wsec','🏡 Construido entre las dos'));
   if(!hechas.length) box.append(el('div','ecard',`<div class="counter">Todavía nada.${marcha[0]?' ¡Ánimo con «'+esc(marcha[0].n)+'»!':''}</div>`));
   hechas.forEach(o=>{ const d=el('div','ecard ob-card'), top=el('div','ob-top'); top.append(obMiniPlano(o)); top.append(el('div','ob-info',`<div class="ob-nom">${o.e} ${esc(o.n)} ⭐</div>${o.donde?`<div class="counter">${esc(o.donde)}</div>`:''}`)); d.append(top); box.append(d); });

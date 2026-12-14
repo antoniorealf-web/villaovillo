@@ -149,6 +149,6 @@ async function gjAlbPreguntas(q,k,n){
       await say({face:'👒',name:'Remedios',text:'Casi… Vuelve a leer la página con calma y prueba otra vez.',buttons:[{t:'Otra vez',cls:'primary'}]});
     }
   }
-  if(gjAlbHecha(e,n)){ addNews(p,'📖',`ha completado una página del álbum de la granja: ${GJ_ESP[k].n.toLowerCase()}`); fanfare(); }
+  if(gjAlbHecha(e,n)){ if(typeof gjXp==='function') gjXp(p,'pagina'); addNews(p,'📖',`ha completado una página del álbum de la granja: ${GJ_ESP[k].n.toLowerCase()}`); fanfare(); }
   save('Álbum de la granja: '+k+' '+n); if(typeof showRankUps==='function') await showRankUps();
 }

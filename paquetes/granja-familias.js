@@ -24,10 +24,9 @@ const GJ_INST={
 };
 function gjGranjaLista(){ return typeof GJ_OBRA!=='undefined'&&obraHecha(GJ_OBRA)&&(typeof ampActivo!=='function'||ampActivo()); } // terminada y con el pueblo ampliado
 Object.entries(GJ_INST).forEach(([k,d])=>{ d.obra=obra({ id:d.id, n:d.n, e:d.e, precio:d.p, txt:d.txt, solo:true, forma:d.forma, donde:'En tu corral de la granja.',
-  cuando:()=>{ if(!gjGranjaLista()) return false; const q=P(); if(!q) return false; const G=gcLee(q);
-    if(k==='comedero') return gcTipos(G).length>=4||gjInst(q,k);
-    if(k==='nidal') return G.an.some(a=>a.k==='gallina'||a.k==='pato')||gjInst(q,k);
-    if(k==='amp1') return gcTipos(G).length>=5||gjInst(q,k);
+  cuando:()=>{ if(!gjGranjaLista()) return false; const q=P(); if(!q) return false; const G=gcLee(q); if(gjInst(q,k)) return true;
+    if(typeof gjNivG==='function'&&gjNivG(q)<gjNivReq('i:'+k)) return false; // nivel de granjera (granja-nivel.js)
+    if(k==='nidal') return G.an.some(a=>a.k==='gallina'||a.k==='pato');
     if(k==='amp2') return gjInst(q,'amp1');
     return true; } }); });
 function gjInst(q,k){ const d=GJ_INST[k]; return !!q&&!!d&&obraAport(q,d.id)>=d.p; }
@@ -59,7 +58,7 @@ async function gjComidaTodos(){
   ham.forEach(a=>{ const ks=Object.keys(ces).filter(k=>ces[k]>0); if(!ks.length) return; const k=ks.find(x=>gcFav(a,x))||ks.sort((x,y)=>ces[y]-ces[x])[0];
     ces[k]--; a.ult=hoy; a.pd=0; gcDiario(G).c[a.id]=k; const f=gcFav(a,k); if(f) fav++; logAct(p,'gc',1,f?1:0); gcSube(p,G,a,f?3:2,'comer'); gcCuenta(p,G,a); n++; });
   if(!n) return say({face:'👒',name:'Remedios',text:'Tu cesta está vacía. Recoge verduras en tu huerto y vuelve.'});
-  save('Comida para todos'); sfxBuy(); toast(`🥕 ${n} ${n===1?'animal ha':'animales han'} comido${fav?` (${fav} con su favorita)`:''}.${n<ham.length?' ¡Faltan verduras para el resto!':''}`,3200); gcBarra();
+  if(typeof gjXpCuidado==='function') gjXpCuidado(p,G); save('Comida para todos'); sfxBuy(); toast(`🥕 ${n} ${n===1?'animal ha':'animales han'} comido${fav?` (${fav} con su favorita)`:''}.${n<ham.length?' ¡Faltan verduras para el resto!':''}`,3200); gcBarra();
 }
 
 /* ---------- crías que nacen en el corral ---------- */
@@ -74,7 +73,7 @@ async function gjNacimientos(p){
       html:`<div style="text-align:center"><img src="${gcMini(k,0,false)}" style="width:150px"></div><div class="counter" style="text-align:center">Todavía no se sabe si es macho o hembra: lo descubrirás cuando crezca.</div>`});
     const nombre=await gcPideNombre('?',G)||(E.cria[0]+' '+(G.an.length+1));
     const a={id:'a'+Date.now().toString(36)+Math.floor(Math.random()*100),k,s:null,n:nombre,v:0,dc:0,pts:10,ult:null,desde:hoy,comp:0,madre:e.madre};
-    G.an.push(a); G.ultNac[k]=hoy; addNews(p,'🐣',`ha visto nacer a ${nombre} en su corral`); fanfare(); save('Nació '+nombre); gcBarra();
+    G.an.push(a); G.ultNac[k]=hoy; if(typeof gjXp==='function') gjXp(p,'cria'); addNews(p,'🐣',`ha visto nacer a ${nombre} en su corral`); fanfare(); save('Nació '+nombre); gcBarra();
   }
   // 2) ¿empieza alguna? (una vez al día)
   if(G.nacChk===hoy) return; G.nacChk=hoy;

@@ -38,6 +38,8 @@ function gcTipos(G){ return [...new Set(G.an.map(a=>a.k))]; }
 function gcCorazones(pts){ return GJ_CORAZON.filter(x=>(pts||0)>=x).length; }
 function gcPuedeComprar(G,k){
   const E=GJ_ESP[k], tipos=gcTipos(G), q=P(), max=typeof gcTiposMax==='function'?gcTiposMax(q):GJ_TIPOS;
+  if(typeof gjNivG==='function'&&gjNivG(q)<gjNivReq(GJ_ESP[k].exotico?'x:'+k:k)) return 'sorpresa';
+  if(E.exotico&&!gjExoticoOk(G)) return 'Para cuidar este animal tan especial necesitas 3 animales adultos con 3 corazones.';
   if(E.pide&&!(typeof gjInst==='function'&&gjInst(q,E.pide))) return GJ_PIDE[E.pide];
   if(!tipos.includes(k)&&tipos.length>=max) return `Ya tienes ${max} tipos de animales. ¡Tu corral está lleno de vida!`+(max<10?' Rufo puede hacerlo más grande en el Taller de obras.':'');
   if((G.espera||{})[k]&&G.an.filter(a=>a.k===k).length>=GJ_FAMILIA-1) return 'Esa familia está esperando una cría y ya no caben más.';
@@ -107,6 +109,7 @@ function gcBarra(){
     if(ham>1&&typeof gjInst==='function'&&gjInst(q,'comedero')){ const ct=el('button','btn green','🥕 Comida para todos'); ct.onclick=()=>gjComidaTodos(); b.append(ct); }
     const c2=el('button','btn '+(G.beb!==hoy?'primary':''),G.beb!==hoy?'💧 Llenar el bebedero':'💧 Bebedero lleno'); c2.onclick=()=>gcBebedero(); b.append(c2); }
   if(!GC.vis){ const r=el('button','btn','👒 Remedios'); r.onclick=()=>gcTienda(); b.append(r); }
+  if(typeof gjNivG==='function'){ const nv=el('button','btn','🌾 Nivel '+gjNivG(q)); nv.onclick=()=>gjVerNivel(q); b.append(nv); }
   if(!GC.vis&&typeof gjHacerEncargo==='function'){ const hecho=G.enc&&G.enc.f===today()&&G.enc.e&&G.enc.r.length>=G.enc.e.preguntas.length; const en=el('button','btn '+(hecho?'':'primary'),hecho?'📋 Encargo hecho':'📋 Encargo de Remedios'); en.onclick=()=>gjHacerEncargo(); b.append(en); }
   if(!GC.vis&&typeof gjRetosPend==='function'){ const n=gjRetosPend(q).length; if(n){ const rt=el('button','btn primary','🔥 Reto de Remedios'+(n>1?` (${n})`:'')); rt.onclick=()=>gjHacerReto(); b.append(rt); } }
   if(typeof openLibreta==='function'){ const li=el('button','btn','📒 Libreta'); li.onclick=()=>openLibreta(q); b.append(li); }
@@ -194,11 +197,11 @@ async function gcTienda(){
 }
 async function gcComprar(){
   const p=P(); if(!p||GC.vis) return; const G=gcIni(p), tipos=gcTipos(G);
-  const html=`<div class="counter" style="margin-bottom:6px">Tienes 🔘 ${p.coins} · Tipos: ${tipos.length} de ${gcTiposMax(p)}</div><div class="gc-tienda">${Object.keys(GJ_ESP).map(k=>{ const E=GJ_ESP[k], no=gcPuedeComprar(G,k);
-    return `<div class="gc-esp${no?' no':''}" data-k="${k}"><img src="${gcMini(k,0,false)}"><div>${E.n}</div><small>${no?'🔒 '+(E.pide&&!gjInst(p,E.pide)?'Pide '+(E.pide==='estanque'?'estanque':'establo'):'No cabe'):'🔘 '+E.p+' · cría'}</small></div>`; }).join('')}</div>`;
+  const html=`<div class="counter" style="margin-bottom:6px">Tienes 🔘 ${p.coins} · Tipos: ${tipos.length} de ${gcTiposMax(p)}</div><div class="gc-tienda">${Object.keys(GJ_ESP).sort((x,y)=>(typeof gjNivReq==='function'?gjNivReq(GJ_ESP[x].exotico?'x:'+x:x)-gjNivReq(GJ_ESP[y].exotico?'x:'+y:y):0)).map(k=>{ const E=GJ_ESP[k], no=gcPuedeComprar(G,k); if(no==='sorpresa') return gjSorpresa(gjNivReq(E.exotico?'x:'+k:k));
+    return `<div class="gc-esp${no?' no':''}" data-k="${k}"><img src="${gcMini(k,0,false)}"><div>${E.n}</div><small>${no?'🔒 '+(E.pide&&!gjInst(p,E.pide)?'Pide '+(E.pide==='estanque'?'estanque':'establo'):'No cabe'):'🔘 '+E.p+' · cría'}</small></div>`; }).join('')}${typeof GJ_NIVG_X!=='undefined'?['pavo','alpaca','avestruz'].filter(k=>!GJ_ESP[k]).map(k=>{ const m=gjNivReq('x:'+k); return gjSorpresa(m,gjNivG(p)>=m?'¡Llega muy pronto!':null); }).join(''):''}</div>`;
   let elegido=null;
   const pr=say({face:'👒',name:'Remedios',speak:false,text:'¿Qué cría te apetece? Todas vienen muy pequeñitas.',html,buttons:[{t:'Ahora no'}]});
-  setTimeout(()=>document.querySelectorAll('.gc-esp').forEach(d=>d.onclick=()=>{ elegido=d.dataset.k; document.querySelector('#dlg.on .dlgbtns button').click(); }),30);
+  setTimeout(()=>document.querySelectorAll('.gc-esp[data-k]').forEach(d=>d.onclick=()=>{ elegido=d.dataset.k; document.querySelector('#dlg.on .dlgbtns button').click(); }),30);
   await pr; if(!elegido) return;
   const k=elegido, E=GJ_ESP[k], no=gcPuedeComprar(G,k);
   if(no) return say({face:'👒',name:'Remedios',text:no});
