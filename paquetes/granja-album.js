@@ -2,7 +2,7 @@
 /* =========================================================
    GRANJA · el álbum de la granja (paso 6, desde el 13 dic 2026)
    - 5 páginas por especie, una por corazón: 1 quién es y su familia, 2 qué come y cómo come (hechas),
-     3 su cuerpo y sus sentidos, 4 cómo vive, 5 curiosidades e historia con las personas (después de Reyes).
+     3 su cuerpo y sus sentidos, 4 cómo vive, 5 curiosidades e historia con las personas (en granja-album2.js).
    - Una especie entra en el álbum de la niña al tener su primer animal de ella. La página n se abre cuando
      un animal de esa especie llega a n corazones; lo abierto se queda para siempre (G.alb[k].pag = el máximo).
    - Cada página tiene dos preguntas (versión del grupo 9 o del 6). Acertar a la primera da 1 de maestría
@@ -120,7 +120,7 @@ function gjAlbDibujo(k,n){
   const E=GJ_ESP[k];
   if(n===1) return `<div style="display:flex;justify-content:center;align-items:flex-end;gap:6px;flex-wrap:wrap">${[[2,true,E.adulto[0]],[2,false,E.adulto[1]],[0,false,E.cria[0]]].map(([e,m,t])=>`<div style="text-align:center"><img src="${gcMini(k,e,m)}" style="width:${e?120:84}px"><div class="counter">${t}</div></div>`).join('')}</div>`;
   if(n===2) return `<div style="display:flex;justify-content:center;align-items:center;gap:10px"><img src="${gcMini(k,2,false)}" style="width:130px"><div style="font-size:40px">${E.fav.map(c=>HU_CULT[c].e).join(' ')}</div></div>`;
-  return '';
+  const em=['','','👀','🏡','⭐'][n-1]||''; return `<div style="display:flex;justify-content:center;align-items:center;gap:10px"><img src="${gcMini(k,2,n===4)}" style="width:130px"><div style="font-size:40px">${em}</div></div>`;
 }
 async function gjAlbEspecie(q,k,propio,n){
   const G=propio?gcIni(q):gcLee(q), e=gjAlb(G)[k]||{pag:0,q:{}}, grupo=q.age<=7?'6':'9';

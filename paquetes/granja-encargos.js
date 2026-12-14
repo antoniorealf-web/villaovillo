@@ -149,7 +149,7 @@ const GJ_ENC6=[
       preguntas:[Object.assign({q:'Después del bizcocho, ¿cuántos huevos quedan?'},gjNums(h-u,R,[1,-1,u])),Object.assign({q:'¿Y cuántos hay al final?'},gjNums(h-u+m,R,[1,-1,2]))]}; }
 ];
 /* niveles de los encargos y retos (desde el 14 dic 2026): G.nivE de 1 a 5 (grupo 9 empieza en 2, grupo 6 en 1); [desde, hasta] de cada plantilla.
-   El encargo diario usa el nivel; el reto, un nivel más (como mucho 5). Sube con 2 perfectos seguidos y baja con 2 de 2 fallos o más (G.nivRun). */
+   El encargo diario usa el nivel; el reto, un nivel más (como mucho 5). Sube con 3 perfectos seguidos (desde el 14 dic; antes 2) y baja con 2 de 2 fallos o más (G.nivRun). */
 const GJ_NIV9={grafHuevos:[1,3],planComida:[1,3],datoSobra:[1,2],medidaLeche:[2,4],tablaCrecer:[2,5],lana:[2,4],grafDos:[3,5],horario:[3,5],datoMezcla:[4,5],datoFalta:[4,5],patas:[4,5],cestaCrece:[4,5],hiloCopia:[5,5]};
 const GJ_NIV6={picto:[1,3],cuenta:[1,3],medir:[1,2],sumaResta6:[1,2],planSencillo:[2,4],patas6:[3,5],historia6:[3,5],reparto6:[4,5],sobra6:[4,5],hora6:[4,5],cercados6:[5,5]};
 const GJ_NIVR9={datoFalta:[2,5],patas:[2,5],horario:[2,5],hiloCopia:[2,5],cestaCrece:[3,5],cercados:[3,5],botellas:[3,5]};
@@ -160,7 +160,7 @@ function gjPoolEnc(p,nv){ return p.age<=7?gjPool([GJ_ENC6,typeof GJ_RETO6!=='und
 function gjNivelTras(p,G,E){ // al terminar un encargo o un reto: sube o baja el nivel
   const fallos=E.r.filter(x=>x!==1).length; G.nivE=gjNivE(p); G.nivRun=G.nivRun||0;
   if(fallos===0) G.nivRun=G.nivRun>0?G.nivRun+1:1; else if(fallos>=2) G.nivRun=G.nivRun<0?G.nivRun-1:-1; else G.nivRun=0;
-  if(G.nivRun>=2&&G.nivE<5){ G.nivE++; G.nivRun=0; return 'sube'; }
+  if(G.nivRun>=3&&G.nivE<5){ G.nivE++; G.nivRun=0; return 'sube'; }
   if(G.nivRun<=-2&&G.nivE>1){ G.nivE--; G.nivRun=0; return 'baja'; }
   return null; }
 function gjEncargoHoy(p){
