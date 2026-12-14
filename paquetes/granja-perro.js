@@ -176,7 +176,7 @@ function gjPerroEntidades(E,c){
   const e=gjPerroEtapa(d), t=GC.t, sc=d.raza==='corgi'?1.5:1.32;
   E.push({y:D.y,d:()=>{ c.save(); c.translate(D.x,D.y-D.z);
     const pel=GC.pelota&&GC.pelota.st==='boca';
-    const res=gjPerroDibuja(c,d.raza,e,{t,pose:D.pose,ph:D.ph,sc,flip:D.dir<0,blink:((t+1.7)%4.1)>3.95,boca:pel?0:D.boca,cola:D.cola,ladea:D.ladea,mira:D.mira,oreja:D.oreja||(D.mv>140?0.8:0),feliz:D.feliz,collar:q.color,pelota:pel,zzz:D.zzz});
+    const res=gjPerroDibuja(c,d.raza,e,{t,pose:D.pose,ph:D.ph,sc,flip:D.dir<0,blink:((t+1.7)%4.1)>3.95,boca:pel?0:D.boca,cola:D.cola,ladea:D.ladea,mira:D.mira,oreja:D.oreja||(D.mv>140?0.8:0),feliz:D.feliz,collar:q.color,pelota:pel,zzz:D.zzz,acc:typeof gjPerroAcc==='function'?gjPerroAcc(d):null});
     c.restore(); D.oreja=0;
     if(D.bub){ const hx=D.x+res.cabeza[0], hy=D.y-D.z+res.cabeza[1]-30; c.font='bold 16px "Baloo 2",sans-serif'; const w=c.measureText(D.bub.txt).width+18;
       c.globalAlpha=Math.min(1,D.bub.t*3); roundRect(c,hx-w/2,hy-30,w,28,12); c.fillStyle='#fff'; c.fill(); ol(c,2); c.beginPath(); c.moveTo(hx-6,hy-3); c.lineTo(hx+2,hy+8); c.lineTo(hx+6,hy-3); c.fillStyle='#fff'; c.fill();
@@ -211,10 +211,11 @@ async function gjPerroFicha(){
   const tr=gjPerroTrucos(d), prox=GJ_PERRO_TRUCOS.find(x=>x[1]>n);
   const past=typeof gjPastPendiente==='function'&&gjPastPendiente(q);
   const btn=[{t:'¡Hasta luego!'}];
-  if(mia){ if(d.ult!==hoy) btn.push({t:'🦴 Dar de comer',cls:'primary'}); btn.push({t:'👋 Mimos',cls:d.car!==hoy?'green':''}); btn.push({t:'🎾 Tirar la pelota'}); btn.push({t:'✨ Pedir un truco'});
+  if(mia){ if(d.ult!==hoy) btn.push({t:'🦴 Dar de comer',cls:'primary'}); btn.push({t:'👋 Mimos',cls:d.car!==hoy?'green':''}); btn.push({t:'🎾 Tirar la pelota'}); btn.push({t:'✨ Pedir un truco'}); if(typeof gjPerroArmario==='function') btn.push({t:'🎀 Su armario'});
+    if(typeof gjPaseoPuede==='function'&&gjPaseoPuede(q)) btn.push({t:d.pasea?'🏡 Que se quede en la granja':'🦮 Llevármelo de paseo'});
     if(typeof gjPastoreo==='function') btn.push({t:past?'🐑 Pastoreo de la semana':'🐑 Practicar pastoreo',cls:past?'primary':''}); }
   if(D&&D.st==='duerme') { D.st='idle'; D.tm=1.5; gjpDice(D,'¿Mmm…?',1.5); }
-  const r=await say({face:'🐕',name:d.n,speak:false,html:`<div style="text-align:center"><img src="${gjPerroMini(d.raza,e,'sentado',q.color)}" style="width:190px"></div>
+  const r=await say({face:'🐕',name:d.n,speak:false,html:`<div style="text-align:center"><img src="${gjPerroMini(d.raza,e,'sentado',q.color,180,typeof gjPerroAcc==='function'?gjPerroAcc(d):null)}" style="width:190px"></div>
     <div style="font-size:20px;text-align:center"><b>${esc(d.n)}</b> · ${gjPerroNombreEtapa(d)} (${GJ_PERRO_RAZA[d.raza].n.toLowerCase()})</div>
     <div style="font-size:26px;text-align:center;margin:6px 0">${cor}</div>
     <div class="counter" style="text-align:center">${dias===0?'Ha llegado hoy.':dias===1?'Lleva 1 día contigo.':'Lleva '+dias+' días contigo.'} ${crece}</div>
@@ -232,6 +233,8 @@ async function gjPerroFicha(){
     if(dd.car!==hoy){ dd.car=hoy; gjPerroSube(p,1); saveQuiet(); } else toast(`A ${dd.n} le encantan los mimos. ¡Hoy ya te ha dado todo su cariño!`); return; }
   if(t==='🎾 Tirar la pelota'){ gjPerroTira(); if(dd.pel!==hoy) toast('🎾 ¡Cuando te traiga la pelota, tócala para tirarla otra vez!',3000); return; }
   if(t==='✨ Pedir un truco') return gjPerroTruco();
+  if(t==='🎀 Su armario') return gjPerroArmario();
+  if(t==='🦮 Llevármelo de paseo'||t==='🏡 Que se quede en la granja') return gjPaseoCambia(p);
   if(t.startsWith('🐑')) return gjPastoreo(p,!past);
 }
 async function gjPerroTruco(){
@@ -245,10 +248,11 @@ async function gjPerroTruco(){
 }
 /* en el pueblo: el perro en el corral de su dueña (lo llama gjEnCorral) */
 function gjPerroEnPueblo(c,r,q){
-  const d=gjPerro(q); if(!d) return; const t=tGlobal, e=gjPerroEtapa(d), ph=q.id.length*1.3;
+  const d=gjPerro(q); if(!d) return; if(typeof gjPaseoConmigo==='function'&&gjPaseoConmigo(q)) return; // está de paseo con ella
+  const t=tGlobal, e=gjPerroEtapa(d), ph=q.id.length*1.3;
   const x=r.x+r.w*0.5+Math.sin(t*0.13+ph)*r.w*0.3, y=r.y+r.h*0.82+Math.sin(t*0.09+ph)*r.h*0.06, dir=Math.cos(t*0.13+ph)>0;
   const corre=Math.abs(Math.cos(t*0.13+ph))>0.35, noche=nightLevel()>0.55;
-  c.save(); c.translate(noche?r.x+r.w*0.2:x,noche?r.y+r.h*0.85:y); gjPerroDibuja(c,d.raza,e,{t,pose:noche?'duerme':corre?'anda':'sentado',ph:t*9,sc:0.42,flip:!dir,collar:q.color,boca:1,cola:3}); c.restore();
+  c.save(); c.translate(noche?r.x+r.w*0.2:x,noche?r.y+r.h*0.85:y); gjPerroDibuja(c,d.raza,e,{t,pose:noche?'duerme':corre?'anda':'sentado',ph:t*9,sc:0.42,flip:!dir,collar:q.color,boca:1,cola:3,acc:typeof gjPerroAcc==='function'?gjPerroAcc(d):null}); c.restore();
 }
 
 /* ---------- alcalde e informe ---------- */

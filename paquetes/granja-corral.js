@@ -198,8 +198,8 @@ async function gcBienvenida(q){
 async function gcTienda(){
   const p=P(); if(!p||GC.vis) return; const G=gcIni(p);
   if(!G.an.length||typeof gjVender!=='function') return gcComprar();
-  const r=await say({face:'👒',name:'Remedios',text:'¿Qué te apetece?',buttons:[{t:'Ahora no'},{t:'🚚 Llevar un animal a la granja de mi prima'},{t:'🐣 Comprar una cría',cls:'primary'}]});
-  if(r===2) return gcComprar(); if(r===1) return gjVender();
+  const r=await say({face:'👒',name:'Remedios',text:'¿Qué te apetece?',buttons:[{t:'Ahora no'},{t:'🚚 Llevar un animal a la granja de mi prima'},{t:'🐣 Comprar una cría',cls:'primary'}].concat(G.perro&&typeof gjPerroArmario==='function'?[{t:'🎀 Cosas para '+G.perro.n}]:[])});
+  if(r===2) return gcComprar(); if(r===1) return gjVender(); if(r===3) return gjPerroArmario();
 }
 async function gcComprar(){
   const p=P(); if(!p||GC.vis) return; const G=gcIni(p), tipos=gcTipos(G);

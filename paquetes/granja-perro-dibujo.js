@@ -7,7 +7,7 @@
    'corgi' (Cintia, grupo 6: canela y blanco, orejas grandes de punta, patas cortas, culete de algodón).
    o: {t, pose, ph (fase del paso), sc, flip, blink, boca 0 cerrada · 1 jadeo · 2 ladrido, cola (velocidad del meneo),
        ladea (cabeza ladeada, -1..1), mira (cabeza arriba, 0..1), oreja (orejas hacia atrás, 0..1), collar (color),
-       pañuelo (color), pelota (en la boca), pata (dar la pata), sucio, zzz}
+       pañuelo (color), acc {cuello, cabeza, lomo} (accesorios: granja-perro-acc.js), pelota (en la boca), pata (dar la pata), sucio, zzz}
    Posturas (pose): 'quieto', 'anda', 'corre', 'sentado', 'tumbado', 'duerme', 'reverencia' (invita a jugar),
    'pata' (sentado dando la pata), 'muerto' (panza arriba), 'salta', 'rasca' (se rasca la oreja).
    ========================================================= */
@@ -162,6 +162,7 @@ function gjPerroDibuja(c,raza,e,o){
       c.lineWidth=4.2; c.strokeStyle=OUT; bol.forEach(([a,b,r])=>{ c.beginPath(); c.arc(px+a*ry,py+b*ry,r*ry,0,Math.PI*2); c.stroke(); }); c.fillStyle=R.bl; bol.forEach(([a,b,r])=>{ c.beginPath(); c.arc(px+a*ry,py+b*ry,r*ry,0,Math.PI*2); c.fill(); }); c.beginPath(); }
     else c.ellipse(px,py+2,ry*0.6,ry*0.85,0.2,0,Math.PI*2);
     c.fillStyle=R.bl; c.fill(); c.lineWidth=2; c.strokeStyle=OUT; c.stroke(); }
+  if(o.acc&&o.acc.lomo&&pose!=='muerto'&&typeof gjpAccLomo==='function') gjpAccLomo(c,o.acc.lomo,{rx,ry,by,t,pose});
   c.restore(); muslo();
   // --- patas de delante (las de este lado) ---
   if(pose==='muerto'){ // patas arriba
@@ -180,17 +181,18 @@ function gjPerroDibuja(c,raza,e,o){
   // --- collar y pañuelo ---
   const ang=Math.atan2(hy-cuello[1],hx-cuello[0]);
   if(o.pañuelo){ c.save(); c.translate(cuello[0]+2,cuello[1]+4); c.rotate(-rot*0.5); c.beginPath(); c.moveTo(-9,-6); c.lineTo(10,-8); c.lineTo(3,12); c.closePath(); fillOl(c,o.pañuelo,2); c.fillStyle='rgba(255,255,255,.7)'; for(const [a,b] of [[0,-3],[4,3],[-3,0]]){ c.beginPath(); c.arc(a,b,1.3,0,Math.PI*2); c.fill(); } c.restore(); }
+  if(o.acc&&o.acc.cuello&&pose!=='muerto'&&typeof gjpAccCuello==='function'){ c.save(); c.translate(cuello[0]+2,cuello[1]+4); c.rotate(-rot*0.5); gjpAccCuello(c,o.acc.cuello,t); c.restore(); }
   // --- la cabeza ---
   c.save(); c.translate(hx,hy); const ld=(o.ladea||0)*0.35+(pose==='duerme'?0.15:0)+(pose==='muerto'?-0.55:0)+(o.boca===2?-0.15:0)-(o.mira||0)*0.25; c.rotate(ld); c.scale(cab,cab);
   if(o.collar){ c.save(); c.rotate(-ld); c.lineCap='round'; c.strokeStyle=OUT; c.lineWidth=7.5; c.beginPath(); c.arc(-R.hr*0.55,R.hr*0.5,R.hr*0.62,0.3,2.1); c.stroke(); c.strokeStyle=o.collar; c.lineWidth=4.6; c.stroke();
     c.beginPath(); c.arc(-R.hr*0.42,R.hr*1.2,3.4,0,Math.PI*2); c.fillStyle='#f2c94c'; c.fill(); c.lineWidth=1.4; c.strokeStyle=OUT; c.stroke(); c.restore(); }
-  gjpCabeza(c,R,o,e); c.restore();
+  gjpCabeza(c,R,o,e); if(o.acc&&o.acc.cabeza&&typeof gjpAccCabeza==='function') gjpAccCabeza(c,R,o.acc.cabeza,t,o); c.restore();
   if(o.zzz){ c.fillStyle='rgba(74,52,36,.75)'; c.font='bold 13px "Baloo 2",sans-serif'; c.textAlign='left'; for(let k=0;k<3;k++){ const f=((t*0.5+k/3)%1); c.globalAlpha=Math.sin(f*Math.PI); c.fillText('z',hx+8+f*14,hy-12-f*26); } c.globalAlpha=1; }
   c.restore();
   return {cabeza:[hx*S*(o.flip?-1:1),hy*S]};
 }
 /* miniatura (para fichas y diálogos) */
 const GJP_MINI={};
-function gjPerroMini(raza,e,pose,collar,w){ w=w||180; const key=[raza,e,pose,collar,w].join('|'); if(GJP_MINI[key]) return GJP_MINI[key];
-  const cv=document.createElement('canvas'); cv.width=w*2; cv.height=w*1.5; const c=cv.getContext('2d'); c.scale(2,2); c.translate(w*0.46,w*0.66); c.scale(w/150,w/150);
-  gjPerroDibuja(c,raza,e,{pose:pose||'sentado',t:0.4,collar,boca:1,cola:0,sc:1.6}); return GJP_MINI[key]=cv.toDataURL(); }
+function gjPerroMini(raza,e,pose,collar,w,acc){ w=w||180; const key=[raza,e,pose,collar,w,JSON.stringify(acc||{})].join('|'); if(GJP_MINI[key]) return GJP_MINI[key];
+  const cv=document.createElement('canvas'); cv.width=w*2; cv.height=w*1.8; const c=cv.getContext('2d'); c.scale(2,2); c.translate(w*0.4,w*0.84); c.scale(w/150,w/150);
+  gjPerroDibuja(c,raza,e,{pose:pose||'sentado',t:0.4,collar,boca:1,cola:0,sc:1.6,acc}); return GJP_MINI[key]=cv.toDataURL(); }

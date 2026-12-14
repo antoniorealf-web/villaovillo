@@ -24,7 +24,7 @@ function gjPastResumen(q){ const d=gjPerro(q); if(!d) return null; const P_=d.pa
 function gjPastGenera(modo,niv,seed,perro){ const R=rbGenera(modo,niv,seed,['mad']); R.tema='pastoreo'; R.perro=perro; R.cel.forEach(c=>{ c.c=null; }); return R; }
 function gjPastoreo(p,practica){
   const G=gcIni(p), d=G.perro; if(!d) return; const P_=gjPastIni(d,p);
-  const perro={raza:d.raza,e:gjPerroEtapa(d),collar:p.color,n:d.n,s:d.s};
+  const perro={raza:d.raza,e:gjPerroEtapa(d),collar:p.color,n:d.n,s:d.s,acc:typeof gjPerroAcc==='function'?gjPerroAcc(d):null};
   const R=gjPastGenera(P_.modo,P_.niv,'past'+p.id+gjLunes()+(practica?Date.now():''),perro);
   openRobot(R,{volver:()=>openCorral(p),alGanar:fin=>gjPastGana(p,fin,practica)});
 }
@@ -57,7 +57,7 @@ RB_TEMAS.pastoreo={
   mision:R=>{ const n=R.cel.filter(c=>c.t==='mad').length, z=R.cel.filter(c=>c.t==='peq').length;
     return `Lleva al redil ${n} oveja${n>1?'s':''} perdida${n>1?'s':''} 🐑: ve hasta cada una y ladra.`+(z?` No despiertes ${z>1?'a los corderitos que duermen':'al corderito que duerme'} 💤.`:''); },
   genera:(R,seed)=>gjPastGenera(R.modo,R.nivel,seed,R.perro),
-  alPreparar:(R)=>{ const pr=R.perro||{}; PT.raza=pr.raza||'collie'; PT.e=pr.e==null?1:pr.e; PT.collar=pr.collar||'#4a8fdc'; PT.n=pr.n||''; PT.ovejas=[]; PT.dir=1; },
+  alPreparar:(R)=>{ const pr=R.perro||{}; PT.raza=pr.raza||'collie'; PT.e=pr.e==null?1:pr.e; PT.collar=pr.collar||'#4a8fdc'; PT.n=pr.n||''; PT.acc=pr.acc||null; PT.ovejas=[]; PT.dir=1; },
   alLimpiar:()=>{ PT.ovejas=[]; PT.guau=0; },
   abajo:cs=>Math.round(cs*1.05),
   fondo:(c,bw,bh,cs,R)=>{ const y0=12+cs*R.h+4, W=Math.min(cs*2.9,bw-48), x0=bw*0.5-W/2, x1=bw*0.5+W/2, yt=y0+cs*0.3, yb=bh-14; // el redil, abajo
@@ -79,7 +79,7 @@ RB_TEMAS.pastoreo={
     c.save(); c.translate(x,y); c.save(); c.rotate(d*Math.PI/2); c.fillStyle='#f4c430'; c.strokeStyle='#b58a10'; c.lineWidth=s*0.025; c.beginPath(); c.moveTo(0,-s*0.47); c.lineTo(s*0.13,-s*0.33); c.lineTo(-s*0.13,-s*0.33); c.closePath(); c.fill(); c.stroke(); c.restore();
     if(choque) c.translate(Math.sin(t*60)*s*0.04,0); c.translate(0,s*0.3);
     const guau=PT.guau>0; gjPerroDibuja(c,PT.raza,PT.e,{t,pose:mv?'corre':guau?'quieto':'sentado',ph:t*16,sc:s/(PT.raza==='corgi'?112:122)/GJP_ESC[PT.e],flip:PT.dir<0,collar:PT.collar,boca:guau?2:1,cola:choque?0.3:4,oreja:choque?1:0,
-      mira:guau?0.5:0}); c.restore(); },
+      mira:guau?0.5:0,acc:PT.acc}); c.restore(); },
   alAccion:s=>{ PT.guau=0.7; gjGuau({raza:PT.raza,dc:PT.e===0?0:30},1); PT.ovejas.push({i:s.i,u:0}); },
   encima:(c,R,x0,y0,cs,bw,bh,t)=>{ const dt=1/60; if(PT.guau>0) PT.guau-=dt;
     const rx=bw*0.5, ry=y0+cs*R.h+cs*0.72, hechas=PT.ovejas.filter(o=>o.u>=1), W=Math.min(cs*2.9,bw-48), paso=Math.min(cs*0.5,(W-cs*0.5)/Math.max(1,Math.min(5,hechas.length)-1||1));
