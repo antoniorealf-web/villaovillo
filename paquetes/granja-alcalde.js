@@ -18,11 +18,12 @@ function gjResumenNina(q){
     animales:(G.an||[]).map(a=>({nombre:a.n,especie:a.k,sexo:a.s||'?',etapa:['cría','joven','adulto'][gjEtapa(a)],corazones:gcCorazones(a.pts||0),cariño:a.pts||0,diasComidos:a.dc||0,comioHoy:a.ult===hoy,diasSinComer:gjDiasSin(a),nacioAqui:!!a.madre})),
     tipos:gcTipos(G).length, tiposMax:typeof gcTiposMax==='function'?gcTiposMax(q):GJ_TIPOS, bebederoHoy:G.beb===hoy,
     instalaciones:typeof GJ_INST!=='undefined'?Object.fromEntries(Object.entries(GJ_INST).map(([k,d])=>[k,[Math.min(d.p,obraAport(q,d.id)),d.p]])):{},
-    encargos:(G.encH||[]).slice(-14), retosPendientes:typeof gjRetosPend==='function'?gjRetosPend(q).length:0, encargoHoy:G.enc&&G.enc.f===hoy?{titulo:G.enc.e.titulo,hechas:G.enc.r.length,de:G.enc.e.preguntas.length}:null,
+    nivelEncargos:gjNivE(q), encargos:(G.encH||[]).slice(-14), retosPendientes:typeof gjRetosPend==='function'?gjRetosPend(q).length:0, encargoHoy:G.enc&&G.enc.f===hoy?{titulo:G.enc.e.titulo,hechas:G.enc.r.length,de:G.enc.e.preguntas.length}:null,
     album:Object.fromEntries(Object.entries(alb).map(([k,e])=>[k,{paginasAbiertas:e.pag||0,completas:[1,2,3,4,5].filter(n=>gjAlbHecha(e,n)).length}])),
     cesto:G.cesto||{}, criasEnCamino:Object.keys(G.espera||{}), seFueron:(G.idos||[]).map(x=>x.n+' ('+x.k+', '+x.f+')'), prevision:G.prev||null
   };
 }
+GJ_DEF.ordenes={ nivE(p,v){ const n=Math.round(+v); if(!(n>=1&&n<=5)) return false; const G=gcIni(p); G.nivE=n; G.nivRun=0; return true; } };
 GJ_DEF.informe=function(q){ const r=gjResumenNina(q); if(!r) return null; r.granjaTerminada=gjGranjaLista(); return r; };
 
 GJ_DEF.alcalde=function(box){
@@ -37,7 +38,7 @@ GJ_DEF.alcalde=function(box){
     card.append(el('div','wsec',esc(q.name)));
     if(!R||!R.animales.length){ card.append(el('div','counter','Todavía no tiene animales.')); b.append(card); return; }
     const ham=R.animales.filter(a=>!a.comioHoy).length;
-    card.append(el('div','',`<b>${R.animales.length} ${R.animales.length===1?'animal':'animales'} · ${R.tipos} de ${R.tiposMax} tipos</b> · hoy: ${ham?`🥕 faltan ${ham} por comer`:'🥕 todos han comido'} · ${R.bebederoHoy?'💧 bebedero lleno':'💧 bebedero vacío'}`));
+    card.append(el('div','',`<b>${R.animales.length} ${R.animales.length===1?'animal':'animales'} · ${R.tipos} de ${R.tiposMax} tipos</b> · hoy: ${ham?`🥕 ${ham===1?'falta 1':'faltan '+ham} por comer`:'🥕 todos han comido'} · ${R.bebederoHoy?'💧 bebedero lleno':'💧 bebedero vacío'}`));
     const grid=el('div'); grid.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:8px 0';
     (G.an||[]).forEach(a=>{ const ds=gjDiasSin(a), e=gjEtapa(a), th=GJ_CRECE[GJ_ESP[a.k].tam];
       const f=el('div','',`<img src="${gcMini(a.k,e,a.s==='m')}" style="width:96px;display:block;margin:0 auto"><div style="font-weight:700">${esc(a.n)}</div><div class="counter">${gjNombreDe(a)}${a.s?'':' (¿?)'}</div><div>${'❤️'.repeat(gcCorazones(a.pts||0))||'🤍'}</div><div class="counter">${a.ult===today()?'✅ comió hoy':ds==null?'aún no ha comido':`⚠️ ${ds} ${ds===1?'día':'días'} sin comer`}</div><div class="counter">${e<2?`crece: ${a.dc||0}/${th[e]} días`:'adulto'}</div>`);
@@ -45,6 +46,11 @@ GJ_DEF.alcalde=function(box){
     card.append(grid);
     const ins=Object.entries(R.instalaciones).map(([k,[v,p]])=>`${GJ_INST[k].e} ${GJ_INST[k].n} ${v>=p?'✓':v+'/'+p}`).join(' · ');
     if(ins) card.append(el('div','counter','🧰 Corral: '+ins));
+    { const fila=el('div'); fila.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0';
+      fila.append(el('span','',`📈 Nivel de los encargos: <b>${R.nivelEncargos}</b> de 5 (los retos van un nivel más)`));
+      const sel=el('select'); for(let n=1;n<=5;n++){ const o=el('option','',''+n); o.value=n; if(n===R.nivelEncargos) o.selected=true; sel.append(o); }
+      const bn=el('button','btn','Cambiar nivel'); bn.onclick=async()=>{ if(+sel.value===R.nivelEncargos){ toast('Ya tiene ese nivel'); return; } if(await alcHaz(q.id,'paq',{id:'granja',campo:'nivE',valor:+sel.value},'Encargos de la granja de '+q.name+': nivel '+sel.value)){ toast('Nivel cambiado'); renderAlcalde(); } };
+      fila.append(sel,bn); card.append(fila); }
     const enc=R.encargos.slice(-7).reverse();
     card.append(el('div','counter','📋 Encargos de Remedios: '+(enc.length?enc.map(x=>`${x.f.slice(8)}/${x.f.slice(5,7)} ${x.reto?'🔥 ':''}${esc(x.t)} ${x.a}/${x.n}`).join(' · '):'todavía ninguno')+(R.retosPendientes?` · 🔥 ${R.retosPendientes} ${R.retosPendientes===1?'reto pendiente':'retos pendientes'}`:'')+(R.encargoHoy&&R.encargoHoy.hechas<R.encargoHoy.de?` · hoy: «${esc(R.encargoHoy.titulo)}» a medias (${R.encargoHoy.hechas}/${R.encargoHoy.de})`:'')));
     const al=Object.entries(R.album); card.append(el('div','counter','📖 Álbum: '+(al.length?al.map(([k,e])=>`${GJ_ESP[k].n} ${e.paginasAbiertas}/5 páginas${e.completas?' ('+'⭐'.repeat(e.completas)+')':''}`).join(' · '):'vacío')));

@@ -80,55 +80,97 @@ function gjAnimalesDe(G,R){ // los suyos o unos inventados
 }
 /* Plantillas: cada una devuelve {titulo, intro, img?, preguntas:[{q, ok, ops}], prev?} o null si no se puede */
 const GJ_ENC9=[
-  function grafHuevos(G,R,real){ const dias=gjDias(7), et=dias.map(gjDiaCorto); let v=gjSerie(G,'pr','huevo',7); const mio=real&&v.reduce((s,x)=>s+x,0)>=5; if(!mio) v=et.map(()=>1+Math.floor(R()*5));
+  function grafHuevos(G,R,real,p,nv=2){ const nd=nv<=1?5:7, dias=gjDias(nd), et=dias.map(gjDiaCorto); let v=gjSerie(G,'pr','huevo',nd); const mio=real&&v.reduce((s,x)=>s+x,0)>=5; if(!mio) v=et.map(()=>nv<=1?1+Math.floor(R()*4):nv>=3?2+Math.floor(R()*8):1+Math.floor(R()*5));
     const tot=v.reduce((s,x)=>s+x,0), imax=v.indexOf(Math.max(...v)), imin=v.indexOf(Math.min(...v)), dif=v[imax]-v[imin];
-    return {titulo:'Los huevos de la semana',intro:mio?'Mira la gráfica con los huevos que han puesto TUS gallinas esta semana.':'Esta es la gráfica de huevos de la granja de mi prima.',img:gjGrafica({titulo:'🥚 Huevos de la semana',etiquetas:et,valores:v,color:'#f4d58a'}),
-      preguntas:[Object.assign({q:'¿Qué día se pusieron más huevos?'},gjOpc(GJ_DLARGO[et[imax]],et.filter((x,i)=>v[i]<v[imax]).slice(0,3).map(x=>GJ_DLARGO[x]))),Object.assign({q:'¿Cuántos huevos se pusieron en toda la semana?'},gjNums(tot,R,[-2,3,-5,7])),Object.assign({q:`¿Cuántos huevos más hubo el ${GJ_DLARGO[et[imax]]} que el ${GJ_DLARGO[et[imin]]}?`},gjNums(dif,R,[1,-1,2,v[imax]-dif]))]}; },
-  function planComida(G,R,real,p){ const ces=gcCesta(p)||{}, tot=Object.values(ces).reduce((s,x)=>s+x,0); const mio=real&&tot>=4&&G.an.length>=2;
-    const N=mio?tot:8+Math.floor(R()*12), M=mio?G.an.length:2+Math.floor(R()*4), d=Math.floor(N/M), sobra=N-d*M, falta5=Math.max(0,5*M-N);
+    return {titulo:'Los huevos de la semana',intro:mio?'Mira la gráfica con los huevos que han puesto TUS gallinas.':'Esta es la gráfica de huevos de la granja de mi prima.',img:gjGrafica({titulo:'🥚 Huevos de cada día',etiquetas:et,valores:v,color:'#f4d58a'}),
+      preguntas:[v.filter(x=>x===v[imax]).length>1?Object.assign({q:'¿Cuántos huevos se pusieron el día que más hubo?'},gjNums(v[imax],R,[1,-1,2])):Object.assign({q:'¿Qué día se pusieron más huevos?'},gjOpc(GJ_DLARGO[et[imax]],et.filter((x,i)=>v[i]<v[imax]).slice(0,3).map(x=>GJ_DLARGO[x]))),Object.assign({q:`¿Cuántos huevos se pusieron en ${nd===7?'toda la semana':'esos '+nd+' días'}?`},gjNums(tot,R,[-2,3,-5,7])),Object.assign({q:`¿Cuántos huevos más hubo el ${GJ_DLARGO[et[imax]]} que el ${GJ_DLARGO[et[imin]]}?`},gjNums(dif,R,[1,-1,2,v[imax]-dif]))].slice(0,nv<=1?2:3)}; },
+  function planComida(G,R,real,p,nv=2){ const ces=gcCesta(p)||{}, tot=Object.values(ces).reduce((s,x)=>s+x,0); const mio=real&&tot>=4&&G.an.length>=2;
+    const N=mio?tot:nv<=1?6+Math.floor(R()*9):nv>=3?15+Math.floor(R()*25):8+Math.floor(R()*12), M=mio?G.an.length:nv<=1?2+Math.floor(R()*2):2+Math.floor(R()*4), d=Math.floor(N/M), sobra=N-d*M, falta5=Math.max(0,5*M-N);
     return {titulo:'¿Para cuántos días hay comida?',intro:`${mio?'En tu cesta del huerto hay':'Imagina que en la cesta hay'} ${N} verduras y ${mio?'tienes':'hay'} ${M} animales. Cada animal come 1 verdura al día.`,
-      preguntas:[Object.assign({q:'¿Para cuántos días enteros llega la comida?'},gjNums(d,R,[1,-1,2])),Object.assign({q:'Cuando ya no llegue para todos, ¿cuántas verduras sobrarán?'},gjNums(sobra,R,[1,2,3,-1])),Object.assign({q:'¿Cuántas verduras más hacen falta para tener comida para 5 días?'},gjNums(falta5,R,[M,-M,1,5]))]}; },
-  function medidaLeche(G,R){ const vaca=[3000,4000,5000][Math.floor(R()*3)], lechera=[15,20,24][Math.floor(R()*3)], cabra=[500,750][Math.floor(R()*2)];
-    const dv=Math.ceil(lechera*1000/vaca), mlC=cabra*4;
-    return {titulo:'Litros y mililitros',intro:`La vaca da ${vaca/1000} litros de leche al día y la cabra, ${cabra} mililitros. Recuerda: 1 litro son 1000 mililitros.`,
-      preguntas:[Object.assign({q:`¿Cuántos días tarda la vaca en llenar una lechera de ${lechera} litros?`},gjNums(dv,R,[1,-1,2])),Object.assign({q:'¿Cuántos mililitros da la cabra en 4 días?'},gjNums(mlC,R,[-cabra,cabra,1000])),Object.assign({q:'¿Cuántos litros y mililitros son eso?'},gjOpc(gjFmtLeche(mlC),[gjFmtLeche(mlC+500),gjFmtLeche(Math.max(250,mlC-250)),(mlC/100)+' l']))]}; },
-  function tablaCrecer(G,R,real){ const as=gjAnimalesDe(G,R).filter(a=>a.e<2).slice(0,4); if(as.length<2) return null;
+      preguntas:[Object.assign({q:'¿Para cuántos días enteros llega la comida?'},gjNums(d,R,[1,-1,2])),Object.assign({q:'Cuando ya no llegue para todos, ¿cuántas verduras sobrarán?'},gjNums(sobra,R,[1,2,3,-1])),Object.assign({q:'¿Cuántas verduras más hacen falta para tener comida para 5 días?'},gjNums(falta5,R,[M,-M,1,5]))].slice(0,nv<=1?2:3)}; },
+  function medidaLeche(G,R,real,p,nv=2){ const vaca=nv>=3?[2500,3500,4500][Math.floor(R()*3)]:[3000,4000,5000][Math.floor(R()*3)], lechera=nv>=3?[14,18,21][Math.floor(R()*3)]:[15,20,24][Math.floor(R()*3)], cabra=nv>=3?[250,750][Math.floor(R()*2)]:[500,750][Math.floor(R()*2)];
+    const dv=Math.ceil(lechera*1000/vaca), mlC=cabra*4, L=x=>(x/1000).toLocaleString('es-ES');
+    return {titulo:'Litros y mililitros',intro:`La vaca da ${L(vaca)} litros de leche al día y la cabra, ${cabra} mililitros. Recuerda: 1 litro son 1000 mililitros${nv>=3?' y medio litro son 500':''}.`,
+      preguntas:[Object.assign({q:`¿Cuántos días tarda la vaca en llenar una lechera de ${lechera} litros?`,pista:nv>=3?`Ve sumando ${L(vaca)} litros cada día hasta llegar a ${lechera} o pasarte.`:undefined},gjNums(dv,R,[1,-1,2])),Object.assign({q:'¿Cuántos mililitros da la cabra en 4 días?'},gjNums(mlC,R,[-cabra,cabra,1000])),Object.assign({q:'¿Cuántos litros y mililitros son eso?'},gjOpc(gjFmtLeche(mlC),[gjFmtLeche(mlC+500),gjFmtLeche(Math.max(250,mlC-250)),(mlC/100)+' l']))]}; },
+  function tablaCrecer(G,R,real){ const as=gjAnimalesDe(G,R).filter(a=>a.e<2).slice(0,4); if(as.length<3) return null;
     const th=a=>GJ_CRECE[GJ_ESP[a.k].tam][a.e], falta=as.map(a=>Math.max(1,th(a)-a.dc)), i=falta.indexOf(Math.min(...falta)), a=as[i];
+    if(falta.filter(x=>x===falta[i]).length>1) return null;
     const fila=as.map((x,j)=>`<tr><td>${esc(x.n)}</td><td>${x.dc}</td><td>${th(x)}</td></tr>`).join('');
     const hoyN=dayNum(today()), fecha=new Date((hoyN+falta[i])*864e5).toISOString().slice(0,10);
     return {titulo:'¿Quién crecerá antes?',intro:`Esta tabla dice cuántos días bien comidos lleva cada animal y cuántos necesita para su siguiente etapa.`,
       html:`<table style="margin:8px auto;border-collapse:collapse;font-size:18px" border="1" cellpadding="6"><tr><th>Animal</th><th>Días comidos</th><th>Necesita</th></tr>${fila}</table>`,
-      preguntas:[Object.assign({q:'¿Quién crecerá antes si todos comen cada día?'},gjOpc(a.n,as.filter((x,j)=>j!==i).map(x=>x.n))),Object.assign({q:`¿Cuántos días le faltan a ${a.n}?`},gjNums(falta[i],R,[1,-1,2]))],
+      preguntas:[Object.assign({q:'¿Quién crecerá antes si todos comen cada día?',pista:'Para cada animal, resta: lo que necesita menos lo que lleva.'},gjOpc(a.n,as.filter((x,j)=>j!==i).map(x=>x.n))),Object.assign({q:`¿Cuántos días le faltan a ${a.n}?`},gjNums(falta[i],R,[1,-1,2]))],
       prev:real&&G.an.length>=3?{n:a.n,f:fecha}:null}; },
   function datoSobra(G,R){ const h1=2+Math.floor(R()*4), h2=2+Math.floor(R()*4), cor=1+Math.floor(R()*4);
     return {titulo:'Un dato de más',intro:`Pipa puso ${h1} huevos el lunes y ${h2} el martes. El gallo Kiko tiene ${cor} ${cor===1?'corazón':'corazones'}. Lola, la vaca, bebió mucha agua.`,
       preguntas:[Object.assign({q:'¿Cuántos huevos puso Pipa entre los dos días?'},gjNums(h1+h2,R,[1,-1,cor])),Object.assign({q:'Para responder, ¿qué dato NO hacía falta?'},gjOpc(`Que Kiko tiene ${cor} ${cor===1?'corazón':'corazones'}`,[`Que Pipa puso ${h1} huevos el lunes`,`Que Pipa puso ${h2} huevos el martes`]))]}; },
-  function lana(G,R){ const g=300, kg=[1.2,1.5,1.8][Math.floor(R()*3)], veces=Math.round(kg*1000/g);
-    return {titulo:'La lana de las ovejas',intro:`Cada vez que esquilamos a una oveja sacamos ${g} gramos de lana. Para tejer una manta grande hace falta ${kg.toLocaleString('es-ES')} kilos. Recuerda: 1 kilo son 1000 gramos.`,
-      preguntas:[Object.assign({q:`¿Cuántos gramos son ${kg.toLocaleString('es-ES')} kilos?`},gjNums(kg*1000,R,[-200,300,1000])),Object.assign({q:'¿Cuántas veces hay que esquilar para tener lana suficiente?'},gjNums(veces,R,[1,-1,2]))]}; }
+  function lana(G,R,real,p,nv=2){ let g, kg; if(nv<=2){ g=[250,500][Math.floor(R()*2)]; kg=1+Math.floor(R()*3); } else { g=300; kg=[1.2,1.5,1.8][Math.floor(R()*3)]; }
+    const veces=Math.round(kg*1000/g), K=kg.toLocaleString('es-ES');
+    return {titulo:'La lana de las ovejas',intro:`Cada vez que esquilamos a una oveja sacamos ${g} gramos de lana. Para tejer una manta grande hacen falta ${K} ${kg===1?'kilo':'kilos'}. Recuerda: 1 kilo son 1000 gramos.`,
+      preguntas:[Object.assign({q:`¿Cuántos gramos son ${K} ${kg===1?'kilo':'kilos'}?`},gjNums(kg*1000,R,[-200,300,1000])),Object.assign({q:'¿Cuántas veces hay que esquilar para tener lana suficiente?',pista:`Ve sumando ${g} gramos cada vez hasta llegar a ${kg*1000}.`},gjNums(veces,R,[1,-1,2]))]}; },
+  /* nivel 3+: dos gallinas a la vez (tabla de doble entrada) */
+  function grafDos(G,R,real){ const gs=G.an.filter(a=>a.k==='gallina'&&gjEtapa(a)===2), mias=real&&gs.length>=2, n1=mias?gs[0].n:'Perla', n2=mias?gs[1].n:'Canela', et=gjDias(7).map(gjDiaCorto);
+    const a=et.map(()=>Math.floor(R()*3)), b=et.map(()=>Math.floor(R()*3)), s=a.map((x,i)=>x+b[i]), mx=Math.max(...s); if(s.filter(x=>x===mx).length>1) return null;
+    const ia=s.indexOf(mx), mas=a.filter((x,i)=>x>b[i]).length, tb=b.reduce((t,x)=>t+x,0);
+    const td=x=>`<td style="text-align:center">${x}</td>`;
+    return {titulo:'Dos gallinas',intro:`${mias?'Tus gallinas':'Dos gallinas de mi prima'}, ${n1} y ${n2}, han puesto estos huevos cada día. Lee la tabla con calma: cada fila es una gallina y cada columna, un día.`,
+      html:`<table style="margin:8px auto;border-collapse:collapse;font-size:18px" border="1" cellpadding="5"><tr><th></th>${et.map(x=>`<th>${x}</th>`).join('')}</tr><tr><th>${esc(n1)}</th>${a.map(td).join('')}</tr><tr><th>${esc(n2)}</th>${b.map(td).join('')}</tr></table>`,
+      preguntas:[Object.assign({q:'¿Qué día pusieron más huevos entre las dos?',pista:'Suma cada columna: los huevos de las dos gallinas ese día.'},gjOpc(GJ_DLARGO[et[ia]],et.filter((x,i)=>i!==ia).slice(0,3).map(x=>GJ_DLARGO[x]))),
+        Object.assign({q:`¿Cuántos días puso ${n1} más huevos que ${n2}?`,pista:'Compara las dos filas día por día y cuenta las veces.'},gjNums(mas,R,[1,-1,2])),
+        Object.assign({q:`¿Cuántos huevos puso ${n2} en toda la semana?`},gjNums(tb,R,[1,-1,2,3]))]}; },
+  /* nivel 4+: tres pasos con datos que sobran */
+  function datoMezcla(G,R){ const pa=3+Math.floor(R()*3), da=3+Math.floor(R()*3), pb=2+Math.floor(R()*2), db=3+Math.floor(R()*2), us=4+Math.floor(R()*6), cor=2+Math.floor(R()*3), ta=pa*da, tb=pb*db;
+    return {titulo:'La cuenta de los huevos',intro:`Perla puso ${pa} huevos cada día durante ${da} días. Canela puso ${pb} huevos cada día durante ${db} días. El gallo Kiko tiene ${cor} corazones. Remedios usó ${us} huevos para hacer bizcochos.`,
+      pista:'Primero calcula los huevos de cada gallina (huevos al día × días), luego súmalos y después quita los del bizcocho.',
+      preguntas:[Object.assign({q:'¿Cuántos huevos puso Perla?'},gjNums(ta,R,[pa,-pa,da])),Object.assign({q:'¿Cuántos huevos pusieron entre las dos?'},gjNums(ta+tb,R,[pb,-pb,2])),
+        Object.assign({q:'¿Cuántos huevos quedan después de los bizcochos?'},gjNums(ta+tb-us,R,[us,1,-2])),Object.assign({q:'¿Qué dato no hacía falta?'},gjOpc(`Que Kiko tiene ${cor} corazones`,[`Que Remedios usó ${us} huevos`,`Que Canela puso ${pb} huevos cada día`,`Que Perla puso huevos ${da} días`]))]}; }
 ];
 const GJ_ENC6=[
-  function picto(G,R,real){ const dias=gjDias(5), et=dias.map(gjDiaCorto); let v=gjSerie(G,'pr','huevo',5); const mio=real&&v.reduce((s,x)=>s+x,0)>=3; if(!mio) v=et.map(()=>1+Math.floor(R()*4));
+  function picto(G,R,real,p,nv=1){ const nd=nv<=1?3:5, dias=gjDias(nd), et=dias.map(gjDiaCorto); let v=gjSerie(G,'pr','huevo',nd); const mio=real&&v.reduce((s,x)=>s+x,0)>=3; if(!mio) v=et.map(()=>1+Math.floor(R()*(nv>=3?6:4)));
     const imax=v.indexOf(Math.max(...v)), imin=v.indexOf(Math.min(...v));
     return {titulo:'¡Cuenta los huevos!',intro:mio?'Estos son los huevos de TUS gallinas.':'Estos son los huevos de la granja de mi prima.',img:gjGrafica({titulo:'Huevos de cada día',etiquetas:et,valores:v,picto:true,icono:'🥚'}),
-      preguntas:[Object.assign({q:'¿Qué día hubo más huevos?'},gjOpc(GJ_DLARGO[et[imax]],et.filter((x,i)=>v[i]<v[imax]).slice(0,2).map(x=>GJ_DLARGO[x]))),Object.assign({q:`¿Cuántos huevos hubo el ${GJ_DLARGO[et[imin]]}?`},gjNums(v[imin],R,[1,2,-1]))]}; },
+      preguntas:[v.filter(x=>x===v[imax]).length>1?Object.assign({q:'¿Cuántos huevos hubo el día con más huevos?'},gjNums(v[imax],R,[1,-1,2])):Object.assign({q:'¿Qué día hubo más huevos?'},gjOpc(GJ_DLARGO[et[imax]],et.filter((x,i)=>v[i]<v[imax]).slice(0,2).map(x=>GJ_DLARGO[x]))),Object.assign({q:`¿Cuántos huevos hubo el ${GJ_DLARGO[et[imin]]}?`},gjNums(v[imin],R,[1,2,-1])),
+        Object.assign({q:`¿Cuántos huevos más hubo el ${GJ_DLARGO[et[imax]]} que el ${GJ_DLARGO[et[imin]]}?`,pista:'Cuenta los huevos de los dos días y mira cuántos de más tiene el día mayor.'},gjNums(v[imax]-v[imin],R,[1,2,-1]))].slice(0,nv>=3?3:2)}; },
   function cuenta(G,R,real){ const mio=real&&G.an.length>=3; const por={};
     if(mio) G.an.forEach(a=>por[a.k]=(por[a.k]||0)+1); else ['gallina','conejo','oveja'].forEach(k=>por[k]=1+Math.floor(R()*4));
     const ks=Object.keys(por); if(ks.length<2) return null; const as={length:ks.reduce((s,k)=>s+por[k],0)};
     const [a,b]=ks; return {titulo:'¿Cuántos hay?',intro:`${mio?'En tu corral':'En el corral de mi prima'} hay: ${ks.map(k=>gjCuantos(por[k],k)).join(', ')}.`,
       preguntas:[Object.assign({q:'¿Cuántos animales hay en total?'},gjNums(as.length,R,[1,-1,2])),Object.assign({q:`¿Hay más ${GJ_ESP[a].n.toLowerCase()} o más ${GJ_ESP[b].n.toLowerCase()}?`},gjOpc(por[a]===por[b]?'Hay los mismos':por[a]>por[b]?'Más '+GJ_ESP[a].n.toLowerCase():'Más '+GJ_ESP[b].n.toLowerCase(),['Más '+GJ_ESP[a].n.toLowerCase(),'Más '+GJ_ESP[b].n.toLowerCase(),'Hay los mismos']))]}; },
-  function planSencillo(G,R){ const z=3+Math.floor(R()*5), c=2+Math.floor(R()*2), sobra=z-2*c;
+  function planSencillo(G,R,real,p,nv=2){ const c=nv>=4?3+Math.floor(R()*3):2+Math.floor(R()*2), z=nv>=4?6+Math.floor(R()*9):3+Math.floor(R()*5), sobra=z-2*c;
     return {titulo:'¿Llega la comida?',intro:`Tienes ${z} zanahorias 🥕 y ${c} conejos 🐇. Cada conejo come 2 zanahorias.`,
-      preguntas:[Object.assign({q:'¿Cuántas zanahorias comen entre todos?'},gjNums(2*c,R,[1,-1,2])),Object.assign({q:sobra>=0?'¿Cuántas zanahorias sobran?':'¿Cuántas zanahorias faltan?'},gjNums(Math.abs(sobra),R,[1,2,-1]))]}; },
+      preguntas:[Object.assign({q:'¿Cuántas zanahorias comen entre todos?',pista:'Cuenta de 2 en 2: una vez por cada conejo.'},gjNums(2*c,R,[1,-1,2])),Object.assign({q:sobra>=0?'¿Cuántas zanahorias sobran?':'¿Cuántas zanahorias faltan?'},gjNums(Math.abs(sobra),R,[1,2,-1]))]}; },
   function medir(G,R){ const cubos=3+Math.floor(R()*4), ya=1+Math.floor(R()*(cubos-1));
     return {titulo:'Medir el agua',intro:`Para llenar el bebedero hacen falta ${cubos} cubos de agua 🪣. Ya has echado ${ya}.`,
-      preguntas:[Object.assign({q:'¿Cuántos cubos faltan?'},gjNums(cubos-ya,R,[1,-1,2])),Object.assign({q:'¿Quién pesa más?'},gjOpc('La vaca',['La gallina','El conejo'])),Object.assign({q:'¿Qué es más pequeño?'},gjOpc('Un pollito',['Una oveja','Un caballo']))]}; }
+      preguntas:[Object.assign({q:'¿Cuántos cubos faltan?'},gjNums(cubos-ya,R,[1,-1,2])),Object.assign({q:'¿Quién pesa más?'},gjOpc('La vaca',['La gallina','El conejo'])),Object.assign({q:'¿Qué es más pequeño?'},gjOpc('Un pollito',['Una oveja','Un caballo']))]}; },
+  /* niveles 1-2: sumar y restar con una historia corta */
+  function sumaResta6(G,R,real,p,nv=1){ const T=nv<=1?10:20, h=4+Math.floor(R()*(T-6)), u=1+Math.floor(R()*Math.min(h-1,nv<=1?3:8)), m=1+Math.floor(R()*3);
+    return {titulo:'Los huevos de la cesta',intro:`En la cesta hay ${h} huevos 🥚. Remedios usa ${u} para hacer un bizcocho. Luego Pipa pone ${m} ${m===1?'huevo':'huevos'} más.`,
+      pista:'Lee la historia otra vez y ve paso a paso: primero quita, luego suma.',
+      preguntas:[Object.assign({q:'Después del bizcocho, ¿cuántos huevos quedan?'},gjNums(h-u,R,[1,-1,u])),Object.assign({q:'¿Y cuántos hay al final?'},gjNums(h-u+m,R,[1,-1,2]))]}; }
 ];
+/* niveles de los encargos y retos (desde el 14 dic 2026): G.nivE de 1 a 5 (grupo 9 empieza en 2, grupo 6 en 1); [desde, hasta] de cada plantilla.
+   El encargo diario usa el nivel; el reto, un nivel más (como mucho 5). Sube con 2 perfectos seguidos y baja con 2 de 2 fallos o más (G.nivRun). */
+const GJ_NIV9={grafHuevos:[1,3],planComida:[1,3],datoSobra:[1,2],medidaLeche:[2,4],tablaCrecer:[2,5],lana:[2,4],grafDos:[3,5],horario:[3,5],datoMezcla:[4,5],datoFalta:[4,5],patas:[4,5],cestaCrece:[4,5],hiloCopia:[5,5]};
+const GJ_NIV6={picto:[1,3],cuenta:[1,3],medir:[1,2],sumaResta6:[1,2],planSencillo:[2,4],patas6:[3,5],historia6:[3,5],reparto6:[4,5],sobra6:[4,5],hora6:[4,5],cercados6:[5,5]};
+const GJ_NIVR9={datoFalta:[2,5],patas:[2,5],horario:[2,5],hiloCopia:[2,5],cestaCrece:[3,5],cercados:[3,5],botellas:[3,5]};
+const GJ_NIVR6={hiloCuenta6:[1,5],historia6:[1,5],sobra6:[1,5],patas6:[2,5],reparto6:[2,5],hora6:[2,5],cercados6:[2,5]};
+function gjNivE(q){ const G=gcLee(q)||{}; return G.nivE||(q.age<=7?1:2); }
+function gjPool(listas,mapa,nv){ return [].concat(...listas.map(l=>typeof l==='undefined'?[]:l)).filter(f=>{ const r=mapa[f.name]; return r&&nv>=r[0]&&nv<=r[1]; }); }
+function gjPoolEnc(p,nv){ return p.age<=7?gjPool([GJ_ENC6,typeof GJ_RETO6!=='undefined'?GJ_RETO6:[]],GJ_NIV6,nv):gjPool([GJ_ENC9,typeof GJ_RETO9!=='undefined'?GJ_RETO9:[]],GJ_NIV9,nv); }
+function gjNivelTras(p,G,E){ // al terminar un encargo o un reto: sube o baja el nivel
+  const fallos=E.r.filter(x=>x!==1).length; G.nivE=gjNivE(p); G.nivRun=G.nivRun||0;
+  if(fallos===0) G.nivRun=G.nivRun>0?G.nivRun+1:1; else if(fallos>=2) G.nivRun=G.nivRun<0?G.nivRun-1:-1; else G.nivRun=0;
+  if(G.nivRun>=2&&G.nivE<5){ G.nivE++; G.nivRun=0; return 'sube'; }
+  if(G.nivRun<=-2&&G.nivE>1){ G.nivE--; G.nivRun=0; return 'baja'; }
+  return null; }
 function gjEncargoHoy(p){
   const G=gcIni(p), hoy=today(); if(G.enc&&G.enc.f===hoy) return G.enc;
-  const R=gjAzar(dayNum(hoy)*31+p.name.length*7), real=gjDatosReales(G)||G.an.length>=3, L=p.age<=7?GJ_ENC6:GJ_ENC9;
-  let e=null; for(let i=0;i<L.length&&!e;i++){ const f=L[(dayNum(hoy)+i)%L.length]; try{ e=f(G,R,real,p); }catch(err){ e=null; } }
-  e.preguntas.forEach(x=>{ x.ops=x.ops.sort(()=>R()-.5); });
+  const R=gjAzar(dayNum(hoy)*31+p.name.length*7), real=gjDatosReales(G)||G.an.length>=3, nv=gjNivE(p), L=gjPoolEnc(p,nv);
+  const ayer=G.enc&&G.enc.e&&G.enc.e.k; // no repetir el tipo de ayer
+  let e=null; for(let i=0;i<L.length*2&&!e;i++){ const f=L[(dayNum(hoy)+i)%L.length]; if(f.name===ayer&&L.length>1&&i<L.length) continue; try{ e=f(G,R,real,p,nv); if(e) e.k=f.name; }catch(err){ e=null; } }
+  if(!e){ const L0=p.age<=7?GJ_ENC6:GJ_ENC9; for(let i=0;i<L0.length&&!e;i++){ try{ e=L0[i](G,R,real,p,nv); }catch(err){ e=null; } } }
+  e.nv=nv;
+  e.preguntas.forEach(x=>{ if(p.age<=7) x.ops=[x.ok,...x.ops.filter(o=>o!==x.ok)].slice(0,3); x.ops=x.ops.sort(()=>R()-.5); }); // grupo 6: 3 opciones
   G.enc={f:hoy,e,r:[]}; saveQuiet(); return G.enc;
 }
 async function gjHacerEncargo(E){ // sin E: el encargo de hoy; con E: un reto pendiente (gjRetoSiguiente, en granja-retos.js)
@@ -145,9 +187,12 @@ async function gjHacerEncargo(E){ // sin E: el encargo de hoy; con E: un reto pe
     } }
   if(e.prev){ G.prev={n:e.prev.n,f:e.prev.f,de:today()}; }
   if(e.reto&&typeof gjRetoHecho==='function') gjRetoHecho(p,G,E);
-  G.encH=(G.encH||[]).filter(x=>x.f!==today()||!!x.reto!==!!e.reto).concat([{f:today(),t:e.titulo,n:e.preguntas.length,a:E.r.filter(x=>x===1).length,reto:!!e.reto}]).slice(-40); // historial para el alcalde y el informe
+  const cambio=gjNivelTras(p,G,E);
+  G.encH=(G.encH||[]).filter(x=>x.f!==today()||!!x.reto!==!!e.reto).concat([{f:today(),t:e.titulo,n:e.preguntas.length,a:E.r.filter(x=>x===1).length,reto:!!e.reto,nv:e.nv||null}]).slice(-40); // historial para el alcalde y el informe
   await say({face:'👒',name:'Remedios',text:`¡Gracias por tu ayuda! Has ganado ${ganados} botones.${e.prev?` Por cierto: si das de comer cada día a ${e.prev.n}, crecerá el día que has calculado. ¡Ya veremos si aciertas!`:''}`});
-  addNews(p,e.reto?'🔥':'📋',e.reto?'ha resuelto un reto de Remedios en la granja':'ha ayudado a Remedios con un encargo de la granja'); save('Encargo de la granja hecho'); if(typeof showRankUps==='function') await showRankUps(); gcBarra();
+  addNews(p,e.reto?'🔥':'📋',e.reto?'ha resuelto un reto de Remedios en la granja':'ha ayudado a Remedios con un encargo de la granja'); save('Encargo de la granja hecho');
+  if(cambio==='sube'){ addNews(p,'📈',`ya hace los encargos de Remedios de nivel ${G.nivE}`); await say({face:'👒',name:'Remedios',text:`¡Lo estás haciendo de maravilla! A partir de ahora mis encargos serán de nivel ${G.nivE}, un poquito más difíciles.`}); }
+  else if(cambio==='baja') await say({face:'👒',name:'Remedios',text:'Estos encargos eran un poco difíciles. Durante unos días te traeré algunos más tranquilos, ¡y luego volvemos a subir!'}); if(typeof showRankUps==='function') await showRankUps(); gcBarra();
 }
 /* previsión: si el animal crece el día que calculó, premio (lo llama gcCuenta al cambiar de etapa) */
 function gjPrevision(p,G,a){ const v=G.prev; if(!v||v.n!==a.n) return; G.prev=null;
