@@ -18,7 +18,7 @@ function gjResumenNina(q){
     animales:(G.an||[]).map(a=>({nombre:a.n,especie:a.k,sexo:a.s||'?',etapa:['cría','joven','adulto'][gjEtapa(a)],corazones:gcCorazones(a.pts||0),cariño:a.pts||0,diasComidos:a.dc||0,comioHoy:a.ult===hoy,diasSinComer:gjDiasSin(a),nacioAqui:!!a.madre})),
     tipos:gcTipos(G).length, tiposMax:typeof gcTiposMax==='function'?gcTiposMax(q):GJ_TIPOS, bebederoHoy:G.beb===hoy,
     instalaciones:typeof GJ_INST!=='undefined'?Object.fromEntries(Object.entries(GJ_INST).map(([k,d])=>[k,[Math.min(d.p,obraAport(q,d.id)),d.p]])):{},
-    encargos:(G.encH||[]).slice(-14), encargoHoy:G.enc&&G.enc.f===hoy?{titulo:G.enc.e.titulo,hechas:G.enc.r.length,de:G.enc.e.preguntas.length}:null,
+    encargos:(G.encH||[]).slice(-14), retosPendientes:typeof gjRetosPend==='function'?gjRetosPend(q).length:0, encargoHoy:G.enc&&G.enc.f===hoy?{titulo:G.enc.e.titulo,hechas:G.enc.r.length,de:G.enc.e.preguntas.length}:null,
     album:Object.fromEntries(Object.entries(alb).map(([k,e])=>[k,{paginasAbiertas:e.pag||0,completas:[1,2,3,4,5].filter(n=>gjAlbHecha(e,n)).length}])),
     cesto:G.cesto||{}, criasEnCamino:Object.keys(G.espera||{}), seFueron:(G.idos||[]).map(x=>x.n+' ('+x.k+', '+x.f+')'), prevision:G.prev||null
   };
@@ -46,7 +46,7 @@ GJ_DEF.alcalde=function(box){
     const ins=Object.entries(R.instalaciones).map(([k,[v,p]])=>`${GJ_INST[k].e} ${GJ_INST[k].n} ${v>=p?'✓':v+'/'+p}`).join(' · ');
     if(ins) card.append(el('div','counter','🧰 Corral: '+ins));
     const enc=R.encargos.slice(-7).reverse();
-    card.append(el('div','counter','📋 Encargos de Remedios: '+(enc.length?enc.map(x=>`${x.f.slice(8)}/${x.f.slice(5,7)} ${esc(x.t)} ${x.a}/${x.n}`).join(' · '):'todavía ninguno')+(R.encargoHoy&&R.encargoHoy.hechas<R.encargoHoy.de?` · hoy: «${esc(R.encargoHoy.titulo)}» a medias (${R.encargoHoy.hechas}/${R.encargoHoy.de})`:'')));
+    card.append(el('div','counter','📋 Encargos de Remedios: '+(enc.length?enc.map(x=>`${x.f.slice(8)}/${x.f.slice(5,7)} ${x.reto?'🔥 ':''}${esc(x.t)} ${x.a}/${x.n}`).join(' · '):'todavía ninguno')+(R.retosPendientes?` · 🔥 ${R.retosPendientes} ${R.retosPendientes===1?'reto pendiente':'retos pendientes'}`:'')+(R.encargoHoy&&R.encargoHoy.hechas<R.encargoHoy.de?` · hoy: «${esc(R.encargoHoy.titulo)}» a medias (${R.encargoHoy.hechas}/${R.encargoHoy.de})`:'')));
     const al=Object.entries(R.album); card.append(el('div','counter','📖 Álbum: '+(al.length?al.map(([k,e])=>`${GJ_ESP[k].n} ${e.paginasAbiertas}/5 páginas${e.completas?' ('+'⭐'.repeat(e.completas)+')':''}`).join(' · '):'vacío')));
     const ce=Object.entries(R.cesto).filter(([,n])=>n>0); if(ce.length) card.append(el('div','counter','🧺 Cesto: '+ce.map(([k,n])=>GJ_PROD[k].e+' '+(k==='leche'?gjFmtLeche(n):n+(GJ_PROD[k].u?' '+GJ_PROD[k].u:''))).join(' · ')));
     if(R.criasEnCamino.length) card.append(el('div','counter','🐣 Cría en camino: '+Object.entries(G.espera).map(([k,e])=>{ const m=(G.an||[]).find(x=>x.id===e.madre); return (m?esc(m.n):GJ_ESP[k].n)+(k==='gallina'||k==='pato'?' está empollando':' espera una cría')+' (desde el '+e.f.slice(8)+'/'+e.f.slice(5,7)+')'; }).join(' · ')));

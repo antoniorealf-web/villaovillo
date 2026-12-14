@@ -27,6 +27,7 @@ function gcAlEntrar(p){
   if(typeof gjAlbAlDia==='function') gjAlbAlDia(G);
   G.an.forEach(a=>{ const ult=a.ult||a.desde||hoy, sin=dayNum(hoy)-dayNum(ult)-1, debe=Math.max(0,sin-1);
     if(debe>(a.pd||0)){ const antes=gcCorazones(a.pts); a.pts=Math.max(0,(a.pts||0)-2*(debe-(a.pd||0))); a.pd=debe; if(gcCorazones(a.pts)<antes) tristes.push(a.n); } });
+  if(typeof gjRetoIni==='function') gjRetoIni(G);
   if(typeof gjNacimientos==='function') setTimeout(()=>{ if(curScreen==='corral'&&!GC.vis&&GC.p===p) gjNacimientos(p); },1600);
   if(tristes.length){ saveQuiet(); setTimeout(()=>{ if(curScreen==='corral'&&!GC.vis) say({face:'👒',name:'Remedios',text:`${tristes.slice(0,3).join(', ')} ${tristes.length>1?'te han echado':'te ha echado'} de menos. Si les das de comer cada día, el cariño vuelve enseguida.`}); },900); }
 }

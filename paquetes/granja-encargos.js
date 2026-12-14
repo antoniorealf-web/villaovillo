@@ -131,22 +131,23 @@ function gjEncargoHoy(p){
   e.preguntas.forEach(x=>{ x.ops=x.ops.sort(()=>R()-.5); });
   G.enc={f:hoy,e,r:[]}; saveQuiet(); return G.enc;
 }
-async function gjHacerEncargo(){
-  const p=P(); if(!p||GC.vis||VISIT||REMOTO) return; const G=gcIni(p), E=gjEncargoHoy(p), e=E.e;
-  if(E.r.length>=e.preguntas.length) return say({face:'👒',name:'Remedios',text:'¡Ya me has ayudado hoy! Mañana tendré otro encargo para ti.'});
+async function gjHacerEncargo(E){ // sin E: el encargo de hoy; con E: un reto pendiente (gjRetoSiguiente, en granja-retos.js)
+  const p=P(); if(!p||GC.vis||VISIT||REMOTO) return; const G=gcIni(p); E=E||gjEncargoHoy(p); const e=E.e;
+  if(E.r.length>=e.preguntas.length&&!e.reto) return say({face:'👒',name:'Remedios',text:'¡Ya me has ayudado hoy! Mañana tendré otro encargo para ti.'});
   const cab=`${e.img?`<img src="${e.img}" style="width:100%;max-width:560px;display:block;margin:6px auto">`:''}${e.html||''}`;
   const datos=`<div style="background:#fff3cf;border-radius:12px;padding:8px 12px;margin:4px 0 6px;font-size:18px">📋 ${esc(e.intro)}</div>`+cab;
-  const r0=await say({face:'👒',name:'📋 '+e.titulo,text:e.intro,html:cab,buttons:[{t:'Ahora no'},{t:'¡Vamos!',cls:'primary'}]}); if(r0!==1) return;
+  const r0=await say({face:'👒',name:(e.reto?'🔥 Reto: ':'📋 ')+e.titulo,text:(e.reto?'Hoy te traigo un reto de los difíciles. Piensa con calma: si te atascas, te daré una pista. ':'')+e.intro,html:cab,buttons:[{t:'Ahora no'},{t:'¡Vamos!',cls:'primary'}]}); if(r0!==1) return;
   let ganados=0;
   for(let i=E.r.length;i<e.preguntas.length;i++){ const Q=e.preguntas[i]; let intento=0;
     while(true){ const r=await say({face:'👒',name:`Pregunta ${i+1} de ${e.preguntas.length}`,text:Q.q,html:datos,buttons:Q.ops.map(o=>({t:o,cls:'primary'}))}); intento++;
-      if(Q.ops[r]===Q.ok){ const b=intento===1?2:1; p.coins+=b; p.counters.earned+=b; ganados+=b; if(intento===1) addMastery(p,'pan',1); E.r[i]=intento; logAct(p,'ge',1,intento===1?1:0); sfxBuy(); toast(intento===1?`✅ ¡Muy bien! +${b} botones`:`✅ ¡Eso es! +${b}`); save('Encargo de la granja'); break; }
-      await say({face:'👒',name:'Remedios',text:'Mmm, no es eso. Vuelve a mirar los datos con calma y piensa qué te preguntan.',html:datos,buttons:[{t:'Otra vez',cls:'primary'}]});
+      if(Q.ops[r]===Q.ok){ const b=intento===1?(e.reto?3:2):1; p.coins+=b; p.counters.earned+=b; ganados+=b; if(intento===1) addMastery(p,'pan',1); E.r[i]=intento; logAct(p,'ge',1,intento===1?1:0); sfxBuy(); toast(intento===1?`✅ ¡Muy bien! +${b} botones`:`✅ ¡Eso es! +${b}`); save('Encargo de la granja'); break; }
+      const pista=Q.pista||e.pista; await say({face:'👒',name:'Remedios',text:'Mmm, no es eso. Vuelve a mirar los datos con calma y piensa qué te preguntan.',html:(pista?`<div style="background:#e4f3ff;border-radius:12px;padding:8px 12px;margin:4px 0 6px;font-size:18px">💡 Pista: ${esc(pista)}</div>`:'')+datos,buttons:[{t:'Otra vez',cls:'primary'}]});
     } }
   if(e.prev){ G.prev={n:e.prev.n,f:e.prev.f,de:today()}; }
-  G.encH=(G.encH||[]).filter(x=>x.f!==today()).concat([{f:today(),t:e.titulo,n:e.preguntas.length,a:E.r.filter(x=>x===1).length}]).slice(-40); // historial para el alcalde y el informe
+  if(e.reto&&typeof gjRetoHecho==='function') gjRetoHecho(p,G,E);
+  G.encH=(G.encH||[]).filter(x=>x.f!==today()||!!x.reto!==!!e.reto).concat([{f:today(),t:e.titulo,n:e.preguntas.length,a:E.r.filter(x=>x===1).length,reto:!!e.reto}]).slice(-40); // historial para el alcalde y el informe
   await say({face:'👒',name:'Remedios',text:`¡Gracias por tu ayuda! Has ganado ${ganados} botones.${e.prev?` Por cierto: si das de comer cada día a ${e.prev.n}, crecerá el día que has calculado. ¡Ya veremos si aciertas!`:''}`});
-  addNews(p,'📋','ha ayudado a Remedios con un encargo de la granja'); save('Encargo de la granja hecho'); if(typeof showRankUps==='function') await showRankUps(); gcBarra();
+  addNews(p,e.reto?'🔥':'📋',e.reto?'ha resuelto un reto de Remedios en la granja':'ha ayudado a Remedios con un encargo de la granja'); save('Encargo de la granja hecho'); if(typeof showRankUps==='function') await showRankUps(); gcBarra();
 }
 /* previsión: si el animal crece el día que calculó, premio (lo llama gcCuenta al cambiar de etapa) */
 function gjPrevision(p,G,a){ const v=G.prev; if(!v||v.n!==a.n) return; G.prev=null;
