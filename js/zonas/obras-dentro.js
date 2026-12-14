@@ -193,7 +193,7 @@ async function obAporta(o,want){
   const falta=o.precio-obraTotal(o.id); if(falta<=0) return obPanel();
   const give=Math.min(want,p.coins,falta);
   if(give<=0){ const [k,t]=OB_TXT.sinBotones[0]; obHabla(k,t); return say({face:OB_CARA[k],name:NPCS[k].n,text:t}); }
-  const d=obDatos(p); d.a[o.id]=(d.a[o.id]||0)+give; d.ult=o.id; d.sel=o.id; d.hoy={dia:today(),n:((d.hoy&&d.hoy.dia===today())?d.hoy.n:0)+give};
+  const d=obDatos(p); d.a[o.id]=(d.a[o.id]||0)+give; d.ult=o.id; d.sel=o.id; if(!o.solo) d.hoy={dia:today(),n:((d.hoy&&d.hoy.dia===today())?d.hoy.n:0)+give};
   p.coins-=give; addNews(p,'🪵',`ha puesto ${give} botones para «${o.n}»`);
   const hecha=obraHecha(o); if(hecha) addNews(p,o.e,o.solo?`ha terminado «${o.n}» para su corral`:`¡«${o.n}» está terminado! Lo habéis construido entre las dos`);
   save(`Aportó ${give} botones para ${o.n}`); updateHUD(); sfxBuy(); obPanel();

@@ -74,8 +74,8 @@ function gcFondo(W,H,col,q){ // lo que no se mueve, dibujado una vez
   const sx=W*0.8, sg=c.createLinearGradient(sx,0,sx+110,0); sg.addColorStop(0,'#9fb4c4'); sg.addColorStop(.45,'#d6e2ea'); sg.addColorStop(1,'#8aa0b0'); roundRect(c,sx,-30,110,top+10,8); c.fillStyle=sg; c.fill(); ol(c,3);
   gjTramo(c,W*0.74,top+16,W+20,top+16,'#f6f1e6'); for(let px=W*0.74+40;px<W;px+=60) gjPoste(c,px,top+16,'#f6f1e6');
   for(const x of [14,W-14]){ gjTramo(c,x,top+30,x,bot+40,'#f6f1e6'); for(let py=top+60;py<bot+40;py+=70) gjPoste(c,x,py,'#f6f1e6'); }
-  const cx=W*0.18, cy=top+150; roundRect(c,cx-80,cy-28,160,30,8); c.fillStyle='#9a6b3f'; c.fill(); ol(c,2.6); c.fillStyle='#e8c35a'; c.beginPath(); c.ellipse(cx,cy-24,70,9,0,0,Math.PI*2); c.fill();
-  c.fillStyle=OUT; c.font='bold 13px "Baloo 2",sans-serif'; c.textAlign='center'; c.fillText('Comedero',cx,cy+16);
+  const cx=W*0.18, cy=top+150, grande=q&&typeof gjInst==='function'&&gjInst(q,'comedero'); if(!grande){ roundRect(c,cx-80,cy-28,160,30,8); c.fillStyle='#9a6b3f'; c.fill(); ol(c,2.6); c.fillStyle='#e8c35a'; c.beginPath(); c.ellipse(cx,cy-24,70,9,0,0,Math.PI*2); c.fill();
+  c.fillStyle=OUT; c.font='bold 13px "Baloo 2",sans-serif'; c.textAlign='center'; c.fillText('Comedero',cx,cy+16); }
   const bx=W*0.64, byy=top+170; roundRect(c,bx-60,byy-30,120,32,10); c.fillStyle='#bdb19a'; c.fill(); ol(c,2.6); roundRect(c,bx-52,byy-27,104,12,6); c.fillStyle='#7cc4e8'; c.fill(); c.fillStyle='rgba(255,255,255,.7)'; c.fillRect(bx-40,byy-24,26,3);
   c.fillStyle=OUT; c.fillText('Bebedero',bx,byy+16);
   c.save(); c.translate(W-190,top+176); c.scale(1.6,1.6); gjGallinero(c,0,0,col); c.restore();
@@ -83,8 +83,9 @@ function gcFondo(W,H,col,q){ // lo que no se mueve, dibujado una vez
   if(q&&typeof gjInstFondo==='function') gjInstFondo(c,q,W,H,top);
   return cv;
 }
-const GC_TAPA=()=>{ const W=GC.W, top=GC.top; return [{x:W*0.18-90,y:top+110,w:180,h:50},{x:W*0.64-70,y:top+130,w:140,h:50},{x:W-210,y:top+40,w:150,h:150},{x:W*0.45,y:top,w:150,h:60},{x:W-140,y:GC.H-150,w:120,h:140}]; };
-function gcLibre(x,y){ return x>50&&x<GC.W-50&&y>GC.top+80&&y<GC.H-30&&!GC_TAPA().some(r=>x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h); }
+const GC_TAPA=()=>{ const W=GC.W, top=GC.top, q=GC.p, ins=k=>q&&typeof gjInst==='function'&&gjInst(q,k); return [{x:W-165,y:top+262,w:140,h:50},...(ins('estanque')?[{x:W*0.36-128,y:GC.H-196,w:256,h:92}]:[]),...(ins('establo')?[{x:30,y:top+190,w:155,h:150}]:[]),{x:W*0.18-90,y:top+110,w:180,h:50},{x:W*0.64-70,y:top+130,w:140,h:50},{x:W-210,y:top+40,w:150,h:150},{x:W*0.45,y:top,w:150,h:60},{x:W-140,y:GC.H-150,w:120,h:140}]; };
+function gcLibre(x,y){ return x>50&&x<GC.W-50&&y>GC.top+130&&y<GC.H-30&&!GC_TAPA().some(r=>x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h); }
+function gcLinea(x0,y0,x1,y1){ for(let t=0.1;t<1;t+=0.1) if(!gcLibre(x0+(x1-x0)*t,y0+(y1-y0)*t)) return false; return true; } // sin cruzar el estanque ni el establo
 function gcSitio(seed){ for(let i=0;i<40;i++){ const x=60+Math.random()*(GC.W-120), y=GC.top+90+Math.random()*(GC.H-GC.top-130); if(gcLibre(x,y)) return [x,y]; } return [GC.W/2,GC.H-80]; }
 
 /* ---------- abrir ---------- */
@@ -127,7 +128,7 @@ function gcPaso(dt){
     if(!s){ const [x,y]=gcSitio(); s=GC.st[a.id]={x,y,tx:x,ty:y,dir:Math.random()<.5?1:-1,w:Math.random()*2,mv:false}; }
     if(s.w>0){ s.w-=dt; s.mv=false; return; }
     const dx=s.tx-s.x, dy=s.ty-s.y, L=Math.hypot(dx,dy), v=(E.tam==='p'?38:30)*(gjEtapa(a)===0?1.15:1);
-    if(L<3){ s.w=1.5+Math.random()*4; const ang=Math.random()*Math.PI*2, r=60+Math.random()*180; let nx=s.x+Math.cos(ang)*r, ny=s.y+Math.sin(ang)*r*0.6; if(!gcLibre(nx,ny)) [nx,ny]=gcSitio(); s.tx=nx; s.ty=ny; return; }
+    if(L<3){ s.w=1.5+Math.random()*4; const ang=Math.random()*Math.PI*2, r=60+Math.random()*180; let nx=s.x+Math.cos(ang)*r, ny=s.y+Math.sin(ang)*r*0.6; if(!gcLibre(nx,ny)||!gcLinea(s.x,s.y,nx,ny)){ let ok=false; for(let j=0;j<12&&!ok;j++){ [nx,ny]=gcSitio(); ok=gcLinea(s.x,s.y,nx,ny); } if(!ok){ nx=s.x; ny=s.y; } } s.tx=nx; s.ty=ny; return; }
     s.mv=true; s.x+=dx/L*Math.min(L,v*dt); s.y+=dy/L*Math.min(L,v*dt); if(Math.abs(dx)>2) s.dir=dx>0?1:-1; });
   const y=GC.yo; if(y){ const dx=y.tx-y.x, dy=y.ty-y.y, L=Math.hypot(dx,dy); y.mv=L>3; if(y.mv){ const v=150*dt; y.x+=dx/L*Math.min(L,v); y.y+=dy/L*Math.min(L,v); if(Math.abs(dx)>2) y.dir=dx>0?1:-1; } }
 }
@@ -217,8 +218,8 @@ async function gcComprar(){
 const GC_IDEAS={h:['Lola','Pipa','Luna','Canela','Nube','Perla','Margarita','Galleta','Rosita','Chispa','Bolita','Estrella','Mora','Lila','Trufa','Menta'],
   m:['Kiko','Trueno','Copo','Pancho','Toby','Rayo','Pipo','Choco','Lucero','Pompón','Brinco','Bigotes','Botón','Fideo','Nilo','Tizón']};
 async function gcPideNombre(s,G){
-  const usados=new Set(G.an.map(a=>a.n.toLowerCase())), ideas=GC_IDEAS[s].filter(n=>!usados.has(n.toLowerCase())).sort(()=>Math.random()-.5).slice(0,6);
-  const pr=say({face:'👒',name:'Remedios',speak:false,text:(s==='h'?'¿Cómo la quieres llamar?':'¿Cómo lo quieres llamar?')+' Escribe su nombre o elige una idea.',
+  const usados=new Set(G.an.map(a=>a.n.toLowerCase())), ideas=(GC_IDEAS[s]||GC_IDEAS.h.slice(0,8).concat(GC_IDEAS.m.slice(0,8))).filter(n=>!usados.has(n.toLowerCase())).sort(()=>Math.random()-.5).slice(0,6);
+  const pr=say({face:'👒',name:'Remedios',speak:false,text:(s==='h'?'¿Cómo la quieres llamar?':s==='m'?'¿Cómo lo quieres llamar?':'¿Qué nombre le pones a la cría?')+' Escribe su nombre o elige una idea.',
     html:`<input class="inputline" id="gc-nom" maxlength="14" style="width:100%;font-size:22px" autocomplete="off"><div class="gc-ideas">${ideas.map(n=>`<button class="btn" data-n="${n}">${n}</button>`).join('')}</div>`,
     buttons:[{t:'Cancelar'},{t:'¡Ese nombre!',cls:'primary'}]});
   setTimeout(()=>{ document.querySelectorAll('.gc-ideas button').forEach(b=>b.onclick=()=>{ $('#gc-nom').value=b.dataset.n; }); },30);

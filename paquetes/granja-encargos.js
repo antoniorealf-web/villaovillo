@@ -78,11 +78,11 @@ function gjAnimalesDe(G,R){ // los suyos o unos inventados
   if(G.an.length>=3) return G.an.map(a=>({n:a.n,k:a.k,e:gjEtapa(a),dc:a.dc||0,cor:gcCorazones(a.pts),s:a.s}));
   return ['gallina','vaca','cabra','conejo'].map((k,i)=>({n:GJ_NOMBRES_INV[k][Math.floor(R()*GJ_NOMBRES_INV[k].length)],k,e:i%3,dc:Math.floor(R()*15),cor:1+Math.floor(R()*4),s:'h'}));
 }
-/* Plantillas: cada una devuelve {titulo, intro, img?, preguntas:[{q, ok, ops}], prev?} o null si no se puede */
+/* Plantillas: cada una devuelve {titulo, intro, graf? (opciones de gjGrafica), html?, preguntas:[{q, ok, ops}], prev?} o null si no se puede */
 const GJ_ENC9=[
   function grafHuevos(G,R,real,p,nv=2){ const nd=nv<=1?5:7, dias=gjDias(nd), et=dias.map(gjDiaCorto); let v=gjSerie(G,'pr','huevo',nd); const mio=real&&v.reduce((s,x)=>s+x,0)>=5; if(!mio) v=et.map(()=>nv<=1?1+Math.floor(R()*4):nv>=3?2+Math.floor(R()*8):1+Math.floor(R()*5));
     const tot=v.reduce((s,x)=>s+x,0), imax=v.indexOf(Math.max(...v)), imin=v.indexOf(Math.min(...v)), dif=v[imax]-v[imin];
-    return {titulo:'Los huevos de la semana',intro:mio?'Mira la gráfica con los huevos que han puesto TUS gallinas.':'Esta es la gráfica de huevos de la granja de mi prima.',img:gjGrafica({titulo:'🥚 Huevos de cada día',etiquetas:et,valores:v,color:'#f4d58a'}),
+    return {titulo:'Los huevos de la semana',intro:mio?'Mira la gráfica con los huevos que han puesto TUS gallinas.':'Esta es la gráfica de huevos de la granja de mi prima.',graf:({titulo:'🥚 Huevos de cada día',etiquetas:et,valores:v,color:'#f4d58a'}),
       preguntas:[v.filter(x=>x===v[imax]).length>1?Object.assign({q:'¿Cuántos huevos se pusieron el día que más hubo?'},gjNums(v[imax],R,[1,-1,2])):Object.assign({q:'¿Qué día se pusieron más huevos?'},gjOpc(GJ_DLARGO[et[imax]],et.filter((x,i)=>v[i]<v[imax]).slice(0,3).map(x=>GJ_DLARGO[x]))),Object.assign({q:`¿Cuántos huevos se pusieron en ${nd===7?'toda la semana':'esos '+nd+' días'}?`},gjNums(tot,R,[-2,3,-5,7])),Object.assign({q:`¿Cuántos huevos más hubo el ${GJ_DLARGO[et[imax]]} que el ${GJ_DLARGO[et[imin]]}?`},gjNums(dif,R,[1,-1,2,v[imax]-dif]))].slice(0,nv<=1?2:3)}; },
   function planComida(G,R,real,p,nv=2){ const ces=gcCesta(p)||{}, tot=Object.values(ces).reduce((s,x)=>s+x,0); const mio=real&&tot>=4&&G.an.length>=2;
     const N=mio?tot:nv<=1?6+Math.floor(R()*9):nv>=3?15+Math.floor(R()*25):8+Math.floor(R()*12), M=mio?G.an.length:nv<=1?2+Math.floor(R()*2):2+Math.floor(R()*4), d=Math.floor(N/M), sobra=N-d*M, falta5=Math.max(0,5*M-N);
@@ -128,7 +128,7 @@ const GJ_ENC9=[
 const GJ_ENC6=[
   function picto(G,R,real,p,nv=1){ const nd=nv<=1?3:5, dias=gjDias(nd), et=dias.map(gjDiaCorto); let v=gjSerie(G,'pr','huevo',nd); const mio=real&&v.reduce((s,x)=>s+x,0)>=3; if(!mio) v=et.map(()=>1+Math.floor(R()*(nv>=3?6:4)));
     const imax=v.indexOf(Math.max(...v)), imin=v.indexOf(Math.min(...v));
-    return {titulo:'¡Cuenta los huevos!',intro:mio?'Estos son los huevos de TUS gallinas.':'Estos son los huevos de la granja de mi prima.',img:gjGrafica({titulo:'Huevos de cada día',etiquetas:et,valores:v,picto:true,icono:'🥚'}),
+    return {titulo:'¡Cuenta los huevos!',intro:mio?'Estos son los huevos de TUS gallinas.':'Estos son los huevos de la granja de mi prima.',graf:({titulo:'Huevos de cada día',etiquetas:et,valores:v,picto:true,icono:'🥚'}),
       preguntas:[v.filter(x=>x===v[imax]).length>1?Object.assign({q:'¿Cuántos huevos hubo el día con más huevos?'},gjNums(v[imax],R,[1,-1,2])):Object.assign({q:'¿Qué día hubo más huevos?'},gjOpc(GJ_DLARGO[et[imax]],et.filter((x,i)=>v[i]<v[imax]).slice(0,2).map(x=>GJ_DLARGO[x]))),Object.assign({q:`¿Cuántos huevos hubo el ${GJ_DLARGO[et[imin]]}?`},gjNums(v[imin],R,[1,2,-1])),
         Object.assign({q:`¿Cuántos huevos más hubo el ${GJ_DLARGO[et[imax]]} que el ${GJ_DLARGO[et[imin]]}?`,pista:'Cuenta los huevos de los dos días y mira cuántos de más tiene el día mayor.'},gjNums(v[imax]-v[imin],R,[1,2,-1]))].slice(0,nv>=3?3:2)}; },
   function cuenta(G,R,real){ const mio=real&&G.an.length>=3; const por={};
@@ -176,7 +176,8 @@ function gjEncargoHoy(p){
 async function gjHacerEncargo(E){ // sin E: el encargo de hoy; con E: un reto pendiente (gjRetoSiguiente, en granja-retos.js)
   const p=P(); if(!p||GC.vis||VISIT||REMOTO) return; const G=gcIni(p); E=E||gjEncargoHoy(p); const e=E.e;
   if(E.r.length>=e.preguntas.length&&!e.reto) return say({face:'👒',name:'Remedios',text:'¡Ya me has ayudado hoy! Mañana tendré otro encargo para ti.'});
-  const cab=`${e.img?`<img src="${e.img}" style="width:100%;max-width:560px;display:block;margin:6px auto">`:''}${e.html||''}`;
+  const img=e.graf?gjGrafica(e.graf):e.img; // la gráfica se dibuja al abrir (no se guarda la imagen en la partida)
+  const cab=`${img?`<img src="${img}" style="width:100%;max-width:560px;display:block;margin:6px auto">`:''}${e.html||''}`;
   const datos=`<div style="background:#fff3cf;border-radius:12px;padding:8px 12px;margin:4px 0 6px;font-size:18px">📋 ${esc(e.intro)}</div>`+cab;
   const r0=await say({face:'👒',name:(e.reto?'🔥 Reto: ':'📋 ')+e.titulo,text:(e.reto?'Hoy te traigo un reto de los difíciles. Piensa con calma: si te atascas, te daré una pista. ':'')+e.intro,html:cab,buttons:[{t:'Ahora no'},{t:'¡Vamos!',cls:'primary'}]}); if(r0!==1) return;
   let ganados=0;
@@ -196,5 +197,5 @@ async function gjHacerEncargo(E){ // sin E: el encargo de hoy; con E: un reto pe
 }
 /* previsión: si el animal crece el día que calculó, premio (lo llama gcCuenta al cambiar de etapa) */
 function gjPrevision(p,G,a){ const v=G.prev; if(!v||v.n!==a.n) return; G.prev=null;
-  if(v.f===today()){ p.coins+=5; p.counters.earned+=5; setTimeout(()=>say({face:'👒',name:'Remedios',text:`¡${a.n} ha crecido justo el día que calculaste! Tu previsión era perfecta. Te doy 5 botones de premio.`}),2500); }
+  if(v.f===today()){ p.coins+=5; p.counters.earned+=5; gcAviso({face:'👒',name:'Remedios',text:`¡${a.n} ha crecido justo el día que calculaste! Tu previsión era perfecta. Te doy 5 botones de premio.`},1200); }
   else setTimeout(()=>toast(`${a.n} ha crecido. ¡Tu previsión decía otro día, pero casi!`,3200),2500); }

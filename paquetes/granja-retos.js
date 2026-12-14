@@ -3,7 +3,7 @@
    GRANJA · retos de Remedios para el grupo 9 (desde el 14 dic 2026)
    - Además del encargo de cada día (que sigue igual), los martes, jueves y sábados (gjDiaReto) Remedios trae un reto:
      problemas de varios pasos, lógica, revisar el trabajo de Hilo y datos que faltan. Grupo 9: GJ_RETO9; grupo 6:
-     GJ_RETO6 (más corto y sencillo: leer y pensar). Mismo formato que GJ_ENC9 ({titulo, intro, img?, html?,
+     GJ_RETO6 (más corto y sencillo: leer y pensar). Mismo formato que GJ_ENC9 ({titulo, intro, graf?, html?,
      preguntas:[{q, ok, ops, pista?}], pista?}) con e.reto.
    - Se acumulan: los retos de esos días que no ha hecho siguen pendientes (como mucho los 3 últimos, GJ_RETO_MAX).
      Datos en G.retos = {ini, hechos:[días], act:{f, e, r}}: ini = primer día que entró en su corral (antes no cuenta),
@@ -25,7 +25,7 @@ const GJ_RETO9=[
     const tot=v.reduce((s,x)=>s+x,0), totH=mal.reduce((s,x)=>s+x,0);
     const tabla=`<table style="margin:8px auto;border-collapse:collapse;font-size:17px;font-family:'Patrick Hand',cursive" border="1" cellpadding="5"><tr><th colspan="2">📓 Cuaderno de Hilo</th></tr>${et.map((x,j)=>`<tr><td>${GJ_DLARGO[x]}</td><td>${mal[j]} ${mal[j]===1?'huevo':'huevos'}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${totH} huevos</b></td></tr></table>`;
     return {titulo:'Revisa el cuaderno de Hilo',intro:`Hilo ha copiado en su cuaderno los huevos de ${mio?'tus gallinas':'las gallinas de mi prima'} y ha hecho la suma. ${dos?'Pero creo que ha copiado mal más de un número':'Pero creo que ha copiado mal un número'}. ¡Compáralo con la gráfica!`,
-      img:gjGrafica({titulo:'🥚 Huevos de cada día',etiquetas:et,valores:v,color:'#f4d58a'}),html:tabla,
+      graf:({titulo:'🥚 Huevos de cada día',etiquetas:et,valores:v,color:'#f4d58a'}),html:tabla,
       preguntas:[dos?Object.assign({q:'¿Cuántos días copió mal Hilo?',pista:'Mira día por día: el número de la barra y el del cuaderno tienen que ser iguales.'},gjOpc('2',['1','3','4'])):Object.assign({q:'¿Qué día copió mal Hilo?',pista:'Mira día por día: el número de la barra y el del cuaderno tienen que ser iguales.'},gjOpc(GJ_DLARGO[et[i]],et.filter((x,j)=>j!==i).slice(0,3).map(x=>GJ_DLARGO[x]))),
         Object.assign({q:dos?'Con los números bien copiados, ¿cuántos huevos hubo en total?':'Con el número bien copiado, ¿cuántos huevos hubo en total?',pista:dos?'Suma otra vez los números de la gráfica, no los del cuaderno.':`Puedes sumar todo de nuevo o arreglar la suma de Hilo: quita lo que puso de más (o añade lo que le faltó) el ${GJ_DLARGO[et[i]]}.`},gjNums(tot,R,[totH-tot,1,-1,2])),
         Object.assign({q:'¿Cuántos huevos de diferencia hay entre el total de Hilo y el de verdad?'},gjNums(Math.abs(totH-tot),R,[1,-1,2,tot-Math.abs(totH-tot)]))]}; },
@@ -106,7 +106,7 @@ const GJ_RETO6=[
   function hiloCuenta6(G,R,real,p,nv=2){ const nd=nv>=3?5:3, dias=gjDias(nd), et=dias.map(gjDiaCorto); let v=gjSerie(G,'pr','huevo',nd); if(!(real&&v.reduce((s,x)=>s+x,0)>=3)) v=et.map(()=>1+Math.floor(R()*(nv>=4?6:4)));
     const i=Math.floor(R()*nd), mal=v.slice(); mal[i]=v[i]+1;
     return {titulo:'Hilo ha contado mal',intro:'Hilo ha contado los huevos de cada día. Pero en un día se ha equivocado. ¡Míralo bien!',
-      img:gjGrafica({titulo:'Huevos de cada día',etiquetas:et,valores:v,picto:true,icono:'🥚'}),
+      graf:({titulo:'Huevos de cada día',etiquetas:et,valores:v,picto:true,icono:'🥚'}),
       html:`<div style="font-family:'Patrick Hand',cursive;font-size:21px;text-align:center;line-height:1.5">📓 Hilo dice:<br>${et.map((x,j)=>`${GJ_DLARGO[x]}: ${mal[j]} ${mal[j]===1?'huevo':'huevos'}`).join('<br>')}</div>`,
       pista:'Cuenta los huevos de cada día con el dedo y compara con lo que dice Hilo.',
       preguntas:[Object.assign({q:'¿Qué día se equivocó Hilo?'},gjOpc(GJ_DLARGO[et[i]],et.filter((x,j)=>j!==i).slice(0,2).map(x=>GJ_DLARGO[x]))),

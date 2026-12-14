@@ -22,7 +22,7 @@ const GJ_INST={
   amp1:{id:'gjAmp1',n:'Corral más grande',e:'🧱',p:200,txt:'Rufo alarga la valla: caben 8 tipos de animales.',forma:[{t:'r',x:-46,y:-6,w:92,h:6,c:'#7fc06a'},{t:'r',x:-44,y:-26,w:88,h:4,c:'#f6f1e6'},{t:'r',x:-44,y:-16,w:88,h:4,c:'#f6f1e6'},{t:'r',x:-44,y:-30,w:6,h:26,c:'#f6f1e6'},{t:'r',x:38,y:-30,w:6,h:26,c:'#f6f1e6'}]},
   amp2:{id:'gjAmp2',n:'Corral enorme',e:'🏞️',p:350,txt:'Todavía más sitio: caben 10 tipos de animales.',forma:[{t:'r',x:-46,y:-6,w:92,h:6,c:'#7fc06a'},{t:'r',x:-46,y:-30,w:92,h:4,c:'#f6f1e6'},{t:'r',x:-46,y:-18,w:92,h:4,c:'#f6f1e6'},{t:'c',x:0,y:-40,r:8,c:'#f4c430'}]}
 };
-function gjGranjaLista(){ return typeof GJ_OBRA!=='undefined'&&obraHecha(GJ_OBRA); }
+function gjGranjaLista(){ return typeof GJ_OBRA!=='undefined'&&obraHecha(GJ_OBRA)&&(typeof ampActivo!=='function'||ampActivo()); } // terminada y con el pueblo ampliado
 Object.entries(GJ_INST).forEach(([k,d])=>{ d.obra=obra({ id:d.id, n:d.n, e:d.e, precio:d.p, txt:d.txt, solo:true, forma:d.forma, donde:'En tu corral de la granja.',
   cuando:()=>{ if(!gjGranjaLista()) return false; const q=P(); if(!q) return false; const G=gcLee(q);
     if(k==='comedero') return gcTipos(G).length>=4||gjInst(q,k);
@@ -38,16 +38,17 @@ function gjInstFondo(c,q,W,H,top){
   if(gjInst(q,'estanque')){ const x=W*0.36, y=H-150; c.beginPath(); c.ellipse(x,y,120,44,0,0,Math.PI*2); c.fillStyle='#7cc4e8'; c.fill(); c.strokeStyle='#bdb19a'; c.lineWidth=8; c.stroke(); ol(c,2.4);
     c.fillStyle='rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(x-30,y-10,34,6,0,0,Math.PI*2); c.fill();
     for(const [dx,dy] of [[-90,-10],[95,6],[60,-30]]){ c.beginPath(); c.ellipse(x+dx,y+dy,12,6,0,0,Math.PI*2); c.fillStyle='#6fae46'; c.fill(); ol(c,1.6); } }
-  if(gjInst(q,'establo')){ const x=40, y=top+250; roundRect(c,x,y-90,130,90,6); c.fillStyle='#b98552'; c.fill(); ol(c,2.6);
+  if(gjInst(q,'establo')){ const x=40, y=top+330; roundRect(c,x,y-90,130,90,6); c.fillStyle='#b98552'; c.fill(); ol(c,2.6);
     c.strokeStyle='#7c522d'; c.lineWidth=1.6; for(let k=1;k<6;k++){ c.beginPath(); c.moveTo(x+k*22,y-90); c.lineTo(x+k*22,y); c.stroke(); }
     c.beginPath(); c.moveTo(x-10,y-86); c.lineTo(x+65,y-130); c.lineTo(x+140,y-86); c.closePath(); c.fillStyle='#7a5230'; c.fill(); ol(c,2.6);
     roundRect(c,x+42,y-56,46,56,4); c.fillStyle='#4a2f1e'; c.fill(); ol(c,2); c.fillStyle='#e8c35a'; c.fillRect(x+46,y-16,38,14); }
   if(gjInst(q,'comedero')){ const cx=W*0.18, cy=top+150; roundRect(c,cx-110,cy-30,220,32,8); c.fillStyle='#8a5a36'; c.fill(); ol(c,2.6); c.fillStyle='#e8c35a'; c.beginPath(); c.ellipse(cx,cy-26,98,9,0,0,Math.PI*2); c.fill();
-    ['🥕','🥬','🥦','🫘'].forEach((e,i)=>{ c.font='16px serif'; c.textAlign='center'; c.fillStyle='#000'; c.fillText(e,cx-66+i*44,cy-22); }); }
+    ['🥕','🥬','🥦','🫘'].forEach((e,i)=>{ c.font='16px serif'; c.textAlign='center'; c.fillStyle='#000'; c.fillText(e,cx-66+i*44,cy-22); });
+    c.fillStyle=OUT; c.font='bold 13px "Baloo 2",sans-serif'; c.textAlign='center'; c.fillText('Comedero grande',cx,cy+16); }
   if(gjInst(q,'nidal')){ const x=W-190-30, y=top+190; roundRect(c,x,y,46,26,8); c.fillStyle='#c99560'; c.fill(); ol(c,2); c.fillStyle='#e8c35a'; c.fillRect(x+4,y+4,38,8); }
 }
 function gjNidoDibujo(c,q){ const G=gcLee(q); if(!G.espera) return; ['gallina','pato'].forEach((k,i)=>{ const e=G.espera[k]; if(!e) return;
-  const x=GC.W-250-i*70, y=GC.top+230; c.beginPath(); c.ellipse(x,y,26,10,0,0,Math.PI*2); c.fillStyle='#c49a35'; c.fill(); ol(c,2);
+  const x=GC.W-60-i*62-30, y=GC.top+292; c.beginPath(); c.ellipse(x,y,26,10,0,0,Math.PI*2); c.fillStyle='#c49a35'; c.fill(); ol(c,2);
   for(let j=0;j<3;j++){ c.beginPath(); c.ellipse(x-12+j*12,y-6,6,8,0,0,Math.PI*2); c.fillStyle='#fffaf0'; c.fill(); ol(c,1.6); } }); }
 
 /* ---------- comida para todos (comedero grande) ---------- */
@@ -69,9 +70,9 @@ async function gjNacimientos(p){
   for(const k of Object.keys(G.espera)){ const e=G.espera[k]; if(dayNum(hoy)-dayNum(e.f)<3) continue;
     delete G.espera[k]; if(G.an.filter(a=>a.k===k).length>=GJ_FAMILIA) continue;
     const E=GJ_ESP[k], madre=G.an.find(a=>a.id===e.madre);
-    await say({face:'👒',name:'Remedios',text:k==='gallina'||k==='pato'?`¡${madre?madre.n:'Tu '+E.adulto[1].toLowerCase()} ha estado empollando y han roto el cascarón! Ha nacido ${k==='gallina'?'un pollito':'un patito'}.`:`¡Qué alegría! ${madre?madre.n:'Tu '+E.adulto[1].toLowerCase()} ha tenido una cría: ¡un ${E.cria[0].toLowerCase()}!`,
+    await say({face:'👒',name:'Remedios',text:k==='gallina'||k==='pato'?`¡${madre?madre.n:'Tu '+E.adulto[1].toLowerCase()} ha estado empollando y han roto el cascarón! Ha nacido ${k==='gallina'?'un pollito':'un patito'}.`:`¡Qué alegría! ${madre?madre.n:'Tu '+E.adulto[1].toLowerCase()} ha tenido una cría de ${GJ_SING[k]}.`,
       html:`<div style="text-align:center"><img src="${gcMini(k,0,false)}" style="width:150px"></div><div class="counter" style="text-align:center">Todavía no se sabe si es macho o hembra: lo descubrirás cuando crezca.</div>`});
-    const nombre=await gcPideNombre(Math.random()<.5?'h':'m',G)||(E.cria[0]+' '+(G.an.length+1));
+    const nombre=await gcPideNombre('?',G)||(E.cria[0]+' '+(G.an.length+1));
     const a={id:'a'+Date.now().toString(36)+Math.floor(Math.random()*100),k,s:null,n:nombre,v:0,dc:0,pts:10,ult:null,desde:hoy,comp:0,madre:e.madre};
     G.an.push(a); G.ultNac[k]=hoy; addNews(p,'🐣',`ha visto nacer a ${nombre} en su corral`); fanfare(); save('Nació '+nombre); gcBarra();
   }
@@ -82,7 +83,7 @@ async function gjNacimientos(p){
     const ok=a=>gjEtapa(a)===2&&(a.pts||0)>=45&&gjComioDias(G,a,3), m=fam.find(a=>a.s==='m'&&ok(a)), h=fam.find(a=>a.s==='h'&&ok(a));
     if(!m||!h) continue; const prob=(k==='gallina'||k==='pato')&&gjInst(p,'nidal')?0.2:0.1; if(Math.random()>=prob) continue;
     G.espera[k]={f:hoy,madre:h.id}; saveQuiet();
-    setTimeout(()=>say({face:'👒',name:'Remedios',text:k==='gallina'||k==='pato'?`¡Mira junto al gallinero! ${h.n} ha puesto un nido y se ha sentado encima a dar calor a los huevos. Dentro de 3 días…`:`Creo que ${h.n} va a tener ${E.cria[0]==='Gazapo'?'gazapos':'un '+E.cria[0].toLowerCase()} muy pronto. ¡Cuídala mucho estos días!`}),1500);
+    gcAviso({face:'👒',name:'Remedios',text:k==='gallina'||k==='pato'?`¡Mira junto al gallinero! ${h.n} ha puesto un nido y se ha sentado encima a dar calor a los huevos. Dentro de 3 días…`:`Creo que ${h.n} va a tener una cría muy pronto. ¡Cuídala mucho estos días!`});
   }
 }
 

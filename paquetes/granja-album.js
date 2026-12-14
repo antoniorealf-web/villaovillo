@@ -143,7 +143,7 @@ async function gjAlbPreguntas(q,k,n){
   for(let i=0;i<qs.length;i++){ if(e.q[n][i]>0) continue;
     const [preg,buena,...malas]=qs[i]; let intento=0;
     while(true){ const ops=[buena,...malas].sort(()=>Math.random()-.5);
-      const r=await say({face:'👒',name:`Pregunta ${i+1} de ${qs.length}`,text:preg,buttons:ops.map(o=>({t:o,cls:'primary'}))});
+      const r=await say({face:'👒',name:`Pregunta ${i+1} de ${qs.length}`,text:preg,html:`<details style="margin:4px 0 6px"><summary style="font-size:17px;cursor:pointer">📖 Volver a leer la página</summary><div style="font-size:${grupo==='6'?20:17}px;line-height:1.4;margin-top:6px">${esc(P_['t'+grupo])}</div></details>`,buttons:ops.map(o=>({t:o,cls:'primary'}))});
       intento++;
       if(ops[r]===buena){ e.q[n][i]=intento===1?1:2; if(intento===1){ addMastery(p,'bib',1); } logAct(p,'ga',1,intento===1?1:0); sfxBuy(); toast(intento===1?'✅ ¡Muy bien! +1 de Biblioteca':'✅ ¡Eso es!'); break; }
       await say({face:'👒',name:'Remedios',text:'Casi… Vuelve a leer la página con calma y prueba otra vez.',buttons:[{t:'Otra vez',cls:'primary'}]});

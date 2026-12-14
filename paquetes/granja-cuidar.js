@@ -14,6 +14,11 @@
    Sin botones: el premio es verlos crecer y quererla. Nada de esto se hace en una visita ni en el paseo.
    ========================================================= */
 const GC_FX=[]; // corazones y verduras que flotan en el corral
+/* avisos que llegan con retraso (crecer, nidos, corazones que bajan…): esperan a que no haya otro diálogo abierto,
+   para no tapar una pregunta o una compra a medias, y salen de uno en uno. Si la niña ya ha salido del corral, no salen. */
+function gcAviso(o,espera){ GC.cola=(GC.cola||Promise.resolve()).then(()=>new Promise(res=>{ let n=0;
+  const t=()=>{ if(curScreen!=='corral'||GC.vis) return res(); if($('#dlg').classList.contains('on')){ if(++n>200) return res(); return setTimeout(t,500); } say(o).then(res); };
+  setTimeout(t,espera||600); })); return GC.cola; }
 function gcHoy(){ return today(); }
 function gcHambre(a){ return a.ult!==gcHoy(); }
 function gcFav(a,cult){ return GJ_ESP[a.k].fav.includes(cult); }
@@ -28,8 +33,8 @@ function gcAlEntrar(p){
   G.an.forEach(a=>{ const ult=a.ult||a.desde||hoy, sin=dayNum(hoy)-dayNum(ult)-1, debe=Math.max(0,sin-1);
     if(debe>(a.pd||0)){ const antes=gcCorazones(a.pts); a.pts=Math.max(0,(a.pts||0)-2*(debe-(a.pd||0))); a.pd=debe; if(gcCorazones(a.pts)<antes) tristes.push(a.n); } });
   if(typeof gjRetoIni==='function') gjRetoIni(G);
-  if(typeof gjNacimientos==='function') setTimeout(()=>{ if(curScreen==='corral'&&!GC.vis&&GC.p===p) gjNacimientos(p); },1600);
-  if(tristes.length){ saveQuiet(); setTimeout(()=>{ if(curScreen==='corral'&&!GC.vis) say({face:'👒',name:'Remedios',text:`${tristes.slice(0,3).join(', ')} ${tristes.length>1?'te han echado':'te ha echado'} de menos. Si les das de comer cada día, el cariño vuelve enseguida.`}); },900); }
+  if(typeof gjNacimientos==='function') GC.cola=(GC.cola||Promise.resolve()).then(()=>new Promise(res=>{ let n=0; const t=()=>{ if(curScreen!=='corral'||GC.vis||GC.p!==p) return res(); if($('#dlg').classList.contains('on')){ if(++n>200) return res(); return setTimeout(t,500); } gjNacimientos(p).then(res,res); }; setTimeout(t,1600); }));
+  if(tristes.length){ saveQuiet(); gcAviso({face:'👒',name:'Remedios',text:`${tristes.slice(0,3).join(', ')} ${tristes.length>1?'te han echado':'te ha echado'} de menos. Si les das de comer cada día, el cariño vuelve enseguida.`},900); }
 }
 function gcSube(p,G,a,n,motivo){
   const antes=gcCorazones(a.pts); a.pts=Math.min(100,(a.pts||0)+n); const ahora=gcCorazones(a.pts);
@@ -45,8 +50,8 @@ function gcCuenta(p,G,a){ // ¿cuenta hoy como día bien comido?
   if(e1>e0&&typeof gjPrevision==='function') gjPrevision(p,G,a);
   let descubre=''; if(e1===1&&e0===0&&!a.s){ a.s=Math.random()<.5?'m':'h'; descubre=a.s==='h'?'¡Y ya se sabe: es hembra! ':'¡Y ya se sabe: es macho! '; }
   if(e1>e0){ const nom=gjNombreDe(a); addNews(p,e1===2?'🎉':'🌱',`ha visto crecer a ${a.n}: ya es ${e1===2?'adult'+(a.s==='h'?'a':'o'):'joven'} (${nom.toLowerCase()})`); fanfare();
-    setTimeout(()=>say({face:'👒',name:'Remedios',text:`¡Mira a ${a.n}! Ya no es una cría: ahora es ${a.s==='h'?'una':'un'} ${nom.toLowerCase()}. ${descubre}¡Cómo ha crecido gracias a tus cuidados!`,
-      html:`<div style="text-align:center"><img src="${gcMini(a.k,e1,a.s==='m')}" style="width:180px"></div>`}),600); }
+    gcAviso({face:'👒',name:'Remedios',text:`¡Mira a ${a.n}! Ya no es una cría: ahora es ${a.s==='h'?'una':'un'} ${nom.toLowerCase()}. ${descubre}¡Cómo ha crecido gracias a tus cuidados!`,
+      html:`<div style="text-align:center"><img src="${gcMini(a.k,e1,a.s==='m')}" style="width:180px"></div>`}); }
 }
 /* ---------- acciones ---------- */
 function gcPuedeCuidar(){ const p=P(); return !!p&&!GC.vis&&!VISIT&&!REMOTO&&GC.p===p; }
