@@ -26,7 +26,8 @@ const MSG_RANGO={nuevo:0,pendiente:0,aceptada:1,hecha:2,validada:3,leida:4,cobra
 function unePorId(loc,rem,key,elige){ const m=new Map(); (loc||[]).forEach(x=>{ if(x&&x[key]!=null) m.set(x[key],x); }); (Array.isArray(rem)?rem:[]).forEach(x=>{ if(!x||x[key]==null) return; const a=m.get(x[key]); m.set(x[key],a?elige(a,x):x); }); return [...m.values()]; }
 function mezclaPueblo(pu){
   if(!pu||typeof pu!=='object') return false;
-  const antes=JSON.stringify(puebloDatos());
+  const sinHora=()=>JSON.stringify(Object.assign(puebloDatos(),{en:0})); // «en» es la hora: no cuenta como cambio
+  const antes=sinHora();
   // notas del tablón: historial primero (dice cuáles se quitaron o sustituyeron)
   DB.notasHist=unePorId(DB.notasHist,pu.notasHist,'id',(a,b)=>a.fin?a:b.fin?b:a).sort((a,b)=>(a.t||0)-(b.t||0)).slice(-300);
   const fin=new Set(DB.notasHist.filter(h=>h.fin).map(h=>h.id));
@@ -55,10 +56,10 @@ function mezclaPueblo(pu){
   DB.recTasks=unePorId(DB.recTasks,pu.recTasks,'rid',a=>a).filter(r=>!rb.has(r.rid));
   // ajustes del pueblo: gana el cambio más reciente
   if((+pu.ajT||0)>(+DB.ajT||0)){ if(pu.dayMode) DB.dayMode=pu.dayMode; DB.paqForce=pu.paqForce||{}; DB.ajT=+pu.ajT; try{ nightCache.t=0; }catch(e){} }
-  DB.errores=unePorId(DB.errores,pu.errores,'k',(a,b)=>(b.ult||0)>(a.ult||0)?b:a).sort((a,b)=>(a.ult||0)-(b.ult||0)).slice(-30);
+  DB.errores=unePorId(DB.errores,pu.errores,'k',(a,b)=>(b.ult||0)>(a.ult||0)?b:a).sort((a,b)=>(a.ult||0)-(b.ult||0)).slice(-20);
   // órdenes ya aplicadas en otra tablet
   DB.ordHechas=unePorId(DB.ordHechas,pu.ordHechas,'id',a=>a).sort((a,b)=>String(a.fecha||'').localeCompare(String(b.fecha||''))).slice(-150);
-  return JSON.stringify(puebloDatos())!==antes;
+  return sinHora()!==antes;
 }
 /* Apunta una orden aplicada para que la vean las demás tablets. */
 function ordApunta(o){ DB.ordHechas=DB.ordHechas||[]; DB.ordVistas=DB.ordVistas||[];

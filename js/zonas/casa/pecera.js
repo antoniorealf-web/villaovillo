@@ -152,7 +152,3 @@ window.addEventListener('resize',()=>{ if(curScreen==='pecera') sizeAqua(); });
 
 /* ---- tocar la pizarra o la pecera dentro de casa ---- */
 function putAway(p,k){ const R=roomOf(p); let i=R.wl.indexOf(k); if(i>=0){ R.wl[i]=null; p.inv[k]=(p.inv[k]||0)+1; } else (casaQuitaUno(R,k)||[k]).forEach(x=>{ p.inv[x]=(p.inv[x]||0)+1; }); save(); toast('📦 Guardada en tu cesta (no se borra nada)'); BD=null; AQ=null; houseView='room'; openHouse(DB.profiles.indexOf(p)); }
-function roomHitKey(x,y,R){
-  for(let i=0;i<WALL_SLOTS.length;i++){ const [sx,sy]=WALL_SLOTS[i]; if(Math.abs(x-sx)<46&&Math.abs(y-sy)<46) return R.wl[i]; }
-  const h=suToca(R,x,y); return h?(h.top>=0?h.o.en[h.top]:h.o.k):null;
-}

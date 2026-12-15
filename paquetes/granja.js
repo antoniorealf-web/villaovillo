@@ -101,7 +101,6 @@ function gjDibuja(c,b){
   cs.forEach(r=>{ const q=DB.profiles[r.i], g0=r.i?r.x+14:r.x+r.w-74; gjVallaDelante(c,r,'#f6f1e6',g0,g0+60); if(q) huCartel(c,r.x+r.w/2,r.y+r.h+26,q.name,q.color); });
 }
 /* ---------- tocar la granja ---------- */
-function gjCorralEn(x,y){ const z=AMP.zonas.granja; return gjCorrales(z).find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y-30&&y<=r.y+r.h+40); }
 async function gjAbre(){
   if(!obraHecha(GJ_OBRA)){
     if(obraPlano(GJ_OBRA)) return openTaller('granja');

@@ -69,20 +69,6 @@ function cuaCount(g,n,box,syms,limit=2){
   for(const v of syms){ if(cuaOk(g,n,box,i,v)){ g[i]=v; c+=cuaCount(g,n,box,syms,limit); g[i]=null; if(c>=limit) return c; } }
   return c;
 }
-function genCua(R,small){
-  const n=small?3:4, box=!small, syms=shuffle(COLOR_KEYS.slice(),R).slice(0,n);
-  const g=Array(n*n).fill(null);
-  const fill=i=>{ if(i===n*n) return true; for(const v of shuffle(syms.slice(),R)){ if(cuaOk(g,n,box,i,v)){ g[i]=v; if(fill(i+1)) return true; g[i]=null; } } return false; };
-  fill(0);
-  const sol=g.slice(), giv=g.slice(), maxRemove=small?5:10;
-  let removed=0;
-  for(const i of shuffle([...Array(n*n).keys()],R)){
-    if(removed>=maxRemove) break;
-    const keep=giv[i]; giv[i]=null;
-    if(cuaCount(giv.slice(),n,box,syms)!==1) giv[i]=keep; else removed++;
-  }
-  return {n,box,sol:sol.join(''),giv:giv.map(c=>c||'.').join(''),syms};
-}
 
 /* ---------- integración en el puzle ---------- */
 function cabCurList(){ let l=PZ.prog; for(const i of PZ.selPath){ const n=l[i]; if(!n||n.op!=='rep') { PZ.selPath=[]; return PZ.prog; } l=n.body; } return l; }

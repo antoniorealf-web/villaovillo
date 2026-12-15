@@ -120,7 +120,6 @@ async function corkPadMenu(){
   const r=await say({face:'📌',name:'Tablón',speak:false,text:'¿Qué quieres pinchar?',buttons:[{t:'Cancelar'},{t:'✏️ Nota del alcalde'},{t:'➕ Poner una tarea',cls:'primary'}]});
   if(r===2) corkNewTask(); else if(r===1) corkNewNote();
 }
-function speakBtn(t){ const a=el('div','pacts'); const sp=el('button','speak','🔊'); sp.onclick=()=>speakNow(t); a.append(sp); return a; }
 async function corkNewNote(){
   const alc=!!VISIT, p=P();
   const r=await say({face:'✏️',name:alc?'Nota del alcalde':'Nota para el tablón',speak:false,

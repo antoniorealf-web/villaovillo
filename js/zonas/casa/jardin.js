@@ -16,12 +16,6 @@ function setupGardenCanvas(p,mine){
 function sizeGarden(){ const cv=$('#gcv'); if(!cv||!GD.p) return; const w=Math.max(280,cv.parentElement.clientWidth||600); GD.roomVW=w<620?600:RW.W; GD.camX=Math.min(GD.camX||0,RW.W-GD.roomVW); const d=gardenDims(GD.p); const dpr=window.devicePixelRatio||1; cv.width=Math.round(w*dpr); cv.height=Math.round(w*d.H/d.W*dpr); cv.style.height=(w*d.H/d.W)+'px'; GD.k=w*dpr/d.W; }
 window.addEventListener('resize',()=>{ if(curScreen==='house') sizeGarden(); });
 function gardenLoop(t){ if(curScreen!=='house'){ GD.raf=null; return; } const dt=Math.min(0.05,(t-GD.last)/1000); GD.last=t; if(GD.rain>0) GD.rain-=dt; GD.spark.forEach(s=>s.t+=dt); GD.spark=GD.spark.filter(s=>s.t<1.2); if(GD.mode==='room') drawRoom(t/1000); else drawGarden(t/1000); GD.raf=requestAnimationFrame(gardenLoop); }
-function sproutX(c,x,y,big){
-  c.fillStyle='#7a4f2e'; c.beginPath(); c.ellipse(x,y,big?18:14,6,0,0,Math.PI*2); c.fill(); ol(c,2);
-  const h=big?26:14; c.strokeStyle=OUT; c.lineWidth=4.5; c.beginPath(); c.moveTo(x,y-2); c.lineTo(x,y-h); c.stroke(); c.strokeStyle='#4f9e45'; c.lineWidth=2.6; c.stroke();
-  const leaf=(dx,dy,rot,s)=>{ c.save(); c.translate(x+dx,y+dy); c.rotate(rot); c.beginPath(); c.ellipse(0,0,9*s,4.5*s,0,0,Math.PI*2); c.fillStyle='#6cc25a'; c.fill(); ol(c,2); c.restore(); };
-  leaf(-7,-h+4,-0.5,big?1:0.8); leaf(7,-h+2,0.5,big?1:0.8); if(big){ leaf(-6,-h+16,-0.3,0.8); c.beginPath(); c.arc(x,-h+y-5,5,0,Math.PI*2); c.fillStyle='#f6b8c8'; c.fill(); ol(c,1.8); }
-}
 function drawGarden(t){
   const cv=$('#gcv'); if(!cv) return; const c=cv.getContext('2d'), p=GD.p, d=gardenDims(p);
   const dtj=Math.min(0.05,Math.max(0,t-(JG.last||t))); JG.last=t; jgMover(dtj); // la niña que anda (jardin-gente.js)

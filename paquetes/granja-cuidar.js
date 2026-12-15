@@ -44,7 +44,7 @@ function gcSube(p,G,a,n,motivo){
   gcApunta(G,a); const s=GC.st[a.id]; if(s) for(let i=0;i<Math.min(3,n);i++) GC_FX.push({x:s.x+(i-1)*14,y:s.y-GJ_ESP[a.k].alto*GJ_ESP[a.k].sc*0.6,t:0,d:i*0.15,e:'❤️'});
   if(ahora>antes&&typeof gjAlbAbre==='function'&&gjAlbAbre(G,a.k,ahora)) setTimeout(()=>toast('📖 ¡Página nueva en el álbum de la granja!',3000),3300);
   if(ahora>antes&&typeof gjXp==='function') gjXp(p,'corazon');
-  if(ahora>antes){ sfxLevel(); const extra=ahora===5?' ¡Su corazón brilla dorado!':ahora===1?' Ahora vendrá a saludarte.':'';
+  if(ahora>antes){ sfxLevel(); const extra=ahora===5?' ¡Su corazón brilla dorado!':ahora===1?' ¡Ya te conoce!':'';
     toast(`${a.n} te quiere más: ${'❤️'.repeat(ahora)}${extra}`,3200); if(ahora>=3) addNews(p,'❤️',`tiene a ${a.n} con ${ahora} corazones`); }
 }
 function gcCuenta(p,G,a){ // ¿cuenta hoy como día bien comido?

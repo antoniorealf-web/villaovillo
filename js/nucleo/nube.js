@@ -15,7 +15,8 @@ async function pushCloud(){
   const p=P(); if(!p||!cloudReady()) return;
   const ev=lastEvent; setCloud('sync');
   p.dev=devId();
-  try{ await api('save',{profile:p,sum:summary(p),evento:ev}); if(lastEvent===ev) lastEvent=''; else lastEvent=lastEvent.slice(ev.length).replace(/^ · /,''); setCloud('ok'); await flushPending(); await pushPueblo(); }
+  try{ const r=await api('save',{profile:p,sum:summary(p),evento:ev}); if(r&&r.stale) apuntaFallo(new Error(`La nube tiene una partida de ${p.name} más nueva que la de esta tablet: esta vez no se ha guardado`),'nube'); // se ve en «Fallos del juego»
+  if(lastEvent===ev) lastEvent=''; else lastEvent=lastEvent.slice(ev.length).replace(/^ · /,''); setCloud('ok'); await flushPending(); await pushPueblo(); }
   catch(e){ setCloud(e.message==='clave'?'clave':'err'); }
 }
 async function flushPending(){
