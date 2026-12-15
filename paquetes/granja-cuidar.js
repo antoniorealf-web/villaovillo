@@ -34,6 +34,7 @@ function gcAlEntrar(p){
     if(debe>(a.pd||0)){ const antes=gcCorazones(a.pts); a.pts=Math.max(0,(a.pts||0)-2*(debe-(a.pd||0))); a.pd=debe; if(gcCorazones(a.pts)<antes) tristes.push(a.n); } });
   if(typeof gjRetoIni==='function') gjRetoIni(G);
   if(typeof gjPerroAlEntrar==='function') gjPerroAlEntrar(p); // el perro pastor (granja-perro.js)
+  if(typeof gjLogrosMira==='function') gjLogrosMira(p); // regalos de Remedios (granja-logros.js)
   if(typeof gjCelebra==='function'&&G.nivGVisto!=null&&gjNivG(p)>G.nivGVisto) gcAviso(()=>gjCelebra(p),1200);
   if(typeof gjNacimientos==='function') GC.cola=(GC.cola||Promise.resolve()).then(()=>new Promise(res=>{ let n=0; const t=()=>{ if(curScreen!=='corral'||GC.vis||GC.p!==p) return res(); if($('#dlg').classList.contains('on')){ if(++n>200) return res(); return setTimeout(t,500); } gjNacimientos(p).then(res,res); }; setTimeout(t,1600); }));
   if(tristes.length){ saveQuiet(); gcAviso({face:'👒',name:'Remedios',text:`${tristes.slice(0,3).join(', ')} ${tristes.length>1?'te han echado':'te ha echado'} de menos. Si les das de comer cada día, el cariño vuelve enseguida.`},900); }

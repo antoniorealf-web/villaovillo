@@ -61,7 +61,7 @@ async function gjVerNivel(q){
     <div class="pbar" style="height:16px;margin:6px 0"><i style="width:${pct}%"></i></div>
     <div class="counter" style="text-align:center">${sig?`${x} puntos · te faltan ${sig-x} para el nivel ${n+1}`:`${x} puntos · ¡has llegado a lo más alto!`}</div>
     <div style="font-size:16px;margin:8px 0;line-height:1.5">Ganas puntos de granjera:<br>🥕💧 todos bien cuidados en un día: ${GJ_XP.dia} · 📋 encargo: ${GJ_XP.encargo} · 🔥 reto: ${GJ_XP.reto}<br>❤️ un corazón nuevo: ${GJ_XP.corazon} · 🌱 un animal crece: ${GJ_XP.crece} · 📖 página completa: ${GJ_XP.pagina} · 🐣 nace una cría: ${GJ_XP.cria}</div>
-    ${prox.length?`<div class="wsec">Lo que viene</div><div class="gc-tienda">${prox.join('')}</div>`:''}`;
+    ${prox.length?`<div class="wsec">Lo que viene</div><div class="gc-tienda">${prox.join('')}</div>`:''}${typeof gjLogrosHtml==='function'?gjLogrosHtml(q):''}`;
   await say({face:'👒',name:'Remedios',speak:false,text:'',html});
 }
 /* sorpresas en el Taller de Lía (lo llama obPanel) */

@@ -45,6 +45,7 @@ function gjInstFondo(c,q,W,H,top){
     ['🥕','🥬','🥦','🫘'].forEach((e,i)=>{ c.font='16px serif'; c.textAlign='center'; c.fillStyle='#000'; c.fillText(e,cx-66+i*44,cy-22); });
     c.fillStyle=OUT; c.font='bold 13px "Baloo 2",sans-serif'; c.textAlign='center'; c.fillText('Comedero grande',cx,cy+16); }
   if(typeof gjPerroFondo==='function') gjPerroFondo(c,q,W,H,top); // caseta del perro (granja-perro.js)
+  if(typeof gjLogrosFondo==='function') gjLogrosFondo(c,q,W,H,top); // regalos de Remedios (granja-logros.js)
   if(gjInst(q,'nidal')){ const x=W-190-30, y=top+190; roundRect(c,x,y,46,26,8); c.fillStyle='#c99560'; c.fill(); ol(c,2); c.fillStyle='#e8c35a'; c.fillRect(x+4,y+4,38,8); }
 }
 function gjNidoDibujo(c,q){ const G=gcLee(q); if(!G.espera) return; ['gallina','pato'].forEach((k,i)=>{ const e=G.espera[k]; if(!e) return;
@@ -74,7 +75,7 @@ async function gjNacimientos(p){
       html:`<div style="text-align:center"><img src="${gcMini(k,0,false)}" style="width:150px"></div><div class="counter" style="text-align:center">Todavía no se sabe si es macho o hembra: lo descubrirás cuando crezca.</div>`});
     const nombre=await gcPideNombre('?',G)||(E.cria[0]+' '+(G.an.length+1));
     const a={id:'a'+Date.now().toString(36)+Math.floor(Math.random()*100),k,s:null,n:nombre,v:0,dc:0,pts:10,ult:null,desde:hoy,comp:0,madre:e.madre};
-    G.an.push(a); G.ultNac[k]=hoy; if(typeof gjXp==='function') gjXp(p,'cria'); addNews(p,'🐣',`ha visto nacer a ${nombre} en su corral`); fanfare(); save('Nació '+nombre); gcBarra();
+    G.an.push(a); G.ultNac[k]=hoy; G.nacN=(G.nacN||0)+1; if(typeof gjXp==='function') gjXp(p,'cria'); addNews(p,'🐣',`ha visto nacer a ${nombre} en su corral`); fanfare(); save('Nació '+nombre); gcBarra();
   }
   // 2) ¿empieza alguna? (una vez al día)
   if(G.nacChk===hoy) return; G.nacChk=hoy;

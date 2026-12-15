@@ -192,6 +192,7 @@ async function gjHacerEncargo(E){ // sin E: el encargo de hoy; con E: un reto pe
   if(e.prev){ G.prev={n:e.prev.n,f:e.prev.f,de:today()}; }
   if(e.reto&&typeof gjRetoHecho==='function') gjRetoHecho(p,G,E);
   const cambio=gjNivelTras(p,G,E); if(typeof gjXp==='function') gjXp(p,e.reto?'reto':'encargo');
+  G.encN=(G.encN||0)+1; // encargos y retos hechos (logros de granja-logros.js)
   G.encH=(G.encH||[]).filter(x=>x.f!==today()||!!x.reto!==!!e.reto).concat([{f:today(),t:e.titulo,n:e.preguntas.length,a:E.r.filter(x=>x===1).length,reto:!!e.reto,nv:e.nv||null}]).slice(-40); // historial para el alcalde y el informe
   await say({face:'👒',name:'Remedios',text:`¡Gracias por tu ayuda! Has ganado ${ganados} botones.${e.prev?` Por cierto: si das de comer cada día a ${e.prev.n}, crecerá el día que has calculado. ¡Ya veremos si aciertas!`:''}`});
   addNews(p,e.reto?'🔥':'📋',e.reto?'ha resuelto un reto de Remedios en la granja':'ha ayudado a Remedios con un encargo de la granja'); save('Encargo de la granja hecho');
