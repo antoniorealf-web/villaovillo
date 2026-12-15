@@ -169,10 +169,10 @@ function gjPerroDibuja(c,raza,e,o){
     const b=Math.sin(t*3)*0.12, yt=-ry*1.7, L=Math.max(leg,14); gjpPata(c,rx*0.28,yt,Math.PI-0.35+b,L*0.45,1.1,L*0.35,lw,R.col,pie); gjpPata(c,rx*0.55,yt+3,Math.PI-0.15-b,L*0.45,1.1,L*0.35,lw,R.col,pie);
     gjpPata(c,-rx*0.55,yt+3,Math.PI+0.35-b,L*0.5,-1.0,L*0.38,lw,R.col,pie); gjpPata(c,-rx*0.25,yt,Math.PI+0.15+b,L*0.5,-1.0,L*0.38,lw,R.col,pie); }
   else if(tumb){ gjpPataRecta(c,hom[0]-4,hom[1]+2,hom[0]+leg*0.9+6,-3,lw,R.col,pie); gjpPataRecta(c,hom[0]+2,hom[1]+3,hom[0]+leg*0.9+14,-2,lw,R.col,pie); }
-  else if(sentado){ gjpPataRecta(c,hom[0]+3,hom[1],hom[0]+5,0,lw,R.col,pie);
-    if(pose==='pata'){ const sube=0.5+Math.sin(t*4)*0.08; gjpPata(c,hom[0]+6,hom[1],1.25+sube*0.3,leg*0.5,-0.4,leg*0.45,lw,R.col,pie); }
-    else if(pose==='rasca'){ const r=Math.sin(t*22)*0.35; gjpPata(c,cad[0]+6,cad[1]-4,2.3+r,leg*0.55,0.6,leg*0.4,lw,R.col,pie); }
-    else gjpPataRecta(c,hom[0]+8,hom[1]+1,hom[0]+12,0,lw,R.col,pie); }
+  else if(sentado){ // una pata de delante de este lado (la otra es la de detrás, más oscura)
+    if(pose==='pata'){ const sube=0.5+Math.sin(t*4)*0.08; gjpPata(c,hom[0]+5,hom[1],1.25+sube*0.3,leg*0.5,-0.4,leg*0.45,lw,R.col,pie); }
+    else gjpPataRecta(c,hom[0]+5,hom[1],hom[0]+8,0,lw,R.col,pie);
+    if(pose==='rasca'){ const r=Math.sin(t*22)*0.35; gjpPata(c,cad[0]+6,cad[1]-4,2.3+r,leg*0.55,0.6,leg*0.4,lw,R.col,pie); } }
   else if(pose==='reverencia'){ gjpPata(c,cad[0]+3,cad[1],0.08,leg*0.55,0.1,-cad[1]-leg*0.55,lw,R.col,pie); gjpPataRecta(c,hom[0]+2,hom[1]+2,hom[0]+leg*1.05,-1,lw,R.col,pie); }
   else if(pose==='salta'){ gjpPata(c,cad[0]+3,cad[1],1.0,leg*0.5,-1.7,leg*0.5,lw,R.col,pie); gjpPata(c,hom[0]+3,hom[1],-0.5,leg*0.5,1.3,leg*0.5,lw,R.col,pie); }
   else { const mv=pose==='anda'?0.42:pose==='corre'?0.85:0, s1=pose==='corre'?fase(0):fase(0), s2=pose==='corre'?fase(Math.PI*0.85):fase(Math.PI);
@@ -181,11 +181,11 @@ function gjPerroDibuja(c,raza,e,o){
   // --- collar y pañuelo ---
   const ang=Math.atan2(hy-cuello[1],hx-cuello[0]);
   if(o.pañuelo){ c.save(); c.translate(cuello[0]+2,cuello[1]+4); c.rotate(-rot*0.5); c.beginPath(); c.moveTo(-9,-6); c.lineTo(10,-8); c.lineTo(3,12); c.closePath(); fillOl(c,o.pañuelo,2); c.fillStyle='rgba(255,255,255,.7)'; for(const [a,b] of [[0,-3],[4,3],[-3,0]]){ c.beginPath(); c.arc(a,b,1.3,0,Math.PI*2); c.fill(); } c.restore(); }
-  if(o.acc&&o.acc.cuello&&pose!=='muerto'&&typeof gjpAccCuello==='function'){ c.save(); c.translate(cuello[0]+2,cuello[1]+4); c.rotate(-rot*0.5); gjpAccCuello(c,o.acc.cuello,t); c.restore(); }
   // --- la cabeza ---
   c.save(); c.translate(hx,hy); const ld=(o.ladea||0)*0.35+(pose==='duerme'?0.15:0)+(pose==='muerto'?-0.55:0)+(o.boca===2?-0.15:0)-(o.mira||0)*0.25; c.rotate(ld); c.scale(cab,cab);
   if(o.collar){ c.save(); c.rotate(-ld); c.lineCap='round'; c.strokeStyle=OUT; c.lineWidth=7.5; c.beginPath(); c.arc(-R.hr*0.55,R.hr*0.5,R.hr*0.62,0.3,2.1); c.stroke(); c.strokeStyle=o.collar; c.lineWidth=4.6; c.stroke();
     c.beginPath(); c.arc(-R.hr*0.42,R.hr*1.2,3.4,0,Math.PI*2); c.fillStyle='#f2c94c'; c.fill(); c.lineWidth=1.4; c.strokeStyle=OUT; c.stroke(); c.restore(); }
+  if(o.acc&&o.acc.cuello&&pose!=='muerto'&&typeof gjpAccCuello==='function'){ c.save(); c.rotate(-ld); c.translate(-R.hr*0.4,R.hr*1.12+5); gjpAccCuello(c,o.acc.cuello,t); c.restore(); } // cuelga del collar, en la garganta
   gjpCabeza(c,R,o,e); if(o.acc&&o.acc.cabeza&&typeof gjpAccCabeza==='function') gjpAccCabeza(c,R,o.acc.cabeza,t,o); c.restore();
   if(o.zzz){ c.fillStyle='rgba(74,52,36,.75)'; c.font='bold 13px "Baloo 2",sans-serif'; c.textAlign='left'; for(let k=0;k<3;k++){ const f=((t*0.5+k/3)%1); c.globalAlpha=Math.sin(f*Math.PI); c.fillText('z',hx+8+f*14,hy-12-f*26); } c.globalAlpha=1; }
   c.restore();
