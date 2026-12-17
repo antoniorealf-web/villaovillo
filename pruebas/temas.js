@@ -6,7 +6,9 @@
 'use strict';
 const fs=require('fs'), path=require('path');
 const ANTIGUOS=['mates-figuras','naturales-plantas','naturales-sentidos','historia-egipcios','socials-democracia','navidad-6','navidad-9','mates-angulos','valencia-dictat-constitucio','lectura-gombrich-01','lectura-gombrich-02'];
-global.window={TEMAS:[]};
+global.window={TEMAS:[],MAPAS:{}};
+const dirM=path.join(__dirname,'..','contenido','mapas'); // mapas primero: los libros los dibujan al cargar
+for(const f of ['mapas.js','espana-datos.js','espana.js']) (0,eval)(fs.readFileSync(path.join(dirM,f),'utf8').replace(/^"use strict";/,'')); // sin «use strict» para que mapaSVG quede global, como en el navegador
 const dir=path.join(__dirname,'..','contenido','temas');
 for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))) (0,eval)(fs.readFileSync(path.join(dir,f),'utf8'));
 const fallos=[], txt=x=>String(x);
@@ -23,6 +25,8 @@ function revisa(t,q,donde){
     case 'cajas': if(!Array.isArray(q.cajas)||q.cajas.length<2||q.cajas.length>3) mal('cajas: 2 o 3'); if(!Array.isArray(q.items)||q.items.length<4||q.items.some(x=>!(x[1]>=0&&x[1]<q.cajas.length))) mal('cajas: cosas sin caja'); break;
     case 'escribe': if(!Array.isArray(q.a)||!q.a.length||q.a.some(x=>typeof x!=='string'||!x.trim())) mal('escribe: sin respuestas'); if(!/___/.test(q.q)) mal('escribe: falta el hueco ___ en la frase'); break;
     case 'huecos': { const n=(q.texto.match(/___/g)||[]).length; if(!n||n!==q.a.length) mal('huecos: no cuadran con las respuestas'); if(q.a.some(x=>!q.banco.includes(x))) mal('huecos: respuesta fuera del banco'); if(q.banco.length<=q.a.length) mal('huecos: el banco necesita alguna de sobra'); break; }
+    case 'mapa': { const M=window.MAPAS[q.mapa]; if(!M) { mal('mapa desconocido'); break; } const z=q.zona||Object.keys(M.grupos); if(z.some(g=>!M.grupos[g])) mal('mapa: zona desconocida');
+      const val=q.nivel==='grupo'?z:z.flatMap(g=>M.grupos[g].p); if(!val.includes(q.a)) mal('mapa: la respuesta no está en la zona'); break; }
     default: mal('tipo desconocido '+q.t);
   }
 }

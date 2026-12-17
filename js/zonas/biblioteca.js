@@ -68,7 +68,8 @@ async function answerQuiz(v){
     if(LQ.tries===1&&q.t!=='vf'){ beep(220,0.2,'sawtooth',0.03); $('#qz-msg').textContent='Mmm, no es esa. ¡Piensa otra vez!'; $('#qz-msg').className='bad'; if(q.t==='ordenar') renderQuiz(); if(PQ_TIPOS[q.t]){ const pi=PQ_TIPOS[q.t].pista&&PQ_TIPOS[q.t].pista(q,v); pqLimpia(); renderQuiz(); $('#qz-msg').textContent=pi||'Mmm, no está bien. ¡Piensa otra vez!'; $('#qz-msg').className='bad'; } return; }
     if(!LQ.mode) p.sr[x.key]={b:0,n:dayNum(today())+1,f:((p.sr[x.key]||{}).f||0)+1}; x.good=false;
     const sol=pqSol(q);
-    await say({face:'🦉',name:'Sabina',text:`La respuesta es: ${sol}. ${q.exp||''}${LQ.mode?'':' Mañana la repasamos otra vez.'}`}); nextQuiz();
+    const solH=PQ_TIPOS[q.t]&&PQ_TIPOS[q.t].solHTML?PQ_TIPOS[q.t].solHTML(q,v):''; // p. ej. el mapa con la buena en verde
+    await say({face:'🦉',name:'Sabina',text:`La respuesta es: ${sol}. ${q.exp||''}${LQ.mode?'':' Mañana la repasamos otra vez.'}`,html:solH}); nextQuiz();
   }
 }
 async function nextQuiz(){

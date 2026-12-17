@@ -9,6 +9,8 @@
    LIBROS POR CAPÍTULOS (serie): temas sin libro en el juego (la niña lee su libro de papel).
    Cada capítulo lleva serie:{id, titulo, autor?, orden, abiertos, total?} y rondas:1 (rondas perfectas para aprenderlo).
    Solo están abiertos los «abiertos» primeros capítulos sin aprender; al aprender uno se abre el siguiente.
+   Desde el 17 dic 2026: serie.solo (mientras no se aprenda esa parte, no se abre ninguna de detrás) y serie.espera (esa parte se abre
+   solo cuando todas las anteriores están aprendidas; p. ej. el repaso final de «España: comunidades y provincias»).
    No se guarda nada nuevo: qué capítulos se ven sale de lo aprendido.
    ========================================================= */
 window.TEMAS=window.TEMAS||[];
@@ -33,7 +35,9 @@ function lecSinLibro(t){ return !(t.libro&&t.libro.length); }
 function lecVisibles(p){ const out=[], series={};
   temasFor(p).forEach(t=>{ if(t.serie) (series[t.serie.id]=series[t.serie.id]||[]).push(t); else out.push(t); });
   Object.values(series).forEach(cs=>{ let abiertos=0; cs.sort((a,b)=>a.serie.orden-b.serie.orden).forEach(t=>{
-    if(lecT(p,t.id).ap) out.push(t); else if(abiertos<(t.serie.abiertos||2)){ abiertos++; out.push(t); } }); });
+    if(lecT(p,t.id).ap) out.push(t);
+    else if(t.serie.espera&&cs.some(x=>x.serie.orden<t.serie.orden&&!lecT(p,x.id).ap)) return; // espera: solo se abre con todas las anteriores aprendidas
+    else if(abiertos<(t.serie.abiertos||2)){ abiertos++; out.push(t); if(t.serie.solo) abiertos=Infinity; } }); }); // solo: hasta aprenderla no se abre ninguna otra
   return out; }
 function lecCapUsado(p){ return p.lec.cap&&p.lec.cap.date===today()?p.lec.cap.coins:0; }
 function lecEstado(p,t){ const s=lecT(p,t.id); if(s.ap) return {ok:false,txt:'🌟 Aprendido · saldrá en los repasos'};
@@ -67,7 +71,7 @@ function openLibro(t,cat){ LIBRO_CAT=!!cat;
   $('#lb-title').textContent='📖 '+t.titulo; const B=$('#lb-body'); B.innerHTML='';
   (t.libro||[]).forEach(pg=>{ const d=el('div','panel'); d.style.cssText='margin:12px 0;font-size:21px;line-height:1.5';
     d.innerHTML=(pg.h?`<h3 style="margin:0 0 6px;font-size:26px">${esc(pg.h)}</h3>`:'')+(typeof pg.html==='function'?pg.html():pg.html||'');
-    const sp=el('button','speak','🔊'); sp.onclick=()=>speakNow(d.textContent.replace('🔊',''),t.lang); d.prepend(sp); B.append(d); });
+    const sp=el('button','speak','🔊'); sp.onclick=()=>{ const c=d.cloneNode(true); c.querySelectorAll('svg').forEach(x=>x.remove()); speakNow(c.textContent.replace('🔊',''),t.lang); }; /* sin leer los nombres de los mapas */ d.prepend(sp); B.append(d); });
   if(!LIBRO_CAT){ const go=el('button','btn primary',t.lang==='ca'?'✏️ Som-hi, a la ronda!':'✏️ ¡A por la ronda!'); go.style.fontSize='22px'; go.onclick=()=>{ const e=lecEstado(P(),t); if(e.ok) startLeccion(t); else { toast(e.txt); openLibrary(); } }; B.append(go); }
   show('libro');
 }
