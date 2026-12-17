@@ -14,10 +14,10 @@ const SERIE=(n,extra)=>Object.assign({id:'espana',titulo:'España: comunidades y
 const M=window.MAPAS.espana;
 const HER='¿Dónde se equivoca Hilo?';
 
-// Otros nombres en castellano que puede traer el libro del cole
-const ALT={'15':'La Coruña','17':'Gerona','25':'Lérida','32':'Orense','20':'Guipúzcoa','48':'Vizcaya','01':'Araba'};
+// Los nombres van en castellano (decidido el 17 dic 2026)
+const ALT={'15':'A Coruña','17':'Girona','25':'Lleida','32':'Ourense','20':'Gipuzkoa','48':'Bizkaia','01':'Araba','46':'València','12':'Castelló','03':'Alacant'}; // nombre oficial o en la otra lengua, entre paréntesis en el libro
 const td='padding:6px 8px;border-bottom:1px solid #e5d9bf';
-const tabla=g=>{ const G=M.grupos[g]; return `<table style="width:100%;border-collapse:collapse;font-size:18px;margin:6px 0"><tr><th style="${td};text-align:left">Provincia</th><th style="${td};text-align:left">Su capital</th></tr>${G.p.map(p=>M.prov[p]).sort((a,b)=>a.n.localeCompare(b.n,'es')).map(P=>{ const id=Object.keys(M.prov).find(k=>M.prov[k]===P); return `<tr><td style="${td}"><b>${P.n}</b>${ALT[id]?` <span style="color:#7a6a50;font-size:15px">(también ${ALT[id]})</span>`:''}</td><td style="${td}">🔴 ${P.cap[0]}</td></tr>`; }).join('')}</table>`; };
+const tabla=g=>{ const G=M.grupos[g]; return `<table style="width:100%;border-collapse:collapse;font-size:18px;margin:6px 0"><tr><th style="${td};text-align:left">Provincia</th><th style="${td};text-align:left">Su capital</th></tr>${G.p.map(p=>M.prov[p]).sort((a,b)=>a.n.localeCompare(b.n,'es')).map(P=>{ const id=Object.keys(M.prov).find(k=>M.prov[k]===P); return `<tr><td style="${td}"><b>${P.n}</b>${ALT[id]?` <span style="color:#7a6a50;font-size:15px">(${ALT[id]})</span>`:''}</td><td style="${td}">🔴 ${P.cap[0]}</td></tr>`; }).join('')}</table>`; };
 const leyenda='<p style="font-size:15px;text-align:center;color:#6b5b40;margin:0">🔴 capital de provincia · ⭐ capital de la comunidad</p>';
 const mapa=(zona,extra)=>mapaSVG('espana',Object.assign({zona,nivel:'prov',nombres:true,capitales:true,capCom:true,alto:340},extra||{}));
 const caja=(c,t)=>`<div style="background:${c};border-radius:14px;padding:8px 12px;margin:8px 0;font-size:18px">${t}</div>`;
@@ -43,7 +43,7 @@ window.TEMAS.push({
       <p>Las comunidades se dividen en <b>provincias</b>. En toda España hay <b>50 provincias</b>, y cada una tiene su <b>capital</b>. Y las provincias se dividen en <b>municipios</b>: los pueblos y las ciudades.</p>${nested}`},
     {h:'El mapa de las comunidades', html:`${mapaSVG('espana',{nivel:'grupo',numeros:true,alto:500})}<p style="font-size:16px;text-align:center;margin:2px 0 6px">Las islas Canarias están más lejos, al lado de África: en el mapa salen dentro de un recuadro, abajo a la izquierda.</p>${listaComunidades}`},
     {h:'Las capitales', html:`${mapaSVG('espana',{nivel:'grupo',capCom:true,alto:500})}<p style="font-size:19px">La estrella ⭐ marca la <b>capital de cada comunidad</b>. <b>Madrid</b> es la capital de España y también de la Comunidad de Madrid.</p>
-      ${caja('#fff3c4','<b>¡Ojo con estas!</b><br>⭐ <b>Santiago de Compostela</b> es la capital de Galicia, pero <b>no</b> es capital de provincia.<br>⭐ <b>Mérida</b> es la capital de Extremadura, pero <b>no</b> es capital de provincia.<br>⭐ La capital del País Vasco es <b>Vitoria-Gasteiz</b>, no Bilbao.<br>⭐ <b>Canarias</b> tiene dos capitales: Santa Cruz de Tenerife y Las Palmas de Gran Canaria.')}`},
+      ${caja('#fff3c4','<b>¡Ojo con estas!</b><br>⭐ <b>Santiago de Compostela</b> es la capital de Galicia, pero <b>no</b> es capital de provincia.<br>⭐ <b>Mérida</b> es la capital de Extremadura, pero <b>no</b> es capital de provincia.<br>⭐ La capital del País Vasco es <b>Vitoria</b>, no Bilbao.<br>⭐ <b>Canarias</b> tiene dos capitales: Santa Cruz de Tenerife y Las Palmas de Gran Canaria.')}`},
     {h:'Mares, islas y vecinos', html:`<p>España está rodeada de agua por casi todas partes:</p>${rasgos(['🌊 Al norte, el <b>mar Cantábrico</b>.','🌊 Al este y al sur, el <b>mar Mediterráneo</b>.','🌊 Al oeste y al suroeste, el <b>océano Atlántico</b>.'])}
       <p>Tiene dos grupos de islas: las <b>Islas Baleares</b>, en el Mediterráneo, y las <b>Islas Canarias</b>, en el Atlántico, cerca de África.</p>
       <p>Sus vecinos son <b>Portugal</b> (al oeste), <b>Francia</b> y <b>Andorra</b> (al norte). Ceuta y Melilla están en el norte de África, junto a <b>Marruecos</b>.</p>`},
@@ -63,10 +63,10 @@ window.TEMAS.push({
     {v:[MP('Toca Castilla y León, la comunidad más grande.','cyl','grupo'), MP('Toca Aragón.','ara','grupo'), MP('Toca Extremadura.','ext','grupo')]},
     {v:[MP('Toca la Comunidad de Madrid.','mad','grupo'), MP('Toca Cataluña.','cat','grupo'), MP('Toca Canarias.','cnr','grupo')]},
     {v:[PA('Une cada comunidad con su capital.',[['Galicia','Santiago de Compostela'],['Andalucía','Sevilla'],['Cataluña','Barcelona'],['Aragón','Zaragoza']]),
-        PA('Une cada comunidad con su capital.',[['Extremadura','Mérida'],['Castilla-La Mancha','Toledo'],['País Vasco','Vitoria-Gasteiz'],['Castilla y León','Valladolid']]),
+        PA('Une cada comunidad con su capital.',[['Extremadura','Mérida'],['Castilla-La Mancha','Toledo'],['País Vasco','Vitoria'],['Castilla y León','Valladolid']]),
         PA('Une cada comunidad con su capital.',[['Comunidad Valenciana','Valencia'],['Navarra','Pamplona'],['Asturias','Oviedo'],['Cantabria','Santander']])]},
     {v:[o('¿Cuál es la capital de Extremadura?',['Mérida','Badajoz','Cáceres','Plasencia'],'Mérida','Mérida es la capital de Extremadura, aunque no es capital de provincia.'),
-        o('¿Cuál es la capital del País Vasco?',['Vitoria-Gasteiz','Bilbao','San Sebastián','Pamplona'],'Vitoria-Gasteiz'),
+        o('¿Cuál es la capital del País Vasco?',['Vitoria','Bilbao','San Sebastián','Pamplona'],'Vitoria'),
         o('¿Cuál es la capital de Castilla-La Mancha?',['Toledo','Ciudad Real','Albacete','Cuenca'],'Toledo')]},
     {v:[CA('¿Tiene una sola provincia o varias?',['Una sola','Varias'],[['Murcia',0],['La Rioja',0],['Asturias',0],['Cantabria',0],['Galicia',1],['Aragón',1],['Andalucía',1]]),
         CA('¿Tiene una sola provincia o varias?',['Una sola','Varias'],[['Navarra',0],['Madrid',0],['Islas Baleares',0],['Cataluña',1],['Extremadura',1],['País Vasco',1],['Canarias',1]]),
@@ -135,9 +135,9 @@ window.TEMAS.push({
   id:'sociales-espana-3', para:'9', emoji:'⛰️', asignatura:'Ciencias sociales', titulo:'Cataluña y Aragón',
   serie:SERIE(3), rondas:2,
   libro:[
-    ficha('cat','Su capital es <b>Barcelona</b> y tiene <b>4 provincias</b>: <b>Barcelona</b>, <b>Girona</b>, <b>Lleida</b> y <b>Tarragona</b>.',[
+    ficha('cat','Su capital es <b>Barcelona</b> y tiene <b>4 provincias</b>: <b>Barcelona</b>, <b>Gerona</b>, <b>Lérida</b> y <b>Tarragona</b>.',[
       '⛰️ Al norte están los <b>Pirineos</b>, unas montañas muy altas que hacen frontera con Francia.',
-      '🏖️ Su costa en el Mediterráneo tiene nombre: la <b>Costa Brava</b> en Girona y la <b>Costa Dorada</b> en Tarragona. <b>Lleida</b> es la única provincia catalana <b>sin mar</b>.',
+      '🏖️ Su costa en el Mediterráneo tiene nombre: la <b>Costa Brava</b> en Gerona y la <b>Costa Dorada</b> en Tarragona. <b>Lérida</b> es la única provincia catalana <b>sin mar</b>.',
       '⛪ <b>Barcelona</b> es una ciudad enorme con un gran puerto. Allí está la <b>Sagrada Familia</b>, una iglesia diseñada por el arquitecto <b>Gaudí</b>.',
       '🐦 En Tarragona, el río Ebro llega al mar y forma el <b>delta del Ebro</b>, con arrozales y muchas aves.',
       '🧍 Los <b>castellers</b> hacen <b>torres humanas</b>, subiéndose unos encima de otros.',
@@ -150,30 +150,30 @@ window.TEMAS.push({
       '🦕 Teruel tiene edificios de arte mudéjar y <b>Dinópolis</b>, un parque con fósiles de dinosaurios.'])
   ],
   preguntas:[
-    {v:[MP('Toca la provincia de Girona.','17','prov',Z3), MP('Toca la provincia de Lleida.','25','prov',Z3), MP('Toca la provincia de Tarragona.','43','prov',Z3)]},
+    {v:[MP('Toca la provincia de Gerona.','17','prov',Z3), MP('Toca la provincia de Lérida.','25','prov',Z3), MP('Toca la provincia de Tarragona.','43','prov',Z3)]},
     {v:[MP('Toca la provincia de Huesca.','22','prov',Z3), MP('Toca la provincia de Teruel.','44','prov',Z3), MP('Toca la provincia de Zaragoza.','50','prov',Z3)]},
-    {v:[ord('Ordena las provincias de Aragón de norte a sur.',['Huesca','Zaragoza','Teruel']), ord('Ordena estas provincias de norte a sur.',['Girona','Barcelona','Tarragona']), ord('Ordena las capitales aragonesas de norte a sur.',['Huesca','Zaragoza','Teruel'])]},
-    {v:[CA('¿De qué comunidad es cada provincia?',['Cataluña','Aragón'],[['Girona',0],['Lleida',0],['Tarragona',0],['Barcelona',0],['Huesca',1],['Teruel',1],['Zaragoza',1]]),
-        T('¿Qué provincias son de Cataluña?',['Girona','Lleida','Tarragona','Huesca','Teruel'],['Girona','Lleida','Tarragona']),
-        T('¿Qué provincias son de Aragón?',['Huesca','Teruel','Zaragoza','Lleida','Soria'],['Huesca','Teruel','Zaragoza'])]},
+    {v:[ord('Ordena las provincias de Aragón de norte a sur.',['Huesca','Zaragoza','Teruel']), ord('Ordena estas provincias de norte a sur.',['Gerona','Barcelona','Tarragona']), ord('Ordena las capitales aragonesas de norte a sur.',['Huesca','Zaragoza','Teruel'])]},
+    {v:[CA('¿De qué comunidad es cada provincia?',['Cataluña','Aragón'],[['Gerona',0],['Lérida',0],['Tarragona',0],['Barcelona',0],['Huesca',1],['Teruel',1],['Zaragoza',1]]),
+        T('¿Qué provincias son de Cataluña?',['Gerona','Lérida','Tarragona','Huesca','Teruel'],['Gerona','Lérida','Tarragona']),
+        T('¿Qué provincias son de Aragón?',['Huesca','Teruel','Zaragoza','Lérida','Soria'],['Huesca','Teruel','Zaragoza'])]},
     {v:[o('¿Cuál es la capital de Aragón?',['Zaragoza','Huesca','Teruel','Barcelona'],'Zaragoza'),
-        o('¿Cuál es la capital de Cataluña?',['Barcelona','Girona','Tarragona','Lleida'],'Barcelona'),
+        o('¿Cuál es la capital de Cataluña?',['Barcelona','Gerona','Tarragona','Lérida'],'Barcelona'),
         v('La capital de Aragón es Huesca.',false,'Es Zaragoza.')]},
-    {v:[o('¿Qué provincia catalana no tiene mar?',['Lleida','Girona','Barcelona','Tarragona'],'Lleida'),
+    {v:[o('¿Qué provincia catalana no tiene mar?',['Lérida','Gerona','Barcelona','Tarragona'],'Lérida'),
         v('Aragón tiene costa en el mar Mediterráneo.',false,'Aragón no tiene mar.'),
-        v('Lleida es la única provincia catalana que no tiene mar.',true)]},
+        v('Lérida es la única provincia catalana que no tiene mar.',true)]},
     {v:[o('¿Cómo se llama el pico más alto de los Pirineos?',['El Aneto','El Teide','El Moncayo','El Mulhacén'],'El Aneto'),
         E('El pico más alto de los Pirineos es el ___.',['Aneto']),
-        o('¿En qué provincia está el Aneto?',['Huesca','Girona','Teruel','Lleida'],'Huesca')]},
+        o('¿En qué provincia está el Aneto?',['Huesca','Gerona','Teruel','Lérida'],'Huesca')]},
     {v:[PA('Une cada lugar con su provincia.',[['Sagrada Familia','Barcelona'],['Basílica del Pilar','Zaragoza'],['Dinópolis','Teruel'],['Delta del Ebro','Tarragona']]),
         o('¿En qué ciudad está la Basílica del Pilar?',['Zaragoza','Barcelona','Teruel','Huesca'],'Zaragoza'),
         o('¿Quién diseñó la Sagrada Familia?',['Gaudí','Picasso','Cervantes','Velázquez'],'Gaudí')]},
     {v:[ER(HER,['Aragón tiene tres provincias.','Su capital es Zaragoza.','El río Tajo pasa por Zaragoza.','Al norte están los Pirineos.'],2,'Por Zaragoza pasa el río Ebro.'),
-        ER(HER,['Cataluña tiene cuatro provincias.','Su capital es Barcelona.','Se hablan castellano y catalán.','La Costa Brava está en Tarragona.'],3,'La Costa Brava está en Girona.'),
+        ER(HER,['Cataluña tiene cuatro provincias.','Su capital es Barcelona.','Se hablan castellano y catalán.','La Costa Brava está en Tarragona.'],3,'La Costa Brava está en Gerona.'),
         HU('Completa.','El río ___ pasa por Zaragoza y, al llegar al mar, forma el ___ del Ebro.',['Ebro','delta'],['Ebro','delta','Tajo','puerto'])]},
     {v:[o('¿Qué son los castellers?',['Torres humanas','Castillos de arena','Bailes con espadas','Barcos de pesca'],'Torres humanas'),
-        o('¿En qué provincia está la Costa Brava?',['Girona','Tarragona','Teruel','Lleida'],'Girona'),
-        CA('¿Tiene mar o no?',['Con mar','Sin mar'],[['Girona',0],['Barcelona',0],['Tarragona',0],['Lleida',1],['Huesca',1],['Zaragoza',1],['Teruel',1]])]}
+        o('¿En qué provincia está la Costa Brava?',['Gerona','Tarragona','Teruel','Lérida'],'Gerona'),
+        CA('¿Tiene mar o no?',['Con mar','Sin mar'],[['Gerona',0],['Barcelona',0],['Tarragona',0],['Lérida',1],['Huesca',1],['Zaragoza',1],['Teruel',1]])]}
   ]
 });
 
@@ -185,21 +185,21 @@ window.TEMAS.push({
   libro:[
     {h:'Seis comunidades en el norte', html:`${mapa(Z4,{alto:300})}${leyenda}<p style="font-size:19px">En el norte de España hay seis comunidades: <b>Galicia</b>, <b>Asturias</b>, <b>Cantabria</b>, el <b>País Vasco</b>, <b>Navarra</b> y <b>La Rioja</b>. De oeste a este por la costa: Galicia → Asturias → Cantabria → País Vasco.</p>
       ${caja('#fff3c4','Cuatro de ellas tienen <b>una sola provincia</b>: Asturias (capital <b>Oviedo</b>), Cantabria (<b>Santander</b>), Navarra (<b>Pamplona</b>) y La Rioja (<b>Logroño</b>).')}`},
-    ficha('gal','Su capital es <b>Santiago de Compostela</b>, que <b>no</b> es capital de provincia. Tiene <b>4 provincias</b>: <b>A Coruña</b>, <b>Lugo</b>, <b>Ourense</b> y <b>Pontevedra</b>.',[
-      '🌊 Su costa da al <b>océano Atlántico</b> y al <b>mar Cantábrico</b>, y tiene <b>rías</b>: entradas del mar en la tierra. <b>Ourense</b> es la única provincia gallega sin mar.',
+    ficha('gal','Su capital es <b>Santiago de Compostela</b>, que <b>no</b> es capital de provincia. Tiene <b>4 provincias</b>: <b>La Coruña</b>, <b>Lugo</b>, <b>Orense</b> y <b>Pontevedra</b>.',[
+      '🌊 Su costa da al <b>océano Atlántico</b> y al <b>mar Cantábrico</b>, y tiene <b>rías</b>: entradas del mar en la tierra. <b>Orense</b> es la única provincia gallega sin mar.',
       '🌧️ Llueve mucho, por eso el paisaje es <b>muy verde</b>.',
       '🚶 El <b>Camino de Santiago</b> lleva a la <b>catedral de Santiago</b>. Viene gente caminando desde muchos países.',
-      '🗼 En A Coruña está la <b>Torre de Hércules</b>, un faro romano que todavía funciona.',
+      '🗼 En La Coruña está la <b>Torre de Hércules</b>, un faro romano que todavía funciona.',
       '🐙 Se come <b>pulpo a la gallega</b>. Se hablan <b>castellano</b> y <b>gallego</b>.']),
     {h:'Asturias y Cantabria', html:`${mapa(['ast','can'],{alto:260})}${leyenda}${rasgos([
       '🏔️ Las dos tienen montañas muy altas: los <b>Picos de Europa</b>. Y las dos tienen costa en el <b>mar Cantábrico</b>.',
       '🐄 <b>Asturias</b>: capital <b>Oviedo</b>. Prados verdes, vacas, <b>sidra</b> (de manzana) y <b>fabada</b>, un guiso de alubias.',
       '🦬 <b>Cantabria</b>: capital <b>Santander</b>, junto a una gran bahía. En la <b>cueva de Altamira</b> hay <b>pinturas de bisontes</b> que hicieron personas de la Prehistoria, hace miles de años.'])}`},
-    ficha('pvs','Su capital es <b>Vitoria-Gasteiz</b>. Tiene <b>3 provincias</b>: <b>Álava</b> (capital Vitoria-Gasteiz), <b>Bizkaia</b> (capital <b>Bilbao</b>) y <b>Gipuzkoa</b> (capital <b>San Sebastián</b>, que en euskera se llama Donostia).',[
+    ficha('pvs','Su capital es <b>Vitoria</b> (en euskera, Gasteiz). Tiene <b>3 provincias</b>: <b>Álava</b> (capital Vitoria), <b>Vizcaya</b> (capital <b>Bilbao</b>) y <b>Guipúzcoa</b> (capital <b>San Sebastián</b>, que en euskera se llama Donostia).',[
       '🗣️ Se hablan <b>castellano</b> y <b>euskera</b>.',
       '🏛️ En <b>Bilbao</b> está el <b>Museo Guggenheim</b>, un edificio brillante cubierto de titanio.',
       '🏖️ En <b>San Sebastián</b> está la playa de <b>La Concha</b>.',
-      '🌊 Bizkaia y Gipuzkoa tienen costa en el Cantábrico; <b>Álava no tiene mar</b>.',
+      '🌊 Vizcaya y Guipúzcoa tienen costa en el Cantábrico; <b>Álava no tiene mar</b>.',
       '🏓 Un deporte típico es la <b>pelota vasca</b>.']),
     {h:'Navarra y La Rioja', html:`${mapa(['nav','rio'],{alto:280})}${leyenda}${rasgos([
       '🐂 <b>Navarra</b>: capital <b>Pamplona</b>. En julio se celebran los <b>Sanfermines</b>, con los encierros. Al norte tiene los <b>Pirineos</b> y al sur las <b>Bardenas Reales</b>, un <b>desierto</b>. Tiene huerta: pimientos del piquillo, espárragos…',
@@ -207,17 +207,17 @@ window.TEMAS.push({
   ],
   preguntas:[
     {v:[MP('Toca Asturias.','33','prov',Z4), MP('Toca Cantabria.','39','prov',Z4), MP('Toca Navarra.','31','prov',Z4)]},
-    {v:[MP('Toca la provincia de Lugo.','27','prov',Z4), MP('Toca la provincia de Ourense.','32','prov',Z4), MP('Toca La Rioja.','26','prov',Z4)]},
+    {v:[MP('Toca la provincia de Lugo.','27','prov',Z4), MP('Toca la provincia de Orense.','32','prov',Z4), MP('Toca La Rioja.','26','prov',Z4)]},
     {v:[PA('Une cada comunidad con su capital.',[['Asturias','Oviedo'],['Cantabria','Santander'],['Navarra','Pamplona'],['La Rioja','Logroño']]),
-        PA('Une cada provincia con su capital.',[['Álava','Vitoria-Gasteiz'],['Bizkaia','Bilbao'],['Gipuzkoa','San Sebastián']]),
-        PA('Une cada comunidad con su capital.',[['Galicia','Santiago de Compostela'],['País Vasco','Vitoria-Gasteiz'],['Asturias','Oviedo'],['Navarra','Pamplona']])]},
+        PA('Une cada provincia con su capital.',[['Álava','Vitoria'],['Vizcaya','Bilbao'],['Guipúzcoa','San Sebastián']]),
+        PA('Une cada comunidad con su capital.',[['Galicia','Santiago de Compostela'],['País Vasco','Vitoria'],['Asturias','Oviedo'],['Navarra','Pamplona']])]},
     {v:[v('Santiago de Compostela es la capital de Galicia, pero no es capital de provincia.',true),
-        o('¿Adónde lleva el Camino de Santiago?',['A la catedral de Santiago','A la Torre de Hércules de A Coruña','A la playa de La Concha','A la cueva de Altamira'],'A la catedral de Santiago'),
+        o('¿Adónde lleva el Camino de Santiago?',['A la catedral de Santiago','A la Torre de Hércules de La Coruña','A la playa de La Concha','A la cueva de Altamira'],'A la catedral de Santiago'),
         E('La capital de Galicia es Santiago de ___.',['Compostela'])]},
-    {v:[CA('¿De qué comunidad es cada provincia?',['Galicia','País Vasco'],[['Lugo',0],['Ourense',0],['Pontevedra',0],['A Coruña',0],['Álava',1],['Bizkaia',1],['Gipuzkoa',1]]),
-        T('¿Qué provincias son de Galicia?',['Lugo','Ourense','Pontevedra','Álava','León'],['Lugo','Ourense','Pontevedra']),
-        T('¿Qué provincias son del País Vasco?',['Álava','Bizkaia','Gipuzkoa','Navarra','Cantabria'],['Álava','Bizkaia','Gipuzkoa'])]},
-    {v:[PA('Une cada lugar con dónde está.',[['Museo Guggenheim','Bilbao'],['Torre de Hércules','A Coruña'],['Cueva de Altamira','Cantabria'],['Sanfermines','Pamplona']]),
+    {v:[CA('¿De qué comunidad es cada provincia?',['Galicia','País Vasco'],[['Lugo',0],['Orense',0],['Pontevedra',0],['La Coruña',0],['Álava',1],['Vizcaya',1],['Guipúzcoa',1]]),
+        T('¿Qué provincias son de Galicia?',['Lugo','Orense','Pontevedra','Álava','León'],['Lugo','Orense','Pontevedra']),
+        T('¿Qué provincias son del País Vasco?',['Álava','Vizcaya','Guipúzcoa','Navarra','Cantabria'],['Álava','Vizcaya','Guipúzcoa'])]},
+    {v:[PA('Une cada lugar con dónde está.',[['Museo Guggenheim','Bilbao'],['Torre de Hércules','La Coruña'],['Cueva de Altamira','Cantabria'],['Sanfermines','Pamplona']]),
         o('¿Qué hay en la cueva de Altamira?',['Pinturas muy antiguas de bisontes','Un gran lago subterráneo con peces','Huesos de dinosaurios gigantes','Un río de agua caliente'],'Pinturas muy antiguas de bisontes'),
         o('¿Qué fiesta se celebra en Pamplona?',['Los Sanfermines','Las Fallas','La Magdalena','La Feria de Abril'],'Los Sanfermines')]},
     {v:[v('Galicia tiene costa en el mar Mediterráneo.',false,'Su costa da al Atlántico y al Cantábrico.'),
@@ -227,9 +227,9 @@ window.TEMAS.push({
         o('¿Qué lengua se habla en Galicia además del castellano?',['Gallego','Euskera','Catalán','Valenciano'],'Gallego'),
         o('¿Cuál es la comunidad más pequeña de la península?',['La Rioja','Cantabria','Asturias','Navarra'],'La Rioja')]},
     {v:[ER(HER,['Asturias tiene una sola provincia.','Su capital es Oviedo.','Es famosa por la sidra y la fabada.','Su costa da al mar Mediterráneo.'],3,'Su costa da al mar Cantábrico.'),
-        ER(HER,['El País Vasco tiene tres provincias.','Su capital es Bilbao.','Allí se habla euskera.','En Bilbao está el Museo Guggenheim.'],1,'La capital es Vitoria-Gasteiz; Bilbao es la capital de Bizkaia.'),
+        ER(HER,['El País Vasco tiene tres provincias.','Su capital es Bilbao.','Allí se habla euskera.','En Bilbao está el Museo Guggenheim.'],1,'La capital es Vitoria; Bilbao es la capital de Vizcaya.'),
         ER(HER,['Navarra tiene una sola provincia.','Su capital es Pamplona.','En julio se celebran los Sanfermines.','Las Bardenas Reales son una gran playa.'],3,'Las Bardenas Reales son un desierto.')]},
-    {v:[ord('Ordena de oeste a este.',['Galicia','Asturias','Cantabria','País Vasco']), ord('Ordena de oeste a este.',['Asturias','Cantabria','País Vasco','Navarra']), ord('Ordena de oeste a este.',['A Coruña','Asturias','Cantabria','Gipuzkoa'])]}
+    {v:[ord('Ordena de oeste a este.',['Galicia','Asturias','Cantabria','País Vasco']), ord('Ordena de oeste a este.',['Asturias','Cantabria','País Vasco','Navarra']), ord('Ordena de oeste a este.',['La Coruña','Asturias','Cantabria','Guipúzcoa'])]}
   ]
 });
 
@@ -439,11 +439,11 @@ window.TEMAS.push({
   preguntas:[
     {v:[MP('Toca Navarra.','nav','grupo'), MP('Toca la Región de Murcia.','mur','grupo'), MP('Toca Asturias.','ast','grupo')]},
     {v:[MP('Toca la provincia de Teruel.','44','prov',TODAS), MP('Toca la provincia de Jaén.','23','prov',TODAS), MP('Toca la provincia de Lugo.','27','prov',TODAS)]},
-    {v:[MP('Toca la provincia de Soria.','42','prov',TODAS), MP('Toca la provincia de Cáceres.','10','prov',TODAS), MP('Toca la provincia de Girona.','17','prov',TODAS)]},
+    {v:[MP('Toca la provincia de Soria.','42','prov',TODAS), MP('Toca la provincia de Cáceres.','10','prov',TODAS), MP('Toca la provincia de Gerona.','17','prov',TODAS)]},
     {v:[PA('Une cada provincia con su comunidad.',[['Teruel','Aragón'],['Lugo','Galicia'],['Jaén','Andalucía'],['Cuenca','Castilla-La Mancha']]),
-        PA('Une cada provincia con su comunidad.',[['Soria','Castilla y León'],['Lleida','Cataluña'],['Badajoz','Extremadura'],['Bizkaia','País Vasco']]),
-        PA('Une cada provincia con su comunidad.',[['Almería','Andalucía'],['Ourense','Galicia'],['Albacete','Castilla-La Mancha'],['Castellón','Comunidad Valenciana']])]},
-    {v:[o('¿Cuál es la capital de la provincia de Bizkaia?',['Bilbao','San Sebastián','Vitoria-Gasteiz','Santander'],'Bilbao'),
+        PA('Une cada provincia con su comunidad.',[['Soria','Castilla y León'],['Lérida','Cataluña'],['Badajoz','Extremadura'],['Vizcaya','País Vasco']]),
+        PA('Une cada provincia con su comunidad.',[['Almería','Andalucía'],['Orense','Galicia'],['Albacete','Castilla-La Mancha'],['Castellón','Comunidad Valenciana']])]},
+    {v:[o('¿Cuál es la capital de la provincia de Vizcaya?',['Bilbao','San Sebastián','Vitoria','Santander'],'Bilbao'),
         o('¿Cuál es la capital de Asturias?',['Oviedo','Gijón','Santander','León'],'Oviedo'),
         o('¿Cuál es la capital de Navarra?',['Pamplona','Logroño','Tudela','Huesca'],'Pamplona')]},
     {v:[E('La capital de La Rioja es ___.',['Logroño']), E('La capital de Cantabria es ___.',['Santander']), E('La capital de Extremadura es ___.',['Mérida'])]},
@@ -452,7 +452,7 @@ window.TEMAS.push({
         o('¿Qué comunidad tiene más provincias?',['Castilla y León','Castilla-La Mancha','Andalucía','Galicia'],'Castilla y León')]},
     {v:[v('Santiago de Compostela es capital de provincia.',false,'Es la capital de Galicia, pero no de una provincia.'),
         v('Mérida es la capital de Extremadura.',true),
-        v('Ourense y Álava tienen mar.',false,'Son provincias sin mar.')]},
+        v('Orense y Álava tienen mar.',false,'Son provincias sin mar.')]},
     {v:[ER(HER,['España tiene 17 comunidades autónomas.','También tiene 2 ciudades autónomas.','En total hay 50 provincias.','Andalucía es la comunidad más grande.'],3,'La más grande es Castilla y León; Andalucía es la que tiene más habitantes.'),
         ER(HER,['Galicia tiene cuatro provincias.','La capital de Aragón es Zaragoza.','Teruel es una provincia de Cataluña.','Murcia tiene una sola provincia.'],2,'Teruel es de Aragón.'),
         ER(HER,['El Teide está en Tenerife.','El Aneto está en los Pirineos.','El Mulhacén está en Sierra Nevada.','El Guadalquivir pasa por Zaragoza.'],3,'Por Zaragoza pasa el Ebro; el Guadalquivir pasa por Córdoba y Sevilla.')]},
