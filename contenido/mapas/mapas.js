@@ -10,7 +10,7 @@
      nombres:true      escribe el nombre de cada pieza de la zona
      capitales:true    punto en la capital de cada provincia de la zona (capNombres:true le pone el nombre si no se llama como la provincia)
      numeros:true      un número en cada pieza, en el orden de la zona (para una leyenda debajo)
-     capCom:true       estrella en la capital de cada comunidad de la zona (capComNombres:true, con su nombre)
+     capCom:true       estrella en la capital de cada comunidad de la zona (capComNombres:true, con su nombre); capCom:['mad'] solo en esas
      toca:true         piezas que se pueden tocar (data-z) · sel, bien, mal: piezas marcadas
      gris:true         piezas de la zona sin color (para preguntar sin dar pistas)
    ========================================================= */
@@ -45,6 +45,7 @@ function mapaSVG(id,o){
     const fill=marca||(o.gris?'#fbf6ea':u.color||'#f6e7c1');
     s+=`<g${o.toca?` data-z="${u.id}" style="cursor:pointer"`:''}>`;
     u.provs.forEach(p=>{ s+=`<path d="${M.prov[p].d}" fill="${fill}" stroke="${MAPA_BORDE}" stroke-width="${sw*(o.nivel==='grupo'?0.6:1.4)}" stroke-linejoin="round"/>`; });
+    if(marca) u.provs.forEach(p=>{ s+=`<path d="${M.prov[p].d}" fill="none" stroke="${u.id===o.sel&&!o.bien?'#7a2e00':marca}" stroke-width="${sw*3.2}" stroke-linejoin="round" pointer-events="none"/>`; }); // contorno grueso: se ve también en los mapas de colores
     const b=mapaCaja(M,u.provs), chico=Math.hypot(b[2]-b[0],b[3]-b[1])<Math.max(vw,vh)/22;
     if(chico){ const c=mapaCentro(M,u.provs); s+=`<circle cx="${c[0]}" cy="${c[1]}" r="${(Math.max(vw,vh)/30).toFixed(1)}" fill="${marca||'rgba(255,255,255,0.01)'}" fill-opacity="${marca?0.45:1}" stroke="${marca||MAPA_BORDE}" stroke-width="${sw*1.2}" stroke-dasharray="${sw*3} ${sw*2}"/>`; }
     s+='</g>';
@@ -56,6 +57,6 @@ function mapaSVG(id,o){
   if(o.numeros) uds.forEach((u,i)=>{ const c=mapaCentro(M,u.provs), r=fs*0.62; s+=`<circle cx="${c[0]}" cy="${c[1]}" r="${r.toFixed(1)}" fill="#fff" stroke="#5e5036" stroke-width="${sw*1.3}" pointer-events="none"/>`+`<text x="${c[0]}" y="${(c[1]+r*0.42).toFixed(1)}" font-size="${(r*1.15).toFixed(1)}" font-weight="800" text-anchor="middle" fill="#3b3020" pointer-events="none">${i+1}</text>`; });
   if(o.capitales) uds.forEach(u=>u.provs.forEach(p=>{ const P=M.prov[p], [n,x,y]=P.cap; s+=`<circle cx="${x}" cy="${y}" r="${(fs*0.28).toFixed(1)}" fill="#c0392b" stroke="#fff" stroke-width="${sw*1.2}" pointer-events="none"/>`;
     if(o.capNombres&&n!==P.n) s+=txt(x,y-fs*0.55,n,fs*0.72,600); }));
-  if(o.capCom){ const gs=o.zona||Object.keys(M.grupos); gs.forEach(g=>{ const G=M.grupos[g]; (G.capitales||[]).forEach(([n,x,y])=>{ s+=mapaEstrella(x,y,fs*0.62,sw); if(o.capComNombres) s+=txt(x,y-fs*0.75,n,fs*0.8,700); }); }); }
+  if(o.capCom){ const gs=Array.isArray(o.capCom)?o.capCom:(o.zona||Object.keys(M.grupos)); gs.forEach(g=>{ const G=M.grupos[g]; (G.capitales||[]).forEach(([n,x,y])=>{ s+=mapaEstrella(x,y,fs*0.62,sw); if(o.capComNombres) s+=txt(x,y-fs*0.75,n,fs*0.8,700); }); }); }
   return s+'</svg>';
 }

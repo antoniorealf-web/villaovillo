@@ -10,7 +10,7 @@
    - {t:'huecos', q, texto:'… ___ … ___ …', a:[palabras en orden], banco:[a + alguna de sobra]}: completar la frase.
    - {t:'escribe', q:'… ___ …', a:[respuestas válidas]} (desde el 10 dic 2026): la niña escribe la palabra que falta. Mayúsculas y espacios
        dan igual, los acentos no (si solo falla un acento, la pista lo dice: pista(q,v)). Botones con à è é í ò ó ú ç l·l.
-   - {t:'mapa', q, mapa:'espana', nivel:'grupo'|'prov', zona?:[grupos], a:id} (desde el 17 dic 2026): «toca en el mapa». Tocar marca la pieza
+   - {t:'mapa', q, mapa:'espana', nivel:'grupo'|'prov', zona?:[grupos], a:id, color?:true} (desde el 17 dic 2026; color: mapa en colores, para Cintia): «toca en el mapa». Tocar marca la pieza
        (se puede cambiar) y solo cuenta al pulsar «Comprobar», para que un toque sin querer no sea un fallo. El dibujo es mapaSVG (contenido/mapas/mapas.js).
    Cada tipo: pinta(q,A,B,listo) dibuja los botones en A y llama a listo(respuesta) cuando está completa;
    ok(q,v) dice si es correcta; sol(q) es el texto de la solución; solHTML(q,v), si lo hay, se enseña con la solución (el mapa con la buena en verde).
@@ -86,14 +86,14 @@ const PQ_TIPOS={
     pinta(q,A,B,listo){
       const ca=pqLang(); B.append(el('div','counter pq-ayuda',ca?'Toca en el mapa i després prem «Comprova».':'Toca en el mapa y luego pulsa «Comprobar».'));
       const m=el('div','pq-mapa'); m.style.cssText='width:100%;max-width:720px;margin:0 auto';
-      m.innerHTML=mapaSVG(q.mapa,{zona:q.zona,nivel:q.nivel,toca:true,gris:true,sel:PQ.mapa,alto:Math.max(260,Math.min(560,innerHeight-310))});
+      m.innerHTML=mapaSVG(q.mapa,{zona:q.zona,nivel:q.nivel,toca:true,gris:!q.color,sel:PQ.mapa,alto:Math.max(260,Math.min(560,innerHeight-310))});
       m.onclick=ev=>{ const g=ev.target.closest&&ev.target.closest('[data-z]'); if(!g) return; PQ.mapa=g.getAttribute('data-z'); beep(620,0.04); renderQuiz(); };
       A.append(m);
       const ok=el('button','btn primary pq-ok',ca?'✔ Comprova':'✔ Comprobar'); ok.disabled=!PQ.mapa; ok.onclick=()=>{ if(PQ.mapa) listo(PQ.mapa); }; A.append(ok);
     },
     ok:(q,v)=>v===q.a,
     sol:q=>pqMapaNombre(q,q.a),
-    solHTML:(q,v)=>mapaSVG(q.mapa,{zona:q.zona,nivel:q.nivel,gris:true,bien:q.a,mal:v!==q.a?v:null,alto:300})
+    solHTML:(q,v)=>mapaSVG(q.mapa,{zona:q.zona,nivel:q.nivel,gris:!q.color,bien:q.a,mal:v!==q.a?v:null,alto:300})
   },
   huecos:{
     pinta(q,A,B,listo){

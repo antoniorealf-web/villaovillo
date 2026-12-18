@@ -31,6 +31,7 @@ Para un libro que una niña lee en papel: un archivo por libro en `contenido/tem
 
 - `contenido/mapas/`: `mapas.js` (el dibujo, `mapaSVG(id, opciones)`; las opciones están explicadas al principio), `espana-datos.js` (las 52 provincias ya proyectadas, con Canarias en recuadro; **no se edita a mano**: lo genera `herramientas/mapas/generar-espana.js` con datos del IGN, CC BY 4.0) y `espana.js` (comunidades: provincias, color y capital). Se cargan antes de los temas; `pruebas/temas.js` también los carga.
 - En un libro: `mapaSVG('espana',{zona:['val'], nivel:'prov', nombres:true, capitales:true, capCom:true})`. En las preguntas, el tipo `mapa` (arriba).
+- Versión de Cintia: `temas/espana-cintia.js`, «España en el mapa» (4 sesiones de una en una: el mapa y España, las comunidades, nuestra comunidad y sus provincias, un viaje por España). Explica cada palabra en un recuadro 📘 y sus preguntas de mapa van en colores (`color:true`). El contorno grueso marca la pieza tocada también en los mapas de colores.
 - Primer tema con mapas: `temas/espana.js`, «España: comunidades y provincias» (Berta, 9 sesiones; la 1 sola, luego de dos en dos, y la 9 de repaso final cuando estén las 8 y con 3 rondas). Nombres de provincias y capitales en castellano (Gerona, Lérida, La Coruña, Orense, Vizcaya, Guipúzcoa, Vitoria), con el oficial o el de la otra lengua entre paréntesis en el libro (decidido el 17 dic 2026).
 
 ## Material del cole
