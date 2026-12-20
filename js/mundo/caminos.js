@@ -8,7 +8,7 @@
    ========================================================= */
 const CAM_C=30, CAM_M=14; let CAM_W=Math.ceil(WW/CAM_C), CAM_H=Math.ceil((WH-WY0)/CAM_C); // margen alrededor de lo que no se pisa
 const RIO={x0:1862,x1:1992,puenteY:828,puenteMedio:30};
-function rioCorta(x,y){ return x>RIO.x0&&x<RIO.x1&&!(bridgeDoneSafe()&&Math.abs(y-RIO.puenteY)<RIO.puenteMedio); }
+function rioCorta(x,y){ return x>RIO.x0&&x<RIO.x1&&!(bridgeDoneSafe()&&(Math.abs(y-RIO.puenteY)<RIO.puenteMedio||(AMPLIO&&Math.abs(y-BV.y)<60))); } // el puente de Lía y, con el pueblo ampliado, el del bulevar (js/mundo/bulevar.js)
 function bridgeDoneSafe(){ try{ return !VISIT&&bridgeDone(); }catch(e){ return false; } }
 /* ¿Se puede pisar este punto? (con un pequeño margen para que los pies no rocen las paredes) */
 function pisable(x,y){
@@ -19,7 +19,7 @@ function pisable(x,y){
 }
 let CAM_GRID=null, CAM_KEY='';
 function camRejilla(){
-  const key=(bridgeDoneSafe()?'p':'n')+WW+','+WY0; if(CAM_GRID&&CAM_KEY===key) return CAM_GRID;
+  const key=(bridgeDoneSafe()?'p':'n')+WW+','+WY0+','+WH; if(CAM_GRID&&CAM_KEY===key) return CAM_GRID;
   CAM_W=Math.ceil(WW/CAM_C); CAM_H=Math.ceil((WH-WY0)/CAM_C); // el pueblo puede crecer (ampliación)
   const g=new Uint8Array(CAM_W*CAM_H);
   for(let j=0;j<CAM_H;j++) for(let i=0;i<CAM_W;i++) g[j*CAM_W+i]=pisable(i*CAM_C+CAM_C/2,WY0+j*CAM_C+CAM_C/2)?1:0;

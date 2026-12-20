@@ -117,6 +117,8 @@ async function talkNPC(n){
   const info=NPCS[n.k]; const p=P();
   if(n.k==='lia'&&!bridgeDone()) return openBridge();
   if(n.k==='rufo') return openTaller();
+  if(n.k==='bellota'&&typeof bellotaHabla==='function') return bellotaHabla(); // vecinos del bulevar (paquetes/bulevar-vecinos.js)
+  if(n.k==='roque'&&typeof roqueHabla==='function') return roqueHabla();
   if(n.k==='alcalde'){
     const tc=taskCount(); if(tc&&!mailCount()){ const r2=await say({face:'🧔',name:info.n,text:`¡Hola, ${p.name}! Hay ${tc===1?'una tarea nueva':tc+' tareas'} en el tablón.`,buttons:[{t:'Luego'},{t:'📌 Ver tablón',cls:'primary'}]}); if(r2===1) openBoard(); return; }
     const c=mailCount();

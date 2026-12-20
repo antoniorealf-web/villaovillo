@@ -131,6 +131,36 @@ const NPC_DRAW={
     roundRect(c,-9,-77,18,16,3); fillOl(c,'#2c2c34',2);
     c.fillStyle='#c0443d'; c.fillRect(-9,-66,18,3.5);
   },
+  bellota(c,t,mv,b){ // ardilla «la del porqué» (bulevar, desde el 8 ene 2027): cola grande, gafas redondas y una bellota
+    const w=t*11, sw=mv?Math.sin(w)*0.1:Math.sin(t*1.8)*0.06;
+    c.save(); c.translate(-9,-14); c.rotate(-0.25+sw); // cola rizada detrás
+    c.beginPath(); c.moveTo(0,4); c.bezierCurveTo(-22,6,-26,-26,-12,-40); c.bezierCurveTo(-2,-50,14,-44,10,-32); c.bezierCurveTo(6,-24,-6,-28,-4,-18); c.bezierCurveTo(-2,-8,6,-2,0,4); c.closePath(); fillOl(c,'#c8743a');
+    c.beginPath(); c.moveTo(-6,-4); c.bezierCurveTo(-16,-8,-18,-26,-10,-34); c.bezierCurveTo(-4,-40,4,-38,4,-32); c.strokeStyle='#e8a265'; c.lineWidth=3; c.stroke(); c.restore();
+    feetN(c,t,mv,'#a85d2c',5.5,4,2.6);
+    ell(c,0,-13,11,12,'#c8743a'); ell(c,0,-11,6.5,8,'#f6dcb8',2);
+    ell(c,4,-12,3.4,4,'#8a5a36',1.6); c.fillStyle='#6b4428'; c.beginPath(); c.ellipse(4,-15,3.8,2,0,Math.PI,0); c.fill(); // bellota en las manos
+    for(const s of [-1,1]){ c.beginPath(); c.moveTo(s*5,-36); c.lineTo(s*9,-47); c.lineTo(s*11,-36); c.closePath(); fillOl(c,'#c8743a',2); c.strokeStyle='#8a4a22'; c.lineWidth=2; c.beginPath(); c.moveTo(s*9,-47); c.lineTo(s*9.5,-50); c.stroke(); }
+    ell(c,0,-29,11,10,'#c8743a'); ell(c,0,-25.5,6.5,4.8,'#f6dcb8',1.6);
+    eyesN(c,-30,4.4,b,1.7,0);
+    c.strokeStyle=OUT; c.lineWidth=1.5; for(const s of [-1,1]){ c.beginPath(); c.arc(s*4.4,-30,3.6,0,Math.PI*2); c.stroke(); } c.beginPath(); c.moveTo(-0.8,-30.5); c.lineTo(0.8,-30.5); c.stroke(); // gafas
+    c.fillStyle='#3a2a20'; c.beginPath(); c.arc(0,-26.6,1.5,0,Math.PI*2); c.fill(); blushN(c,-25,7.5,0); smile(c,0,-24.5,1.5);
+  },
+  roque(c,t,mv,b){ // zorro viajero (bulevar, desde el 8 ene 2027): bufanda verde, sombrero de explorador y mochila
+    const w=t*11, sw=mv?Math.sin(w)*0.15:Math.sin(t*1.5)*0.08;
+    c.save(); c.translate(-8,-10); c.rotate(-0.9+sw); c.beginPath(); c.ellipse(-4,-12,7,15,0.2,0,Math.PI*2); fillOl(c,'#e8813a'); c.beginPath(); c.ellipse(-6,-24,4.5,5,0.2,0,Math.PI*2); c.fillStyle='#fffaf1'; c.fill(); c.restore(); // cola
+    feetN(c,t,mv,'#5a3a26',6,4.4,2.8);
+    roundRect(c,7,-26,9,14,3); c.fillStyle='#7a6a3a'; c.fill(); ol(c,1.8); // mochila
+    ell(c,0,-14,12,12.5,'#e8813a'); ell(c,0,-12,6.5,8.5,'#fffaf1',2);
+    for(const s of [-1,1]){ c.beginPath(); c.moveTo(s*4,-38); c.lineTo(s*10,-50); c.lineTo(s*12,-36); c.closePath(); fillOl(c,'#e8813a',2); c.beginPath(); c.moveTo(s*8.5,-46.5); c.lineTo(s*10,-50); c.lineTo(s*11,-45.5); c.closePath(); c.fillStyle='#4a3424'; c.fill(); }
+    c.beginPath(); c.moveTo(-12,-32); c.quadraticCurveTo(0,-36,12,-32); c.lineTo(0,-19); c.closePath(); fillOl(c,'#e8813a'); // cara puntiaguda
+    c.beginPath(); c.moveTo(-7,-26); c.quadraticCurveTo(0,-23,7,-26); c.lineTo(0,-19); c.closePath(); c.fillStyle='#fffaf1'; c.fill();
+    ell(c,0,-19.5,1.9,1.5,'#2b2b2b',1);
+    eyesN(c,-29,4.6,b,1.7,0); blushN(c,-25,7.8,0);
+    c.beginPath(); c.moveTo(-10,-17); c.quadraticCurveTo(0,-13,10,-17); c.lineTo(10,-13); c.quadraticCurveTo(0,-9,-10,-13); c.closePath(); fillOl(c,'#55b05a',1.6); // bufanda
+    roundRect(c,4,-15,5,10,2); c.fillStyle='#55b05a'; c.fill(); ol(c,1.4);
+    c.beginPath(); c.ellipse(0,-36,15,4,0,0,Math.PI*2); fillOl(c,'#d9c18f',2); c.beginPath(); c.moveTo(-8,-36); c.quadraticCurveTo(-8,-46,0,-46); c.quadraticCurveTo(8,-46,8,-36); c.closePath(); fillOl(c,'#d9c18f',2); // sombrero
+    c.fillStyle='#8a5a36'; c.fillRect(-8,-39,16,3);
+  },
   sabina(c,t,mv,b){ // lechuza bibliotecaria
     feetN(c,t,mv,'#e8892a',5,3.6,2.2);
     for(const s of [-1,1]){ c.beginPath(); c.moveTo(s*7,-38); c.lineTo(s*12,-47); c.lineTo(s*13,-36); c.closePath(); fillOl(c,'#8a6440',2); }
@@ -145,7 +175,7 @@ const NPC_DRAW={
     c.beginPath(); c.moveTo(-2,-25.5); c.lineTo(2,-25.5); c.lineTo(0,-22); c.closePath(); fillOl(c,'#e8892a',1.4);
   }
 };
-const NPC_SCALE={rosa:1.15,tomas:1.1,coco:1.1,bruno:1.15,lia:1.15,rufo:1.15,nube:1.1,hilo:1.15,alcalde:1.3,sabina:1.15};
+const NPC_SCALE={rosa:1.15,tomas:1.1,coco:1.1,bruno:1.15,lia:1.15,rufo:1.15,nube:1.1,hilo:1.15,alcalde:1.3,sabina:1.15,bellota:1.15,roque:1.15};
 function blinkFor(k,t){ const off=(k.charCodeAt(0)*0.37)%3; return ((t+off)%3.4)>3.25; }
 function drawNPCFig(c,k,x,y,o){
   const t=o.t||0, mv=!!o.moving;
@@ -157,7 +187,7 @@ function drawNPCFig(c,k,x,y,o){
   adorna(c,'vecino',{k});
   c.restore();
 }
-const EMO2NPC={'🐑':'rosa','🦔':'tomas','🐔':'coco','🐻':'bruno','🦦':'lia','🦫':'rufo','🐰':'nube','🤖':'hilo','🧔':'alcalde','🦉':'sabina'};
+const EMO2NPC={'🐑':'rosa','🦔':'tomas','🐔':'coco','🐻':'bruno','🦦':'lia','🦫':'rufo','🐰':'nube','🤖':'hilo','🧔':'alcalde','🦉':'sabina','🐿️':'bellota','🦊':'roque'};
 function npcIcon(k,size=56){
   const cv=document.createElement('canvas'), dpr=window.devicePixelRatio||1; cv.width=size*dpr; cv.height=size*dpr; cv.style.width=size+'px'; cv.style.height=size+'px'; cv.className='npcicon';
   const c=cv.getContext('2d'); c.scale(dpr*size/80,dpr*size/80);

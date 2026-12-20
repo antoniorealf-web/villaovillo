@@ -65,7 +65,7 @@ Cada parte del juego tiene su ficha con los nombres de funciones, datos guardado
 | `guia/casa-y-jardin.md` | Suelo de la casa, muebles, jardín de césped, plantas, flores nuevas, encargos de ramos, objetos, la niña en el jardín, pizarra y pecera |
 | `guia/alcalde-y-nube.md` | Nube y `Code.gs`, varias tablets, órdenes, modo alcalde, alcalde a distancia y códigos |
 | `guia/taller-obras.md` | Taller de obras, planos y maquetas |
-| `guia/otra-orilla-huerto.md` | Pueblo ampliado, almendro, robot del huerto y huerto vivo |
+| `guia/otra-orilla-huerto.md` | Pueblo ampliado, almendro, robot del huerto, huerto vivo y el bulevar (árboles, glorieta, Bellota y Roque) |
 | `guia/granja.md` | La granja entera (corral, cuidados, álbum, encargos, familias, retos, niveles, exóticos, perro, montar, logros) |
 | `guia/navidad.md` | Paquete de Navidad (árbol, tienda, Belén, Adviento, Reyes, Chispín, progreso) |
 | `guia/registro-e-informe.md` | Registro diario, informe semanal y cómo pasarlo a la hoja |
@@ -81,7 +81,7 @@ Cada parte del juego tiene su ficha con los nombres de funciones, datos guardado
 - Para probar un paquete de temporada: `?prueba&fecha=2026-12-20`.
 - El calendario de paquetes vive en las instrucciones vivas.
 - La Gaceta (`paquetes/gaceta.js`) saca edición nueva cada lunes y jueves: 2 noticias, 1 dato curioso, 1 chiste, 1 adivinanza (la solución se ve desde el día siguiente) y 1 cartel del día. Para ampliarla, añade elementos al final de cada lista; el modo alcalde dice hasta qué día hay carteles nuevos.
-- Paquetes hechos: Navidad, otra orilla, huerto, granja, Gaceta y encargos de ramos (cada uno en su ficha; los ramos, en `guia/casa-y-jardin.md`).
+- Paquetes hechos: Navidad, otra orilla, huerto, granja, Gaceta, encargos de ramos y bulevar (cada uno en su ficha; los ramos, en `guia/casa-y-jardin.md`; el bulevar, en `guia/otra-orilla-huerto.md`).
 
 ## Cómo probar
 

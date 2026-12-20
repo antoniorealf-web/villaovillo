@@ -123,6 +123,8 @@ function plArbol(c,o,e,t,i){ const esp=PL_ARB[jdK(o.k)]||'frondoso', mes=plMes()
   if(esp==='frondoso'){ if(mes>=3&&mes<=5) col='#8fd16a'; else if(mes>=9&&mes<=11){ col='#e8913a'; pts.forEach((p,j)=>{ if(j%3===1) p.push('#d9622b'); }); } else if(mes===12||mes<=2) desnudo=true; }
   if(esp==='cerezo'){ if(mes>=3&&mes<=4){ col='#f6b8cf'; hi='rgba(255,255,255,.4)'; } else if(mes>=9&&mes<=11){ col='#d9622b'; pts.forEach((p,j)=>{ if(j%2) p.push('#c94a3a'); }); } else if(mes===12||mes<=2) desnudo=true; }
   if(esp==='naranjo') col='#4e9a43'; if(esp==='limonero') col='#5aa64a';
+  if(esp==='olivo'){ col='#8fa86a'; hi='rgba(255,255,255,.28)'; } if(esp==='magnolio') col='#3f8a4a'; // árboles del bulevar (paquetes/bulevar.js)
+  if(esp==='jacaranda'){ if(mes>=4&&mes<=6){ col='#9b7fd0'; hi='rgba(255,255,255,.35)'; pts.forEach((p,j)=>{ if(j%3===1) p.push('#b59ae2'); }); } else col='#6aae52'; }
   if(esp==='arcoiris'){ const pal=['#e4574f','#f29b38','#f4c430','#55b05a','#4a8fdc','#a678d6']; pts.forEach((p,j)=>p.push(pal[(j+Math.floor(t*0.5))%pal.length])); hi='rgba(255,255,255,.3)'; }
   if(desnudo&&e.i>=2){ plRamas(c,cy,tam.R,nieve); if(!nieve){ c.fillStyle='#b98a55'; for(let j=0;j<4;j++){ c.beginPath(); c.arc(-tam.R*0.5+seeded(sd+j)*tam.R,cy-tam.R*0.4+seeded(sd+j*2)*tam.R*0.6,2.5,0,Math.PI*2); c.fill(); } } c.restore(); return; }
   plCopa(c,pts,col,hi);
@@ -132,6 +134,9 @@ function plArbol(c,o,e,t,i){ const esp=PL_ARB[jdK(o.k)]||'frondoso', mes=plMes()
   if(esp==='cerezo'){ if(mes>=3&&mes<=4) plFlores(c,pts,mesFr(10)+3,'#fde3ee',sd); if(mes>=5&&mes<=6) for(let j=0;j<mesFr(7);j++){ const p=pts[1+j%7]; c.strokeStyle=OUT; c.lineWidth=1.4; c.beginPath(); c.moveTo(p[0],p[1]-6); c.lineTo(p[0]-3,p[1]+2); c.moveTo(p[0],p[1]-6); c.lineTo(p[0]+4,p[1]+2); c.stroke(); [[-3,3],[4,3]].forEach(([dx,dy])=>{ c.beginPath(); c.arc(p[0]+dx,p[1]+dy,3.6,0,Math.PI*2); c.fillStyle='#d8243a'; c.fill(); ol(c,1.2); }); }
     if(mes>=3&&mes<=4) for(let j=0;j<4;j++){ const y=((t*18+j*37)%70), x=-tam.R+((seeded(j+sd)*2*tam.R+t*9)%(2*tam.R)); c.fillStyle='#f6b8cf'; c.beginPath(); c.ellipse(x,cy+y-10,2.6,1.6,t+j,0,Math.PI*2); c.fill(); } }
   if(esp==='frondoso'&&mes>=3&&mes<=5&&e.i>=3) plFlores(c,pts,mesFr(6)+1,'#fffaf1',sd);
+  if(esp==='olivo'&&e.i>=3) plFrutos(c,pts,mesFr(mes>=10||mes<=1?9:5),mes>=10||mes<=1?'#3a3a4a':'#7f9a4a',3,sd+5);
+  if(esp==='magnolio'&&e.i>=3) plFlores(c,pts,mesFr(mes>=3&&mes<=6?10:3)+1,'#fffaf1',sd+2);
+  if(esp==='jacaranda'&&mes>=4&&mes<=6&&e.i>=3) for(let j=0;j<4;j++){ const yy=((t*16+j*41)%70), x=-tam.R+((seeded(j+sd)*2*tam.R+t*8)%(2*tam.R)); c.fillStyle='#b59ae2'; c.beginPath(); c.ellipse(x,cy+yy-10,2.6,1.6,t+j,0,Math.PI*2); c.fill(); }
   if(esp==='frondoso'&&mes>=9&&mes<=11) for(let j=0;j<3;j++){ const y=((t*20+j*43)%80); c.fillStyle=j%2?'#e8913a':'#d9622b'; c.beginPath(); c.ellipse(-tam.R*0.6+j*tam.R*0.5,cy+y,3,1.8,t*2+j,0,Math.PI*2); c.fill(); }
   if(esp==='arcoiris'&&e.i>=3) for(let j=0;j<4;j++){ const a=t*1.5+j*1.6, x=Math.cos(a)*tam.R*0.9, y=cy+Math.sin(a*1.3)*tam.R*0.6, s=2+Math.sin(t*4+j)*1.5; c.fillStyle='#fff'; c.beginPath(); c.moveTo(x,y-s*2); c.lineTo(x+s*0.6,y); c.lineTo(x,y+s*2); c.lineTo(x-s*0.6,y); c.closePath(); c.fill(); }
   c.restore(); }

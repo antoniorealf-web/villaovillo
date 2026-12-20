@@ -305,7 +305,8 @@ function drawBuntingX(c){
 function setupNPCs(){
   const lv=townLv();
   const list=(VISIT?[]:['alcalde']).concat(['rosa','tomas','coco','lia','rufo']); if(lv>=2) list.push('bruno'); if(lv>=3) list.push('nube','hilo'); // Lía está desde el principio: construye el puente
-  const homes={alcalde:[1300,660],rosa:[760,880],tomas:[1520,640],coco:[1470,520],bruno:[1000,1390],lia:[1815,808],rufo:[1655,808],nube:[1620,1420],hilo:[1540,760]}; // Lía y Rufo, en la puerta del Taller de obras (desde el 9 dic 2026)
+  if(typeof ampActivo==='function'&&ampActivo()) list.push('bellota','roque'); // vecinos del bulevar (js/mundo/bulevar.js)
+  const homes={alcalde:[1300,660],rosa:[760,880],tomas:[1520,640],coco:[1470,520],bruno:[1000,1390],lia:[1815,808],rufo:[1655,808],nube:[1620,1420],hilo:[1540,760],bellota:[300,1930],roque:[2700,1930]}; // Lía y Rufo, en la puerta del Taller de obras (desde el 9 dic 2026)
   npcs=list.map(k=>{ const old=npcs.find(n=>n.k===k&&n.home===homes[k]); return old||{k,x:homes[k][0],y:homes[k][1],tx:homes[k][0],ty:homes[k][1],home:homes[k],wait:Math.random()*3}; });
   butterflies=[]; const nb=lv>=2?lv*3:2; for(let i=0;i<nb;i++) butterflies.push({x:400+Math.random()*1400,y:300+Math.random()*1200,a:Math.random()*6,sp:0.5+Math.random()});
   if(!player.placed){ player.x=player.tx=1200; player.y=player.ty=920; player.path=[]; player.placed=true; }
@@ -320,7 +321,7 @@ function update(dt){
     const ddx=n.tx-n.x, ddy=n.ty-n.y, dd=Math.hypot(ddx,ddy);
     if(dd>3){ const sp=45*dt; n.x+=ddx/dd*Math.min(sp,dd); n.y+=ddy/dd*Math.min(sp,dd); n.dir=ddx>0?1:-1; }
     else if(n.path&&n.path.length){ const nx=n.path.shift(); n.tx=nx[0]; n.ty=nx[1]; }
-    else { n.wait-=dt; if(n.wait<=0){ n.wait=2+Math.random()*4; let tx=clamp(n.home[0]+(Math.random()-0.5)*260,80,1850), ty=clamp(n.home[1]+(Math.random()-0.5)*200,140,1560); if(insideBuilding(tx,ty)){ tx=n.home[0]; ty=n.home[1]; } andarA(n,tx,ty); } }
+    else { n.wait-=dt; if(n.wait<=0){ n.wait=2+Math.random()*4; const otro=n.home[0]>1990; let tx=clamp(n.home[0]+(Math.random()-0.5)*260,otro?2030:80,otro?WW-80:1850), ty=clamp(n.home[1]+(Math.random()-0.5)*200,140,WH-40); /* los del otro lado del río (Roque) se quedan en su orilla */ if(insideBuilding(tx,ty)){ tx=n.home[0]; ty=n.home[1]; } andarA(n,tx,ty); } }
   }
   for(const b of butterflies){ b.a+=dt*b.sp; b.x+=Math.cos(b.a*0.7)*30*dt; b.y+=Math.sin(b.a)*22*dt; }
   if(tapFx){ tapFx.t+=dt; if(tapFx.t>0.5) tapFx=null; }

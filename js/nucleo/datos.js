@@ -16,6 +16,8 @@ const NPCS = {
   lia:{e:'🦦',n:'Lía la nutria', hi:['¡Me encanta nadar en el río!','Al otro lado del río pasan cosas misteriosas…','Ahora dibujo los planos del Taller de obras. ¡Rufo los construye!']},
   rufo:{e:'🦫',n:'Rufo el castor', hi:['¡Hola! Soy Rufo, el maestro de obras. ¡Con troncos y botones se construye cualquier cosa!','Lía dibuja los planos y yo pongo los troncos. ¡Somos un gran equipo!','¿Sabías que los castores construimos presas en los ríos? ¡Somos ingenieros de la naturaleza!']},
   nube:{e:'🐰',n:'Nube la coneja', hi:['Salto, salto y vuelvo a saltar: ¡como un bucle!','Mis zanahorias crecen en filas perfectas.']},
+  bellota:{e:'🐿️',n:'Bellota la ardilla', hi:['¿Sabes por qué…? ¡Me encanta preguntarme el porqué de todo!','Tengo la casa llena de libros y de bellotas.']},
+  roque:{e:'🦊',n:'Roque el zorro', hi:['He dado la vuelta al mundo con mi mochila. ¡Tengo mil historias!','¿Te cuento algo de un país lejano?']},
   hilo:{e:'🤖',n:'Hilo el robot', hi:['Bip bip. Soy muy rápido… pero compruébame, ¿eh?','Algún día cuidaré un huerto al otro lado del río.']},
   alcalde:{e:'🧔',n:'Papá, el alcalde', hi:['¡Estoy muy orgulloso de lo que estás haciendo!','Mira tu buzón de vez en cuando: a veces te escribo.','Un buen tejedor no tiene prisa: mira, piensa y prueba.']}
 };

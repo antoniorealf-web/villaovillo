@@ -4,8 +4,8 @@
    ---------------------------------------------------------
    Se enciende con el paquete 'otra-orilla' (paquetes/otra-orilla.js; desde el 8 ene 2027, o si papá lo fuerza).
    Apagada, el pueblo es el de siempre: 2400×1600 desde y=0, idéntico píxel a píxel (pruebas/pueblo_equiv.py).
-   Encendida, el mundo mide AMP.ancho de ancho y empieza en y = -AMP.arriba (WY0 < 0). Nada de lo que ya
-   existía cambia de sitio: solo se añade terreno a la derecha del río y por arriba.
+   Encendida, el mundo mide AMP.ancho de ancho, empieza en y = -AMP.arriba (WY0 < 0) y acaba en 1600 + AMP.abajo
+   (WH): por abajo está el bulevar (js/mundo/bulevar.js). Nada de lo que ya existía cambia de sitio.
 
    Sitios (AMP.zonas):
    - granja: arriba, en el lado del pueblo (ocupa un tercio de la franja; el resto queda libre).
@@ -14,7 +14,7 @@
    El huerto, la granja y el Laboratorio se dibujan cerrados (lockedX) hasta que tengan su propio paquete.
    ========================================================= */
 const AMP={
-  ancho:3200, arriba:560,
+  ancho:3200, arriba:560, abajo:880, // abajo: el bulevar (desde el 20 dic 2026; ver BV)
   zonas:{
     granja:{x:900,y:-480,w:860,h:400}, // ensanchada el 13 dic 2026 (dos corrales, paquetes/granja.js)
     huerto:{x:2180,y:360,w:600,h:400},
@@ -25,9 +25,13 @@ const AMP={
   almendro:[2135,1060], // el almendro centenario (paquetes/otra-orilla.js); el bosque le deja sitio
   caminos:[ // se dibujan junto con ROADS (dos puntos = recta)
     [[1610,468],[1610,-40]], [[1610,-40],[1330,-40]], [[1330,-40],[1330,-78]],
-    [[1985,830],[2480,830]], [[2480,830],[2480,762]], [[2480,830],[2480,1080]]
+    [[1985,830],[2480,830]], [[2480,830],[2480,762]], [[2480,830],[2480,1080]],
+    // bajadas al bulevar: la de la plaza, la de las casas de las niñas (rodea el lago por la izquierda) y la del laboratorio
+    [[1200,1335],[1200,1940]], [[560,1350],[440,1350]], [[440,1350],[440,1940]], [[2480,830],[2780,830]], [[2780,830],[2780,1940]]
   ],
-  farolas:[[1645,200],[1645,-20],[2030,790],[2520,880]],
+  farolas:[[1645,200],[1645,-20],[2030,790],[2520,880],
+    [260,1940],[560,1940],[860,1940],[1460,1940],[1760,1940],[2120,1940],[2420,1940],[2720,1940],[3020,1940],
+    [410,2070],[710,2070],[1010,2070],[1610,2070],[2270,2070],[2570,2070],[2870,2070]],
   rocas:[[2950,420,1.1],[2100,1200,0.9],[1860,-260,0.8],[3080,1260,1]],
   arbustos:[[860,-110],[1790,-150],[2050,1310],[2830,840],[2240,1480],[840,-300]]
 };
@@ -36,7 +40,7 @@ function ampActivo(){ try{ const d=PAQUETES.find(x=>x.id==='otra-orilla'); retur
 /* Pone el tamaño del mundo según la ampliación. Devuelve true si ha cambiado (hay que redibujar el fondo). */
 function fijaMundo(){
   const a=ampActivo(); if(a===AMPLIO) return false;
-  AMPLIO=a; WW=a?AMP.ancho:2400; WY0=a?-AMP.arriba:0; CAM_GRID=null; BGC=null;
+  AMPLIO=a; WW=a?AMP.ancho:2400; WY0=a?-AMP.arriba:0; WH=a?1600+AMP.abajo:1600; CAM_GRID=null; BGC=null; AMP_BOSQUE_L=null;
   return true;
 }
 /* una zona del otro lado que ya tiene su paquete (edificio activo, p. ej. 'huertoVivo') deja de dibujarse cerrada */
@@ -55,6 +59,7 @@ function ampLibre(x,y){
     const L=Math.hypot(bx-ax,by-ay)||1, t=clamp(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/(L*L),0,1);
     if(Math.hypot(x-(ax+(bx-ax)*t),y-(ay+(by-ay)*t))<60) return false; }
   if(Math.hypot(x-1610,y-470)<80) return false;
+  if(y>1620&&!bvLibre(x,y)) return false; // el bulevar (js/mundo/bulevar.js)
   if(Math.abs(x-AMP.almendro[0])<150&&y>AMP.almendro[1]-240&&y<AMP.almendro[1]+130) return false; // sitio del almendro y su copa
   return true;
 }
@@ -70,6 +75,8 @@ function AMP_BOSQUE(){
   // otra orilla: borde derecho de pinos, alrededor del huerto y del laboratorio, y abajo
   add(2900,-530,280,2100,26,'pine'); add(2040,-530,80,620,4,'pine'); add(2040,140,1100,200,8,'mix');
   add(2040,880,240,640,7,'mix'); add(2720,900,170,660,6,'mix'); add(2300,1450,420,130,4,'round');
+  // el borde de abajo, bajo el bulevar (los dos lados del río), y algunos entre los solares
+  add(30,2340,1820,120,26,'mix'); add(2030,2340,1140,120,16,'mix'); add(30,1650,3140,260,10,'round'); add(30,2100,3140,220,10,'mix');
   AMP_BOSQUE_L=out; return out;
 }
 
@@ -109,7 +116,7 @@ function ampSuelo(c){
       c.fillStyle='#fff'; c.beginPath(); c.arc(sx-2,sy-7,0.9,0,Math.PI*2); c.arc(sx+2,sy-6,0.9,0,Math.PI*2); c.fill(); } });
 }
 function ampFondo(c){
-  ampSuelo(c);
+  ampSuelo(c); bvFondo(c); // el bulevar (js/mundo/bulevar.js)
   if(DECO.sinFlores) return;
   const R=AMP.zonas.reservado, cols=['#e4574f','#f4c430','#ffffff','#e46fa8','#a678d6'];
   [[0.25,0.3],[0.62,0.22],[0.45,0.62],[0.8,0.6],[0.18,0.75]].forEach(([fx,fy],m)=>{ // corros de flores
@@ -123,6 +130,7 @@ function ampZonasPueblo(c){
   if(!zonaAbierta('granja')&&vis(g.x+g.w/2,g.y+g.h/2,g.w)) lockedX(c,g,'🐄','Granja','Muy pronto');
   const R=AMP.zonas.reservado;
   if(vis(R.x+R.w/2,R.y+R.h/2,R.w)) signX(c,R.x+R.w/2,R.y+R.h-40,'🌼 Pradera libre');
+  bvSolares(c); // solares libres del bulevar
 }
 /* ---------- árboles, rocas, arbustos y farolas de lo nuevo (ordenados por profundidad) ---------- */
 function ampEntidades(E,st){
@@ -131,6 +139,7 @@ function ampEntidades(E,st){
   AMP.rocas.forEach(([x,y,s])=>{ if(vis(x,y)) E.push({y,d:()=>rockX(c,x,y,s)}); });
   AMP.arbustos.forEach(([x,y],i)=>{ if(vis(x,y)) E.push({y,d:()=>bushX(c,x,y,i%2===0)}); });
   if(st.lv>=2) AMP.farolas.forEach(([x,y])=>{ if(vis(x,y)) E.push({y,d:()=>lampX(c,x,y)}); });
+  bvEntidades(E,st); // bancos, árboles del bulevar y lo que haya en la glorieta (js/mundo/bulevar.js)
 }
 function ampGranjaMsg(){
   say({face:'🐄',name:'La granja',text:'Aquí habrá una granja con animales. Se abrirá cuando tengas tu parcela en el huerto del robot, al otro lado del río: ¡los animales comerán lo que cultives!'});
