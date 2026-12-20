@@ -52,7 +52,7 @@ function visitTap(x,y){
   if(AMPLIO&&inRect(x,y,zona('granja'))){ toast('Aquí estará la granja'); return; }
   if(x>=1870){ toast('Al otro lado del río están el Huerto y el Laboratorio (todavía cerrados)'); return; }
   if(player.x>1880){ player.x=1850; player.path=[]; }
-  let tx=clamp(x,30,1860), ty=clamp(y,WY0+60,1580);
+  let tx=clamp(x,30,1860), ty=clamp(y,WY0+60,WH-20);
   if(inPond(tx,ty)){ const a=Math.atan2((ty-POND.y)/POND.ry,(tx-POND.x)/POND.rx); tx=POND.x+Math.cos(a)*(POND.rx+24); ty=POND.y+Math.sin(a)*(POND.ry+24); }
   andarA(player,tx,ty); player.act=null; tapFx={x:tx,y:ty,t:0};
 }

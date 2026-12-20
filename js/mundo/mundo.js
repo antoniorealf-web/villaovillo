@@ -342,14 +342,14 @@ function handleWorldTap(x,y){
   const viaBridge=(tx,ty,fn)=>{ if(fn) return go([tx,ty],fn); andarA(player,tx,ty); player.act=null; tapFx={x:tx,y:ty,t:0}; }; // el camino ya cruza por el puente
   if(AMPLIO){ const z=zona('granja'); if(inRect(x,y,z)) return go(AMP.puertas.granja,ampGranjaMsg); }
   if(x>=1870){
-    if(!bridgeDone()) return go([1850,clamp(y,120,1540)],()=>say({face:'🦦',name:NPCS.lia.n,text:'Para cruzar el río hace falta un puente. ¡Estoy construyéndolo! Tócame o toca la obra del puente para ayudarme con botones.'}));
+    if(!bridgeDone()) return go([1850,clamp(y,120,WH-60)],()=>say({face:'🦦',name:NPCS.lia.n,text:'Para cruzar el río hace falta un puente. ¡Estoy construyéndolo! Tócame o toca la obra del puente para ayudarme con botones.'}));
     const zh=zona('huerto'), zl=zona('lab');
     if(inRect(x,y,zh)) return viaBridge(AMPLIO?AMP.puertas.huerto[0]:zh.x+zh.w/2,AMPLIO?AMP.puertas.huerto[1]:zh.y+zh.h+20,()=>zoneMsg('huerto'));
     if(inRect(x,y,zl)) return viaBridge(zl.x+zl.w/2,zl.y-20,()=>zoneMsg('lab'));
-    return viaBridge(clamp(x,1990,WW-30),clamp(y,WY0+60,1580));
+    return viaBridge(clamp(x,1990,WW-30),clamp(y,WY0+60,WH-20));
   }
-  if(player.x>1880){ return viaBridge(clamp(x,30,1860),clamp(y,WY0+60,1580)); }
-  let tx=clamp(x,30,1860), ty=clamp(y,WY0+60,1580);
+  if(player.x>1880){ return viaBridge(clamp(x,30,1860),clamp(y,WY0+60,WH-20)); }
+  let tx=clamp(x,30,1860), ty=clamp(y,WY0+60,WH-20);
   if(inPond(tx,ty)){ const a=Math.atan2((ty-POND.y)/POND.ry,(tx-POND.x)/POND.rx); tx=POND.x+Math.cos(a)*(POND.rx+24); ty=POND.y+Math.sin(a)*(POND.ry+24); }
   andarA(player,tx,ty); player.act=null; tapFx={x:tx,y:ty,t:0};
 }
