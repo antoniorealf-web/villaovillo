@@ -25,11 +25,19 @@ function renderBook(){
       c.innerHTML=`<div class="me">${m.e}</div><div style="flex:1"><div class="mn">${esc(m.n)}</div><div class="md">${esc(m.d)}</div><div class="pbar"><i style="width:${Math.round(v/m.goal*100)}%"></i></div><div class="md">${has?'✅ Conseguida':`${v} / ${m.goal}`} · 🔘 ${m.c}</div></div>`; g.append(c); });
     body.append(g);
   } else if(bookTab==='plantas'){
-    const g=el('div','plantgrid'); const n=Object.keys(p.bloomedKinds).length;
+    const g=el('div','plantgrid'); const n=Object.keys(p.bloomedKinds).filter(k=>!FLOR_NUEVA_K['pl_'+k]).length;
     body.append(el('div','wsec',`<div style="padding:12px 16px 0">🌼 ${n} de 12 plantas han florecido en tu jardín</div>`));
     [1,2,3].forEach(l=>PLANTS[l].forEach(([e,nm])=>{ const has=p.bloomedKinds[e]; const c=el('div','pcard'+(has?'':' off'));
       c.innerHTML=`<div class="pe">${e}</div><div style="font-weight:800">${has?esc(nm):'???'}</div><span class="rar r${l}">${['','Común','Rara','Especial'][l]}</span>`; g.append(c); }));
     body.append(g);
+    // flores nuevas: solo llegan como semilla de los encargos de ramos (jardin-flores.js, paquetes/ramos.js)
+    const nn=FLOR_NUEVA.filter(x=>p.bloomedKinds[x.id]).length;
+    body.append(el('div','wsec',`<div style="padding:12px 16px 0">💐 Flores de los ramos: ${nn} de ${FLOR_NUEVA.length}. Sus semillas llegan como premio al hacer ramos para los vecinos.</div>`));
+    const g2=el('div','plantgrid');
+    FLOR_NUEVA.forEach(x=>{ const has=p.bloomedKinds[x.id], c=el('div','pcard'+(has?'':' off')); const pe=el('div','pe');
+      if(has) pe.append(florMini('pl_'+x.id,64)); else pe.textContent='🌱';
+      c.append(pe); c.append(el('div','',`<div style="font-weight:800">${has?esc(x.n):'???'}</div>${has?`<div class="counter" style="font-size:13px">${esc(x.txt)}</div>`:''}<span class="rar r4">De ramo</span>`)); g2.append(c); });
+    body.append(g2);
   } else {
     const g=el('div','fabgrid');
     if(!p.fabrics.length) g.append(el('div','counter','Todavía no tienes telas. ¡Ve al taller!'));

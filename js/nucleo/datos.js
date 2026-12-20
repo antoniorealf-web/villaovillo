@@ -108,6 +108,7 @@ function itemInfo(k){
   if (k.startsWith('gw:')) return itemInfo(k.slice(3));
   if (k.startsWith('fu_')){ const f=FURN.find(f=>'fu_'+f.k===k); return {e:f?(f.e||'🛋️'):'❓',n:f?f.n:'?'}; }
   if (SPECIAL[k]) return SPECIAL[k];
+  if (typeof florNueva==='function'){ const fn=florNueva(k); if(fn) return {e:'🌱',f:fn.f,n:fn.n,bk:fn.id}; } // flores nuevas de los ramos (jardin-flores.js)
   for (const l in PLANTS) for (const [e,n] of PLANTS[l]) if (k==='pl_'+e) return {e,n};
   const s = SHOP.find(s=>'sh_'+s.k===k); if (s) return {e:s.e,n:s.n};
   return {e:'❓',n:'?'};

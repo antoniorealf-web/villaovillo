@@ -31,6 +31,9 @@
    - informe(p) → datos de esa niña para el «Informe para Claude» (salen en perfiles[i].paq[id]); null si no hay nada.
    - ordenes: {campo(p, valor)} → lo que papá decide para una niña (orden 'paq' con {id, campo, valor}; sirve también
      desde el móvil). Debe poder aplicarse dos veces sin efecto y devolver false si el valor no vale.
+   - buzon(p) → cartas del paquete en el buzón de la niña p: [{icono, titulo, texto, nuevo, boton, fn, hecho}]. Las que tienen nuevo:true
+     suben la banderita. Se pide en cada fotograma: que sea rápido y no cambie la partida (salvo la de P(), sin VISIT ni REMOTO).
+   - jardin(p) → botones en el panel del jardín de la dueña: [{t, cls, fn, nota}].
    - Otros enchufes: panaderia(p) → [{t, fn}] botones en el obrador; prendas() → nombres de prendas para los encargos del telar;
      vecino(n, p) → una frase (texto) que dice el vecino n al hablar con él, en vez de su saludo (p. ej. las pistas de Chispín).
    - Canciones: SONGS admite solo:()=>bool (suena solo entonces). Temas de la Biblioteca: activo:()=>bool.

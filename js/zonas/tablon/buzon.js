@@ -6,7 +6,7 @@ const MAIL_ICON={carta:'✉️',casa:'🧹',deberes:'📚',reto:'🎯',pregunta:
 const MAIL_NAME={carta:'Carta del alcalde',casa:'Tarea de casa',deberes:'Deberes',reto:'Reto del alcalde',pregunta:'Pregunta'};
 function mailNombre(m){ const de=m.extra&&m.extra.de; return de&&m.tipo==='reto'?'Reto de '+de:de&&m.tipo==='pregunta'?'Pregunta de '+de:(MAIL_NAME[m.tipo]||'Mensaje'); }
 function myMsgs(){ const p=P(); if(!p) return []; return (DB.msgs||[]).concat(DB.localMsgs||[]).filter(m=>m.para===p.id && m.estado!=='borrada'); }
-function mailCount(){ const p=P(); if(!p) return 0; return myMsgs().filter(m=>!isTask(m)&&(m.estado==='nuevo'||(m.estado==='validada'&&!p.rewarded[m.id]))).length; }
+function mailCount(){ const p=P(); if(!p) return 0; return myMsgs().filter(m=>!isTask(m)&&(m.estado==='nuevo'||(m.estado==='validada'&&!p.rewarded[m.id]))).length+enchufe('buzon',p).filter(x=>x.nuevo).length; }
 function setMsgState(m,estado){
   m.estado=estado; const p=P();
   if(String(m.id).startsWith('L')){ save(); return; }
@@ -18,7 +18,14 @@ function renderMail(){
   const p=P(); $('#mail-coins').textContent='🔘 '+p.coins;
   const L=$('#mlist'); L.innerHTML='';
   const list=myMsgs().filter(m=>!isTask(m)).slice().reverse();
-  if(!list.length){ L.append(el('div','help','<div style="font-size:30px">📭</div><div>Tu buzón está vacío. ¡El alcalde te escribirá pronto!</div>')); return; }
+  /* cartas de los paquetes (enchufe 'buzon' → [{icono, titulo, texto, nuevo, boton, fn, hecho}]): van arriba */
+  const paqC=VISIT?[]:enchufe('buzon',p);
+  paqC.forEach(x=>{ const it=el('div','mitem'+(x.nuevo?' nuevo':'')); it.append(el('div','mi',x.icono||'✉️'));
+    it.append(el('div','mt',`<b>${esc(x.titulo||'')}</b>${esc(x.texto||'')}`)); const a=el('div','ma');
+    const sp=el('button','speak','🔊'); sp.onclick=()=>speakNow(x.texto||''); a.append(sp);
+    if(x.boton&&x.fn){ const b=el('button','btn primary',x.boton); b.onclick=()=>x.fn(); a.append(b); } else if(x.hecho) a.append(el('div','counter',x.hecho));
+    it.append(a); L.append(it); });
+  if(!list.length&&!paqC.length){ L.append(el('div','help','<div style="font-size:30px">📭</div><div>Tu buzón está vacío. ¡El alcalde te escribirá pronto!</div>')); return; }
   list.forEach(m=>{
     const it=el('div','mitem'+((m.estado==='nuevo'||(m.estado==='validada'&&!p.rewarded[m.id]))?' nuevo':''));
     it.append(el('div','mi',MAIL_ICON[m.tipo]||'✉️'));

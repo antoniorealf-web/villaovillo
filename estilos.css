@@ -85,7 +85,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none}
 .pcard .pe{font-size:46px;line-height:1.1}
 .pcard.off .pe{filter:grayscale(1) brightness(.4);opacity:.35}
 .rar{display:inline-block;font-size:13px;font-weight:800;padding:1px 8px;border-radius:10px;background:#eee}
-.rar.r1{background:#e7f4e1}.rar.r2{background:#e4efff}.rar.r3{background:#fff1c9}
+.rar.r1{background:#e7f4e1}.rar.r2{background:#e4efff}.rar.r3{background:#fff1c9}.rar.r4{background:#f3e6ff}
 .waterbtn{font-size:20px}
 /* ---------- diálogo ---------- */
 #dlg{position:fixed;inset:0;background:rgba(60,40,20,.35);display:none;align-items:flex-end;justify-content:center;padding:18px;z-index:50}

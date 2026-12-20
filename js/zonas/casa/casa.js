@@ -17,6 +17,7 @@ function renderHouse(){
     const wb=el('button','btn '+(needsWater(p)?'blue':'')+' waterbtn', p.lastWater===today()?'💧 Regado hoy ✓':'💧 Regar el jardín');
     wb.disabled=p.lastWater===today(); wb.onclick=waterGarden; inv.append(wb);
     if(!growing && p.lastWater!==today()) inv.append(el('div','counter','Planta semillas para que tenga sentido regar. ¡También ganas botones regando!'));
+    enchufe('jardin',p).forEach(x=>{ if(!x||!x.t||!x.fn) return; const b=el('button','btn '+(x.cls||''),x.t); b.onclick=()=>x.fn(); inv.append(b); if(x.nota) inv.append(el('div','counter',x.nota)); }); // botones de los paquetes (p. ej. el ramo)
     const pid=plPidenAbono(p), dosis=p.inv.sh_abono||0;
     if(pid.length||dosis){ const ab=el('button','btn'+(pid.length?' green':''),pid.length?`🌾 Echar abono (${pid.length===1?'1 planta lo pide':pid.length+' plantas lo piden'})`:'🌾 Ninguna planta pide abono'); ab.disabled=!pid.length;
       ab.onclick=()=>{ if(!dosis){ toast('No te queda abono. Cómpralo en la tienda de Coco 🌾',2400); return; } const r=plAbona(p); beep(650,0.06,'triangle'); save('Echó abono'); renderHouse(); toast(r.faltan?`🌾 ¡Abonadas ${r.n}! Te falta abono para ${r.faltan}.`:`🌾 ¡Abonada${r.n>1?'s':''}! Ya pueden seguir creciendo.`,2400); };

@@ -143,7 +143,7 @@ function fichaCard(p,i,focus){
   // niveles
   let lv='<h4>⭐ Niveles</h4>';
   Object.entries(MAST).forEach(([a,M])=>{ const l=mLevel(p,a), n=(p.mastery||{})[a]||0; lv+=`<div class="frow"><span style="font-size:22px">${M.e}</span><div class="fl"><b>${M.n} ${l}</b> · ${esc(M.t[l-1])}<div class="pbar"><i style="width:${Math.round(mProgress(p,a)*100)}%"></i></div></div><span class="counter">${n}${l<M.th.length?' / '+M.th[l]:''}</span></div>`; });
-  lv+=`<div class="counter">Telar: ${p.unlocked>=3?'todos los tipos de reto abiertos':'nivel '+p.unlocked+' de 3 ('+LEVELS[p.unlocked]+')'} · ${Object.keys(p.medals||{}).length}/${MEDALS.length} medallas · ${(p.stories||[]).length}/${Object.keys(STORIES).length} historias · ${Object.keys(p.bloomedKinds||{}).length}/12 plantas</div>`;
+  lv+=`<div class="counter">Telar: ${p.unlocked>=3?'todos los tipos de reto abiertos':'nivel '+p.unlocked+' de 3 ('+LEVELS[p.unlocked]+')'} · ${Object.keys(p.medals||{}).length}/${MEDALS.length} medallas · ${(p.stories||[]).length}/${Object.keys(STORIES).length} historias · ${Object.keys(p.bloomedKinds||{}).filter(k=>!FLOR_NUEVA_K['pl_'+k]).length}/12 plantas · ${FLOR_NUEVA.filter(x=>(p.bloomedKinds||{})[x.id]).length}/${FLOR_NUEVA.length} flores de ramo</div>`;
   c.append(el('div','fsec',lv));
   // telar
   const ty=telarByType(p); const tsec=el('div','fsec'); tsec.innerHTML=`<h4>🧶 Telar · ${p.counters.encargos||0} encargos</h4><div class="counter" style="margin-bottom:4px">El nivel de reto sube solo tras 2 encargos perfectos seguidos y baja tras 2 atascos. Puedes ajustarlo con – y +.</div>`;

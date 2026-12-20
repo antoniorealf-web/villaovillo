@@ -241,7 +241,7 @@ function drawBuzon(c,x,y,col,lleno,t){
     c.beginPath(); c.moveTo(x-15,by-10); c.lineTo(x,by+2); c.lineTo(x+15,by-10); c.strokeStyle=OUT; c.lineWidth=2; c.stroke(); }
   adorna(c,'buzon',{x,y});
 }
-function mailCountOf(p){ if(!p) return 0; return (DB.msgs||[]).concat(DB.localMsgs||[]).filter(m=>m.para===p.id&&m.estado!=='borrada'&&!isTask(m)&&(m.estado==='nuevo'||(m.estado==='validada'&&!p.rewarded[m.id]))).length; }
+function mailCountOf(p){ if(!p) return 0; return (DB.msgs||[]).concat(DB.localMsgs||[]).filter(m=>m.para===p.id&&m.estado!=='borrada'&&!isTask(m)&&(m.estado==='nuevo'||(m.estado==='validada'&&!p.rewarded[m.id]))).length+enchufe('buzon',p).filter(x=>x.nuevo).length; } // + cartas de los paquetes (enchufe 'buzon')
 
 /* ---------- escena ---------- */
 function vis(x,y,m=180){ return x>cam.x-m&&x<cam.x+viewW+m&&y>cam.y-m&&y<cam.y+viewH+m*1.5; }

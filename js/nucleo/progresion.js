@@ -22,7 +22,7 @@ const MEDALS=[
   {id:'hilo3',e:'🔍',n:'Cazadora de errores',d:'Acierta 3 veces si el programa de Hilo está bien o mal',goal:3,v:p=>p.counters.hiloRight,c:10},
   {id:'flor10',e:'🌷',n:'Jardinera',d:'Haz florecer 10 plantas',goal:10,v:p=>p.counters.bloomed,c:8},
   {id:'flor40',e:'💐',n:'Jardín de ensueño',d:'Haz florecer 40 plantas',goal:40,v:p=>p.counters.bloomed,c:20},
-  {id:'botanica',e:'🌺',n:'Botánica',d:'Haz florecer las 12 clases de plantas',goal:12,v:p=>Object.keys(p.bloomedKinds).length,c:30},
+  {id:'botanica',e:'🌺',n:'Botánica',d:'Haz florecer las 12 clases de plantas',goal:12,v:p=>Object.keys(p.bloomedKinds).filter(k=>!FLOR_NUEVA_K['pl_'+k]).length,c:30},
   {id:'regar10',e:'💧',n:'Regadera fiel',d:'Riega tu jardín 10 días',goal:10,v:p=>p.counters.water,c:8},
   {id:'historias',e:'📜',n:'Sabia del pueblo',d:'Descubre las 12 historias',goal:12,v:p=>p.stories.length,c:15},
   {id:'casa5',e:'🧹',n:'Ayudante en casa',d:'5 tareas o deberes comprobados por papá',goal:5,v:p=>p.counters.tasks,c:10},
@@ -137,7 +137,7 @@ async function waterGarden(){
   const p=P(); if(p.lastWater===today()){ toast('¡Ya has regado hoy! Vuelve mañana.'); return; }
   p.lastWater=today(); p.counters.water++;
   const R=plRiega(p), bloomed=R.flor; // etapas y abono: jardin-plantas.js
-  bloomed.forEach(k=>{ p.counters.bloomed++; p.bloomedKinds[itemInfo(k).e]=1; });
+  bloomed.forEach(k=>{ p.counters.bloomed++; const ii=itemInfo(k); p.bloomedKinds[ii.bk||ii.e]=1; });
   const pideAhora=plPidenAbono(p).length;
   const coins=1+bloomed.length+2*R.etapa.length; p.coins+=coins; p.counters.earned+=coins; addXP(p,1);
   GD.rain=1.8;

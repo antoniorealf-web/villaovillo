@@ -17,7 +17,7 @@ function initTestBar(){
     ['📚 Catálogo',()=>openCatalog()],
     ['Nivel 1',need(p=>setLevel(p,1))],['Nivel 2',need(p=>setLevel(p,2))],['Nivel 3',need(p=>setLevel(p,3))],
     ['+100 🔘',need(p=>{p.coins+=100;})],
-    ['+plantas',need(p=>{ for(const l in PLANTS) for(const [e] of PLANTS[l]) p.inv['pl_'+e]=(p.inv['pl_'+e]||0)+1; ['L1','L2','L3','M'].forEach(k=>p.inv[k]=(p.inv[k]||0)+1); })],
+    ['+plantas',need(p=>{ for(const l in PLANTS) for(const [e] of PLANTS[l]) p.inv['pl_'+e]=(p.inv['pl_'+e]||0)+1; ['L1','L2','L3','M'].forEach(k=>p.inv[k]=(p.inv[k]||0)+1); FLOR_NUEVA.forEach(x=>p.inv['pl_'+x.id]=(p.inv['pl_'+x.id]||0)+1); })],
     ['Todo hecho',need(async p=>{ ENC.forEach(e=>p.done[e.id]=3); p.unlocked=3; saveQuiet(); await checkLevelUp(); refreshScreen(); })],
     ['+1 día',async()=>{ DB.dayOffset=(DB.dayOffset||0)+1; saveQuiet(); toast('📅 Ahora es '+today()); if(P()&&curScreen!=='profiles'){ await newDayCheck(); } refreshScreen(); }],
     ['+20 maestría',need(async p=>{ ['telar','pan','bib'].forEach(k=>addMastery(p,k,20)); saveQuiet(); await afterRewards(); refreshScreen(); })],
