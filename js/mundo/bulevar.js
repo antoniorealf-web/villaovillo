@@ -39,8 +39,9 @@ function bvFondo(c){
   c.fillStyle='#efe1bd'; roundRect(c,x0+6,Y-68,x1-x0-12,136,36); c.fill();
   c.strokeStyle='rgba(180,150,100,.35)'; c.lineWidth=2;
   for(let x=x0+30;x<x1-30;x+=28){ c.beginPath(); c.moveTo(x,Y-66); c.lineTo(x,Y-26); c.moveTo(x+14,Y+26); c.lineTo(x+14,Y+66); c.stroke(); }
-  c.fillStyle='#7fbf5e'; roundRect(c,x0+40,Y-20,x1-x0-80,40,20); c.fill(); c.strokeStyle='#5e9b45'; c.lineWidth=3; roundRect(c,x0+40,Y-20,x1-x0-80,40,20); c.stroke();
-  c.strokeStyle='rgba(60,120,40,.4)'; c.lineWidth=2; for(let x=x0+60;x<x1-60;x+=17){ const yy=Y-12+seeded(x)*24; c.beginPath(); c.moveTo(x-2,yy); c.lineTo(x,yy-5); c.moveTo(x+2,yy); c.lineTo(x+1,yy-5); c.stroke(); }
+  const nv=!!DECO.nieve; // en Navidad, el andén nevado
+  c.fillStyle=nv?'#eef4fb':'#7fbf5e'; roundRect(c,x0+40,Y-20,x1-x0-80,40,20); c.fill(); c.strokeStyle=nv?'#a9bfd8':'#5e9b45'; c.lineWidth=3; roundRect(c,x0+40,Y-20,x1-x0-80,40,20); c.stroke();
+  c.strokeStyle=nv?'rgba(150,180,215,.45)':'rgba(60,120,40,.4)'; c.lineWidth=2; for(let x=x0+60;x<x1-60;x+=17){ const yy=Y-12+seeded(x)*24; c.beginPath(); c.moveTo(x-2,yy); c.lineTo(x,yy-5); c.moveTo(x+2,yy); c.lineTo(x+1,yy-5); c.stroke(); }
   // huecos para árboles (alcorques)
   BV.huecos.forEach(h=>{ c.fillStyle='#8a5a36'; c.beginPath(); c.ellipse(h.x,h.y-2,22,10,0,0,Math.PI*2); c.fill(); ol(c,2); c.fillStyle='#6b4428'; c.beginPath(); c.ellipse(h.x,h.y-4,15,6,0,0,Math.PI*2); c.fill(); });
   // glorieta (el suelo; lo que se construya encima lo pone el paquete)

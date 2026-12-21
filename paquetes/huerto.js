@@ -235,6 +235,9 @@ function huCaseta(c,x,y,t){ // caseta del robot con placas solares; (x,y) = cent
   c.fillStyle='#3d4a5c'; c.beginPath(); c.moveTo(x-50,y-44); c.lineTo(x,y-80); c.lineTo(x+50,y-44); c.closePath(); c.fill();
   c.fillStyle='#4a7fb8'; c.beginPath(); c.moveTo(x-40,y-48); c.lineTo(x-4,y-74); c.lineTo(x-4,y-62); c.lineTo(x-28,y-45); c.closePath(); c.fill();
   c.strokeStyle='#8fc0ee'; c.lineWidth=1; c.beginPath(); c.moveTo(x-22,y-61); c.lineTo(x-14,y-52); c.moveTo(x-14,y-67); c.lineTo(x-6,y-58); c.stroke();
+  if(DECO.nieve){ c.save(); c.beginPath(); c.moveTo(x-50,y-44); c.lineTo(x,y-80); c.lineTo(x+50,y-44); c.closePath(); c.clip(); c.fillStyle='#fbfdff'; c.beginPath(); c.moveTo(x-60,y-90); c.lineTo(x+60,y-90); c.lineTo(x+60,y-58);
+    for(let k=6;k>0;k--) c.quadraticCurveTo(x-60+(k-0.5)*20,y-58+(k%2?9:4),x-60+(k-1)*20,y-58); c.closePath(); c.fill(); c.restore();
+    c.beginPath(); c.moveTo(x-50,y-44); c.lineTo(x,y-80); c.lineTo(x+50,y-44); c.strokeStyle='rgba(150,180,215,.9)'; c.lineWidth=2; c.stroke(); }
   c.fillStyle='#6e4a2a'; roundRect(c,x-13,y-30,26,32,5); c.fill(); c.fillStyle='#f4c430'; c.beginPath(); c.arc(x+7,y-14,2,0,Math.PI*2); c.fill();
   const on=0.5+0.5*Math.sin(t*3); c.fillStyle=`rgba(255,230,120,${0.6+0.4*on})`; roundRect(c,x+18,y-38,14,12,3); c.fill();
   c.strokeStyle='#3d4a5c'; c.lineWidth=2; c.beginPath(); c.moveTo(x+30,y-58); c.lineTo(x+30,y-88); c.stroke(); c.fillStyle=`rgba(228,87,79,${0.5+0.5*on})`; c.beginPath(); c.arc(x+30,y-90,4,0,Math.PI*2); c.fill();
@@ -244,8 +247,9 @@ function huGeoPueblo(b){ const ps=DB.profiles, Ws=[0,1].map(k=>ps[k]?((huLee(ps[
 function huDibujaPueblo(c,b){
   const t=tGlobal, G=huGeoPueblo(b), ps=DB.profiles;
   // césped con matices
-  c.fillStyle='#a9db8c'; roundRect(c,b.x,b.y,b.w,b.h,28); c.fill();
-  c.fillStyle='rgba(255,255,255,.12)'; for(let k=0;k<14;k++){ c.beginPath(); c.ellipse(b.x+30+seeded(k+300)*(b.w-60),b.y+30+seeded(k+400)*(b.h-60),22+seeded(k+500)*20,8,0,0,Math.PI*2); c.fill(); }
+  const nv=!!DECO.nieve; // en Navidad, nevado
+  c.fillStyle=nv?'#eef4fb':'#a9db8c'; roundRect(c,b.x,b.y,b.w,b.h,28); c.fill(); if(nv){ c.strokeStyle='rgba(150,180,215,.6)'; c.lineWidth=2; roundRect(c,b.x,b.y,b.w,b.h,28); c.stroke(); }
+  c.fillStyle=nv?'rgba(170,195,228,.22)':'rgba(255,255,255,.12)'; for(let k=0;k<14;k++){ c.beginPath(); c.ellipse(b.x+30+seeded(k+300)*(b.w-60),b.y+30+seeded(k+400)*(b.h-60),22+seeded(k+500)*20,8,0,0,Math.PI*2); c.fill(); }
   // camino de grava desde la puerta hasta la caseta
   c.fillStyle='#e8dcc0'; roundRect(c,G.cx-30,b.y+150,60,b.h-150,14); c.fill();
   c.fillStyle='#cdbd98'; for(let k=0;k<26;k++){ c.beginPath(); c.arc(G.cx-24+seeded(k+600)*48,b.y+160+seeded(k+700)*(b.h-170),2+seeded(k+800)*1.5,0,Math.PI*2); c.fill(); }
@@ -254,8 +258,8 @@ function huDibujaPueblo(c,b){
     huDibujaParcela(c,q,x0,G.y0,G.cs,t); huCartel(c,x0+W*G.cs/2,G.y0-40,q.name,q.color); });
   // espantapájaros bajo el bancal más pequeño; girasoles junto a la valla de abajo
   const peq=G.Ws[0]<=G.Ws[1]?0:1, xe=G.x[peq]+G.Ws[peq]*G.cs/2, ye=G.y0+G.Ws[peq]*G.cs+92;
-  if(ye<b.y+b.h-6) huEspantapajaros(c,xe,ye);
-  for(let x=b.x+34;x<b.x+b.w-30;x+=44){ if(Math.abs(x-G.cx)<64||Math.abs(x-xe)<40) continue; const fondo=G.y0+Math.max(...[0,1].filter(k=>x>=G.x[k]-12&&x<=G.x[k]+G.Ws[k]*G.cs+12).map(k=>G.Ws[k]*G.cs),0)+26; if(fondo>b.y+b.h-20) continue; huGirasol(c,x,b.y+b.h-18,0.9,t); }
+  if(ye<b.y+b.h-6){ huEspantapajaros(c,xe,ye); adorna(c,'espantapajaros',{x:xe,y:ye}); }
+  if(!DECO.sinFlores) for(let x=b.x+34;x<b.x+b.w-30;x+=44){ if(Math.abs(x-G.cx)<64||Math.abs(x-xe)<40) continue; const fondo=G.y0+Math.max(...[0,1].filter(k=>x>=G.x[k]-12&&x<=G.x[k]+G.Ws[k]*G.cs+12).map(k=>G.Ws[k]*G.cs),0)+26; if(fondo>b.y+b.h-20) continue; huGirasol(c,x,b.y+b.h-18,0.9,t); }
   // caseta y el robot que va y viene por el camino
   huCaseta(c,G.cx,b.y+140,t);
   const fase=(t*0.12)%2, ida=fase<1, f=ida?fase:2-fase, ry=b.y+178+f*(b.h-230);

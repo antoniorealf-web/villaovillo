@@ -81,8 +81,8 @@ function buildBG(){
 }
 /* Lo que aportan los paquetes al pueblo (se junta todo en DECO). Cada paquete devuelve un objeto con lo que quiera de esto:
    fondo(c, fase) y fondoClave: dibujo sobre el fondo ('hierba' o 'final'); si la clave cambia, el fondo se vuelve a dibujar
-   sinFlores, sinMariposas, sinBanderines: quitan esas cosas
-   adorna(c, tipo, o): se llama al dibujar cada cosa ('arbol', 'pino', 'arbusto', 'roca', 'farola', 'banco', 'buzon', 'fuente', 'tejado', 'fachada' (después de la puerta; o.nina = 0 o 1 en las casas), 'vecino', 'nina')
+   sinFlores, sinMariposas, sinBanderines: quitan esas cosas · nieve: el pueblo está nevado (huerto, andén del bulevar)
+   adorna(c, tipo, o): se llama al dibujar cada cosa ('arbol', 'pino', 'arbusto', 'roca', 'farola', 'banco', 'buzon', 'fuente', 'tejado', 'fachada' (después de la puerta; o.nina = 0 o 1 en las casas), 'vecino', 'nina', 'espantapajaros' (el del huerto))
    ent: [{x, y, d(c)}] cosas que se ordenan por profundidad con las demás · encima: f(c) después de la noche · luz: [[x, y, radio, fuerza, calidez]] de noche */
 function decoPueblo(ctx){
   const d={ent:[],encima:[],luz:[]};

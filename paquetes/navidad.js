@@ -116,7 +116,7 @@ function navGorro(c,hx,hy,r){ // gorro rojo con borde y pompón blancos
   c.beginPath(); c.arc(hx+r*1.18,hy-r*1.55,Math.max(2.4,r*0.32),0,Math.PI*2); c.fillStyle='#fffaf3'; c.fill(); ol(c,1.4); }
 function navBufanda(c,sx,sy,w,col){ roundRect(c,sx-w,sy-2.6,2*w,5.2,2.6); c.fillStyle=col||'#2e9e5b'; c.fill(); ol(c,1.5);
   c.fillStyle='#fffaf3'; for(let x=sx-w+3;x<sx+w-2;x+=5) c.fillRect(x,sy-2,1.6,4); roundRect(c,sx+w*0.35,sy,4.5,9,2.2); c.fillStyle=col||'#2e9e5b'; c.fill(); ol(c,1.3); }
-const NAV_ROPA={rosa:{g:[0,-38,9]},tomas:{g:[0,-33,10]},coco:{g:[1,-40,6]},bruno:{b:[0,-21,11]},lia:{g:[0,-44,10],b:[0,-26,8]},rufo:{b:[0,-25,10,'#d63a3a']},nube:{b:[0,-21,10,'#d63a3a']},hilo:{g:[0,-48,12]},alcalde:{b:[0,-35,11,'#d63a3a']},sabina:{g:[0,-37,10]}};
+const NAV_ROPA={rosa:{g:[0,-38,9]},tomas:{g:[0,-33,10]},coco:{g:[1,-40,6]},bruno:{b:[0,-21,11]},lia:{g:[0,-44,10],b:[0,-26,8]},rufo:{b:[0,-25,10,'#d63a3a']},nube:{b:[0,-21,10,'#d63a3a']},hilo:{g:[0,-48,12]},alcalde:{b:[0,-35,11,'#d63a3a']},sabina:{g:[0,-37,10]},bellota:{g:[0,-38,9]},roque:{g:[0,-39,11]}};
 function navAdorna(c,tipo,o){
   if(tipo==='arbol'){ [[0,-62,22],[-17,-44,18],[17,-46,18]].forEach(([x,y,r])=>navCapa(c,x,y,r)); return; }
   if(tipo==='pino'){ [[0,-20,30,30],[0,-42,25,28],[0,-62,19,26]].forEach(([tx,ty,hw,th],k)=>{ const sx=(o.sw||0)*(k+1)*0.4; c.save(); c.beginPath(); c.moveTo(tx-hw,ty); c.quadraticCurveTo(tx,ty+8,tx+hw,ty); c.lineTo(sx,ty-th); c.closePath(); c.clip();
@@ -142,6 +142,7 @@ function navAdorna(c,tipo,o){
     const nb=Math.max(6,Math.round(w/20)), cols=['#ff5a5a','#ffd84a','#5ad1ff','#7dff8a'];
     for(let i=0;i<nb;i++){ const [bx,by]=P((i+0.5)/nb), on=(Math.sin(tGlobal*2.6+i*1.3+x*0.01)+1)/2; c.beginPath(); c.arc(bx,by+6,3.2,0,Math.PI*2); c.fillStyle=cols[i%4]; c.globalAlpha=0.6+0.4*on; c.fill(); c.globalAlpha=1; ol(c,1); NAVF.bulbs.push([bx,by+6,i]); }
     return; }
+  if(tipo==='espantapajaros'){ navBufanda(c,o.x,o.y-49,15,'#d63a3a'); navGorro(c,o.x,o.y-70,12); return; }
   if(tipo==='vecino'){ const r=NAV_ROPA[o.k]; if(!r) return; if(r.b) navBufanda(c,r.b[0],r.b[1],r.b[2],r.b[3]); if(r.g) navGorro(c,r.g[0],r.g[1],r.g[2]); return; }
   if(tipo==='nina'){ const d=(o.L&&o.L.dress)||'#e4574f';
     roundRect(c,-9.5,-37.5,19,5.5,2.7); c.fillStyle='#fffaf3'; c.fill(); ol(c,1.5); c.fillStyle=d; for(let x=-7;x<8;x+=5) c.fillRect(x,-37,2,4.5);
@@ -170,10 +171,22 @@ function navCopos(c){
     NAVF.bulbs.forEach(([x,y,i])=>{ if(!vis(x,y,40)) return; const a=(0.25+0.2*Math.sin(tGlobal*2.6+i*1.3))*NIGHTN, g=c.createRadialGradient(x,y,0,x,y,14); g.addColorStop(0,`rgba(${cols[i%4]},${a})`); g.addColorStop(1,`rgba(${cols[i%4]},0)`); c.fillStyle=g; c.fillRect(x-14,y-14,28,28); });
     c.restore(); }
 }
+/* Guirnaldas de luces en los bordes del andén central del bulevar (solo con el pueblo ampliado), en tramos para dibujar solo lo visible */
+function navLucesBulevar(){ const out=[], Y=BV.y, a=BV.x0+48, b=BV.x1-48, G=BV.glorieta, P0=BV.puente, cols=['#ff5a5a','#ffd84a','#5ad1ff','#7dff8a'];
+  const libre=x=>Math.hypot(x-G.x,0)>G.r+6&&(x<P0.x0-8||x>P0.x1+8);
+  for(let x0=a;x0<b;x0+=240){ const x1=Math.min(b,x0+240);
+    [-21,21].forEach(dy=>out.push({x:(x0+x1)/2,y:Y+dy,d:c=>{ if(!vis((x0+x1)/2,Y+dy,260)) return;
+      c.strokeStyle='#2c4a3a'; c.lineWidth=1.6; c.beginPath(); let on=false;
+      for(let x=x0;x<=x1;x+=6){ const yy=Y+dy+Math.sin(x/12)*1.5; if(!libre(x)){ on=false; continue; } on?c.lineTo(x,yy):c.moveTo(x,yy); on=true; } c.stroke();
+      for(let x=x0+8,i=Math.round(x0/16);x<x1;x+=16,i++){ if(!libre(x)) continue; const yy=Y+dy+Math.sin(x/12)*1.5+2, k=(Math.sin(tGlobal*2.6+i*1.3)+1)/2;
+        c.beginPath(); c.arc(x,yy,3,0,Math.PI*2); c.fillStyle=cols[i%4]; c.globalAlpha=0.6+0.4*k; c.fill(); c.globalAlpha=1; ol(c,1); NAVF.bulbs.push([x,yy,i]); } }}));
+  }
+  return out; }
 NAV.enchufes.pueblo=function(){
   NAVF.bulbs.length=0;
   const ad=navPuestos(), luz=[];
   if(ad.luces) luz.push([NAV_TX,NAV_TY-90,150,0.85,1]);
   if(ad.estrella) luz.push([NAV_TX,NAV_TY-176,90,0.9,1]);
-  return {fondo:navFondo, fondoClave:'nieve', sinFlores:true, sinMariposas:true, sinBanderines:true, adorna:navAdorna, encima:navCopos, luz};
+  const ent=(AMPLIO&&typeof BV!=='undefined')?navLucesBulevar():[];
+  return {fondo:navFondo, fondoClave:'nieve', nieve:true, sinFlores:true, sinMariposas:true, sinBanderines:true, adorna:navAdorna, encima:navCopos, luz, ent};
 };
