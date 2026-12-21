@@ -4,6 +4,8 @@
    ========================================================= */
 function localMsgs(){ DB.localMsgs=DB.localMsgs||[]; return DB.localMsgs; }
 function isTask(m){ return m.tipo==='casa'||m.tipo==='deberes'; }
+/* Mensajes que viven en el pueblo (no en la hoja «Mensajes» de la nube): los del alcalde (L…) y las tareas de cada día (R…) */
+function msgLocal(m){ const id=String(m&&m.id!=null?m.id:m); return id.startsWith('L')||id.startsWith('R'); }
 function myTasks(){ const p=P(); if(!p) return []; return myMsgs().filter(m=>isTask(m)&&!['borrada','caducada'].includes(m.estado)); }
 function taskCount(){ const p=P(); if(!p) return 0; return myTasks().filter(m=>m.estado==='nuevo'||(m.estado==='validada'&&!p.rewarded[m.id])).length; }
 function ensureRecurring(p){
@@ -197,7 +199,7 @@ function nuevaTarea(para,tipo,texto,premio,rec,dias){
              : alcHaz(para,'tarea',{tipo,texto,premio},'Tarea para '+nombreDe(para)+': «'+texto+'»');
 }
 async function validateMsg(m){
-  if(!String(m.id).startsWith('L')){ // mensajes antiguos del panel, guardados en la hoja «Mensajes»
+  if(!msgLocal(m)){ // mensajes antiguos del panel, guardados en la hoja «Mensajes»
     if(!REMOTO){ toast('Esta tarea llegó desde la nube: valídala desde tu móvil (alcalde a distancia).'); return false; }
     try{ await api('msgState',{id:m.id,estado:'validada',pin:remPin()}); m.estado='validada'; saveQuiet(); toast('✅ Validada: ya puede recoger su premio'); return true; }
     catch(e){ toast('⚠️ Sin conexión: no se ha validado'); return false; }

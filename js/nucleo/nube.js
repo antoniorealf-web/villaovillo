@@ -21,7 +21,7 @@ async function pushCloud(){
 }
 async function flushPending(){
   for(const p of DB.profiles){ if(!p) continue;
-    for(const [id,est] of Object.entries(p.pendingMsg||{})){ try{ await api('msgState',{id,estado:est}); delete p.pendingMsg[id]; }catch(e){ return; } }
+    for(const [id,est] of Object.entries(p.pendingMsg||{})){ if(msgLocal(id)){ delete p.pendingMsg[id]; continue; } try{ await api('msgState',{id,estado:est}); delete p.pendingMsg[id]; }catch(e){ return; } }
   }
   saveQuiet();
 }

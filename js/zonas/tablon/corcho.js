@@ -37,7 +37,7 @@ function boardCards(){
         if(alc){
           if(m.estado==='hecha') B('✅ Validar','green',async()=>{ await validateMsg(m); again(); });
           else a.append(el('span','pstate',m.estado==='nuevo'?'Sin empezar':m.estado==='aceptada'?'Aceptada':m.estado==='validada'?'Validada · falta recoger':''));
-          if(String(m.id).startsWith('L')) B('🗑️ Quitar','',async()=>{ if(await alcHaz('pueblo','quitar',{id:m.id},'Quitar la tarea «'+(m.texto||'')+'»')) again(); });
+          if(msgLocal(m)) B('🗑️ Quitar','',async()=>{ if(await alcHaz('pueblo','quitar',{id:m.id},'Quitar la tarea «'+(m.texto||'')+'»')) again(); });
         } else {
           if(m.estado==='nuevo'||m.estado==='aceptada') B('✅ ¡Ya la hice!','green',()=>{ closePaper(); doneTask(m).then(renderBoard); }); // sin paso de «Aceptar»
           else if(m.estado==='hecha') a.append(el('span','pstate','⏳ Papá lo comprobará'));

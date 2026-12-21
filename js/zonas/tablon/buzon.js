@@ -9,7 +9,7 @@ function myMsgs(){ const p=P(); if(!p) return []; return (DB.msgs||[]).concat(DB
 function mailCount(){ const p=P(); if(!p) return 0; return myMsgs().filter(m=>!isTask(m)&&(m.estado==='nuevo'||(m.estado==='validada'&&!p.rewarded[m.id]))).length+enchufe('buzon',p).filter(x=>x.nuevo).length; }
 function setMsgState(m,estado){
   m.estado=estado; const p=P();
-  if(String(m.id).startsWith('L')){ save(); return; }
+  if(msgLocal(m)){ save(); return; }
   if(!TEST){ p.pendingMsg[m.id]=estado; }
   save(); if(!TEST&&cloudReady()) api('msgState',{id:m.id,estado}).then(()=>{ delete p.pendingMsg[m.id]; saveQuiet(); }).catch(()=>{});
 }
