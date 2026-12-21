@@ -11,7 +11,7 @@
    ========================================================= */
 const GJ_OBRA=obra({ id:'granja', n:'Granja', e:'🐄', precio:550, req:{area:'telar',nivel:7},
   txt:'Un granero rojo con un corral para cada una. Remedios, la granjera, os venderá crías para cuidarlas.',
-  donde:'Arriba, en el prado grande, cuando el pueblo crezca (desde el 8 de enero).',
+  donde:'Arriba, en el prado grande, al otro lado del río.',
   forma:[{t:'r',x:-48,y:-6,w:96,h:6,c:'#7fc06a'},{t:'r',x:-48,y:-22,w:26,h:16,c:'#b5d978'},{t:'r',x:22,y:-22,w:26,h:16,c:'#b5d978'},
     {t:'r',x:-17,y:-38,w:30,h:32,c:'#c8463c'},{t:'p',p:[[-21,-38],[-16,-50],[-7,-58],[3,-58],[12,-50],[17,-38]],c:'#e9e2d0'},
     {t:'r',x:-7,y:-22,w:10,h:16,c:'#f6f1e6'},{t:'r',x:15,y:-52,w:9,h:46,c:'#c3d1db'},{t:'c',x:19.5,y:-52,r:4.5,c:'#c8463c'}] });
