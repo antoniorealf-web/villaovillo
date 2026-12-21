@@ -9,7 +9,7 @@
 const CAM_C=30, CAM_M=14; let CAM_W=Math.ceil(WW/CAM_C), CAM_H=Math.ceil((WH-WY0)/CAM_C); // margen alrededor de lo que no se pisa
 const RIO={x0:1862,x1:1992,puenteY:828,puenteMedio:30};
 function rioCorta(x,y){ return x>RIO.x0&&x<RIO.x1&&!(bridgeDoneSafe()&&(Math.abs(y-RIO.puenteY)<RIO.puenteMedio||(AMPLIO&&Math.abs(y-BV.y)<60))); } // el puente de Lía y, con el pueblo ampliado, el del bulevar (js/mundo/bulevar.js)
-function bridgeDoneSafe(){ try{ return !VISIT&&bridgeDone(); }catch(e){ return false; } }
+function bridgeDoneSafe(){ try{ return (AMPLIO||!VISIT)&&bridgeDone(); }catch(e){ return false; } } // en el paseo, papá cruza solo con el pueblo ampliado
 /* ¿Se puede pisar este punto? (con un pequeño margen para que los pies no rocen las paredes) */
 function pisable(x,y){
   if(x<30||x>WW-30||y<WY0+60||y>WH-20) return false;
