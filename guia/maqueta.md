@@ -19,7 +19,7 @@ Decidido por Antonio (22 dic 2026): profundidad «Suave» de serie y un ajuste e
 - Lo alto se vuelve transparente si la niña queda detrás. Tocar un tejado cuenta como tocar el edificio.
 - Velocidad: las baldosas del suelo se guardan ya a la medida de la pantalla; las sombras van recortadas. En este ordenador sin tarjeta gráfica: 56 de día y 35 de noche (la versión actual, 60 y 43). En la tablet de Cintia, medido por Antonio el 22 dic (antes de aligerar la noche): unas 50 de día y 40 de noche, con algún bajón.
 
-## Campo (`campo.js`, 23 dic 2026)
+## Campo (`campo.js`, 22 dic 2026)
 - Animales: hoja `an_<especie>_<etapa>[m][v]` (m = macho cuando es distinto, v = variante `a.v===1`), 5 direcciones × 4 pasos + quieto. Perros: `pe_<raza>_<etapa>`, además sentado y dormido, con el collar teñido. `mqAnimalHoja` busca la más parecida. Pasean con `mqPasea` (posición solo en memoria); de noche no andan.
 - Jardín: `mqPlanta(o)` dice qué imagen lleva cada cosa (`f_` plantas, `o_` objetos, `a_` árboles; `mqArbolMes` elige la estación, también en el bulevar). Medidas en píxeles del juego (casilla 58), a 100 puntos por unidad: sirven igual para la pantalla del jardín.
 - Huerto: `bancal4/5/6`, `h_<cultivo>`, `h_brote`, `h_seca`, `h_semilla` y `paja` (parcela cerrada). Jardines y bancales se guardan dibujados y se repasan cada 1,2-1,5 s.
