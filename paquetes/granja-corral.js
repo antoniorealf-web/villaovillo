@@ -122,7 +122,7 @@ function gcBarra(){
   if(!G.an.length) b.append(el('div','counter',GC.vis?'Todavía no tiene animales.':'Tu corral está vacío. ¡Habla con Remedios para comprar tu primera cría!'));
 }
 $('#gc-back').onclick=()=>{ if(GC.alc){ GC.alc=false; renderAlcalde(); show('alcalde'); return; } show('village'); };
-function gcTam(){ const cv=$('#gc-cv'), wr=cv.parentElement, d=Math.min(2,window.devicePixelRatio||1);
+function gcTam(){ const cv=$('#gc-cv'), wr=cv.parentElement, d=dprJuego(2);
   const aw=Math.max(300,wr.clientWidth-20), ah=Math.max(200,wr.clientHeight-12), s=Math.min(aw/GC.W,ah/GC.H);
   cv.style.width=Math.round(GC.W*s)+'px'; cv.style.height=Math.round(GC.H*s)+'px'; cv.width=Math.round(GC.W*s*d); cv.height=Math.round(GC.H*s*d); GC.s=s; GC.d=d; }
 window.addEventListener('resize',()=>{ if(curScreen==='corral') gcTam(); });

@@ -61,4 +61,4 @@ function bvSolares(c){ BV.solares.forEach(R=>{ if(typeof bvSolarOcupado==='funct
   c.globalAlpha=.45; c.font='64px serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#000'; c.fillText('🏗️',R.x+R.w/2,R.y+R.h/2-24); c.globalAlpha=1;
   signX(c,R.x+R.w/2,R.y+R.h-26,'Solar libre'); }); }
 /* Bancos del bulevar (las farolas están en AMP.farolas) */
-function bvEntidades(E){ const c=vctx; BV.bancos.forEach(([x,y])=>{ if(vis(x,y)) E.push({y,d:()=>benchX(c,x,y)}); }); }
+function bvEntidades(E){ BV.bancos.forEach(([x,y])=>{ if(vis(x,y,60)) E.push({y,d:c=>pzBanco(c,x,y)}); }); }

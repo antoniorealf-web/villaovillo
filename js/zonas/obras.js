@@ -80,7 +80,7 @@ function tallerDibuja(c,b){
   signX(c,x+w/2,wy-2,'🦫 Taller de obras');
 }
 ROADS.push([[OBRAS_SITIO.door[0],OBRAS_SITIO.door[1]-4],[OBRAS_SITIO.door[0],832]]); // caminito hasta el camino del puente
-edificio({ id:'obras', x:OBRAS_SITIO.x, y:OBRAS_SITIO.y, w:OBRAS_SITIO.w, h:OBRAS_SITIO.h, door:OBRAS_SITIO.door, luz:true,
+edificio({ id:'obras', x:OBRAS_SITIO.x, y:OBRAS_SITIO.y, w:OBRAS_SITIO.w, h:OBRAS_SITIO.h, door:OBRAS_SITIO.door, luz:true, ritmo:70, caja:b=>[b.x-30,b.y-60,b.x+b.w+84,b.y+b.h+30],
   ve:b=>vis(b.x+b.w/2+20,b.y+b.h/2,Math.max(b.w,b.h)),
   toque:b=>({x:b.x,y:b.y-30,w:b.w+60,h:b.h+30}),
   dibuja:(c,b)=>tallerDibuja(c,b),

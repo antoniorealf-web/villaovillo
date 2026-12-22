@@ -44,7 +44,7 @@ function navDibujaBuzonReal(c,t){
   const pend=DB.profiles.some(q=>q&&!navCarta(q)); if(pend&&!VISIT){ const b=Math.sin((t||0)*4)*3; c.fillStyle='#fffaf3'; roundRect(c,16,-128+b,22,15,3); c.fill(); ol(c,1.6); c.strokeStyle=OUT; c.lineWidth=1.4; c.beginPath(); c.moveTo(16,-128+b); c.lineTo(27,-119+b); c.lineTo(38,-128+b); c.stroke(); }
   c.restore();
 }
-edificio({ id:'buzonReal', x:BREY.x-28, y:BREY.y-20, w:56, h:20, door:[BREY.x,BREY.y+26],
+edificio({ id:'buzonReal', caja:b=>[b.x-20,b.y-135,b.x+b.w+30,b.y+b.h+20], x:BREY.x-28, y:BREY.y-20, w:56, h:20, door:[BREY.x,BREY.y+26],
   activo:()=>navCartasAbiertas(), ve:()=>vis(BREY.x,BREY.y-60,160), toque:()=>({x:BREY.x-34,y:BREY.y-135,w:68,h:145}),
   dibuja:c=>navDibujaBuzonReal(c,tGlobal), abre:()=>openCartaReyes(), alcalde:()=>openCartaReyes(), mapa:{etiqueta:'👑'} });
 async function openCartaReyes(){

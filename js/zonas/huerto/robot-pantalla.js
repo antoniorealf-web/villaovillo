@@ -110,7 +110,7 @@ function rbCasilla(c,R,cel,i,x0,y0,cs,t,marca){
 function rbV(){ const R=RBZ.R; return R&&R.vars?R.vars[RBZ.vi]||R.vars[0]:R; } // el huerto que se está mirando
 function rbDibuja(){
   const cv=$('#rb-cv'); if(!cv||!RBZ.R) return;
-  const R=rbV(), W=Math.min(640,(cv.parentElement&&cv.parentElement.clientWidth)||400), dpr=Math.min(2,window.devicePixelRatio||1);
+  const R=rbV(), W=Math.min(640,(cv.parentElement&&cv.parentElement.clientWidth)||400), dpr=dprJuego(2);
   const T=rbTema(), cs=Math.min(96,(W-24)/R.w), bw=cs*R.w+24, bh=cs*R.h+24+(T&&T.abajo?T.abajo(cs):0);
   if(cv.width!==Math.round(bw*dpr)||cv.height!==Math.round(bh*dpr)){ cv.width=Math.round(bw*dpr); cv.height=Math.round(bh*dpr); cv.style.width=bw+'px'; cv.style.height=bh+'px'; }
   const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,bw,bh);

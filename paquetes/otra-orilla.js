@@ -52,5 +52,5 @@ const ALM_TXT={
 };
 function almHabla(){ say({face:'🌸',name:'El almendro centenario',text:ALM_TXT[almEstacion()]+' Dicen que tiene más de cien años.'}); }
 edificio({ id:'almendro', x:AMP.almendro[0]-22, y:AMP.almendro[1]-16, w:44, h:16, door:[AMP.almendro[0]-40,AMP.almendro[1]+40],
-  otroLado:true, activo:()=>AMPLIO, ve:b=>vis(b.x+22,b.y-60,280), dibuja:(c,b)=>almDibuja(c,b),
+  otroLado:true, ritmo:120, caja:b=>[b.x-125,b.y-205,b.x+b.w+125,b.y+b.h+50], activo:()=>AMPLIO, ve:b=>vis(b.x+22,b.y-60,280), dibuja:(c,b)=>almDibuja(c,b),
   toque:b=>({x:b.x-90,y:b.y-170,w:224,h:190}), abre:()=>almHabla(), alcalde:()=>almHabla() });

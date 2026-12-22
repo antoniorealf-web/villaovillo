@@ -34,7 +34,7 @@ const BENCHES=[[1060,760],[1340,760]];
 const LAMPS=[[1080,700],[1320,700],[1080,940],[1320,940],[560,960],[1200,1150],[1700,830],[800,830]];
 
 function resizeVillage(){
-  const r=$('#vwrap').getBoundingClientRect(); vDpr=window.devicePixelRatio||1;
+  const r=$('#vwrap').getBoundingClientRect(); vDpr=dprJuego();
   vcanvas.width=Math.round(r.width*vDpr); vcanvas.height=Math.round(r.height*vDpr);
   vScale=r.height/880; if(r.width/vScale<900) vScale=r.width/900; vScale=Math.max(0.45,Math.min(1.4,vScale));
   viewW=r.width/vScale; viewH=r.height/vScale;
@@ -44,7 +44,7 @@ function resizeVillage(){
 function camTarget(){ return {x:clamp(player.x-viewW/2,0,Math.max(0,WW-viewW)), y:clamp(player.y-viewH/2-30,WY0,Math.max(WY0,WH-viewH))}; }
 
 function buildBG(){
-  const f=1, H=WH-WY0, cv=document.createElement('canvas'); cv.width=WW*f; cv.height=H*f; const c=cv.getContext('2d'); c.scale(f,f); c.translate(0,-WY0); // el lienzo empieza en WY0
+  const f=1, H=WH-WY0, cv=document.createElement('canvas'); cv.width=WW*f; cv.height=H*f; const c=cv.getContext('2d',{willReadFrequently:true}); c.scale(f,f); c.translate(0,-WY0); // el lienzo empieza en WY0
   const nA=n=>Math.round(n*WW*H/(2400*1600)); // más detalles si el pueblo es más grande
   const g=c.createLinearGradient(0,WY0,0,WH); g.addColorStop(0,'#a6d884'); g.addColorStop(1,'#93c973'); c.fillStyle=g; c.fillRect(0,WY0,WW,H);
   for(let i=0;i<nA(260);i++){ c.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(50,110,30,.08)'; c.beginPath(); c.ellipse(seeded(i)*WW,WY0+seeded(i+99)*H,30+seeded(i+7)*60,12+seeded(i+3)*20,0,0,Math.PI*2); c.fill(); }
@@ -77,7 +77,7 @@ function buildBG(){
   if(!DECO.sinFlores) for(let i=0;i<60;i++){ const x=40+seeded(i+7300)*650, y=520+seeded(i+7400)*1050; if(inPond(x,y)||inRect(x,y,{x:260,y:520,w:320,h:820})) continue; drawFlower(c,x,y,['#ffffff','#f4c430','#e46fa8'][i%3]); }
   if(AMPLIO) ampFondo(c); // la otra orilla y la franja de arriba (js/mundo/ampliacion.js)
   if(DECO.fondo) DECO.fondo(c,'final');
-  BG_KEY=bgClave(); BGC=cv;
+  BG_KEY=bgClave(); BGC=cv; pzVacia();
 }
 /* Lo que aportan los paquetes al pueblo (se junta todo en DECO). Cada paquete devuelve un objeto con lo que quiera de esto:
    fondo(c, fase) y fondoClave: dibujo sobre el fondo ('hierba' o 'final'); si la clave cambia, el fondo se vuelve a dibujar
@@ -94,7 +94,7 @@ function decoPueblo(ctx){
 function adorna(c,tipo,o){ if(!DECO.adorna) return; c.save(); try{ DECO.adorna(c,tipo,o||{}); }catch(e){ apuntaFallo(e,'pueblo:adorna'); } c.restore(); }
 
 /* ---------- piezas de dibujo ---------- */
-function smoke(c,x,y){ for(let i=0;i<4;i++){ const ph=(tGlobal*0.45+i/4)%1; c.fillStyle=`rgba(255,255,255,${0.55*(1-ph)})`; c.beginPath(); c.arc(x+Math.sin(ph*6+i)*5,y-ph*55,5+ph*10,0,Math.PI*2); c.fill(); } }
+function smoke(c,x,y){ if(PIE.humo){ PIE.humo.push([x,y]); return; } /* dentro de una pieza guardada: el humo se dibuja en vivo al colocarla */ for(let i=0;i<4;i++){ const ph=(tGlobal*0.45+i/4)%1; c.fillStyle=`rgba(255,255,255,${0.55*(1-ph)})`; c.beginPath(); c.arc(x+Math.sin(ph*6+i)*5,y-ph*55,5+ph*10,0,Math.PI*2); c.fill(); } }
 function winX(c,x,y,w,h,acc){
   const nt=nightLevel()>0.4; if(nt&&curScreen==='village') NIGHTWINS.push([x,y,w,h]);
   roundRect(c,x,y,w,h,7); c.fillStyle='#fffaf1'; c.fill(); ol(c,2.6);
@@ -252,20 +252,20 @@ function drawVillage(){
   if(!cam.ok){ const t=camTarget(); cam.x=t.x; cam.y=t.y; cam.ok=true; }
   const k=vDpr*vScale;
   c.setTransform(1,0,0,1,0,0); c.fillStyle='#93c973'; c.fillRect(0,0,vcanvas.width,vcanvas.height);
-  c.setTransform(k,0,0,k,-cam.x*k,-cam.y*k);
-  if(BGC) c.drawImage(BGC,cam.x,cam.y-WY0,viewW+2,viewH+2,cam.x,cam.y,viewW+2,viewH+2);
+  pzInicio(k); c.setTransform(k,0,0,k,-PIE.cx,-PIE.cy); // piezas guardadas: ver js/mundo/piezas.js
+  pzFondo(c);
   // agua animada
   c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=2;
   for(let i=0;i<Math.ceil((WH-WY0)/100);i++){ const yy=WY0+(i*110+tGlobal*35)%(WH-WY0); if(!vis(1915,yy)) continue; c.beginPath(); c.moveTo(1900+Math.sin(yy/80)*10,yy); c.lineTo(1918+Math.sin(yy/80)*10,yy+8); c.stroke(); }
   if(vis(POND.x,POND.y,260)) for(let k2=0;k2<3;k2++){ const ph=(tGlobal*0.3+k2/3)%1; c.strokeStyle=`rgba(255,255,255,${0.5*(1-ph)})`; c.beginPath(); c.ellipse(POND.x-30+k2*30,POND.y+10,8+ph*40,3+ph*14,0,0,Math.PI*2); c.stroke(); }
   // flores de los caminos (crecen con la experiencia)
   const nf=DECO.sinFlores?0:Math.min(160,st.stars*2+10);
-  for(let i=0;i<nf;i++){ const r=ROADS[i%ROADS.length], a=r[0], b=r[r.length-1]; const t=0.12+seeded(i+500)*0.76; const x=a[0]+(b[0]-a[0])*t, y=a[1]+(b[1]-a[1])*t; const side=(i%2?1:-1)*(30+seeded(i)*12); const ang=Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2; const fx=x+Math.cos(ang)*side, fy=y+Math.sin(ang)*side; if(vis(fx,fy)&&!insideBuilding(fx,fy)) drawFlower(c,fx,fy,['#e4574f','#f4c430','#ffffff','#e46fa8','#a678d6'][i%5]); }
+  pzFlores(nf).forEach(([x,y,i])=>{ if(vis(x,y,10)) sello(c,'flor'+i,x,y,[-9,-9,9,9],0,g=>drawFlower(g,0,0,['#e4574f','#f4c430','#ffffff','#e46fa8','#a678d6'][i])); });
   // puente
   drawBridgeX(c);
   // huertos de las casas y zonas cerradas
   const pA=DB.profiles[0], pB=DB.profiles[1];
-  drawPlot(c,B.plotA,pA); drawPlot(c,B.plotB,pB);
+  [['A',pA],['B',pB]].forEach(([k2,q])=>{ const b=B['plot'+k2]; pieza(c,'plot'+k2,[b.x-30,b.y-70,b.x+b.w+30,b.y+b.h+16],150,g=>drawPlot(g,b,q)); });
   for(const [k,ic,nm] of [['huerto','🤖','Huerto del robot'],['lab','🔭','Laboratorio']]){ if(zonaAbierta(k)) continue; const z=zona(k); if(vis(z.x+z.w/2,z.y+z.h/2,Math.max(z.w,z.h))) lockedX(c,z,ic,nm,zoneReqText(k)); }
   if(AMPLIO) ampZonasPueblo(c);
   // patos
@@ -273,20 +273,20 @@ function drawVillage(){
   // entidades con profundidad
   const E=[];
   const ectx={p,pA,pB,st};
-  edificiosActivos().forEach(e=>{ const b=edRect(e); if(e.ve?e.ve(b):vis(b.x+b.w/2,b.y+b.h/2,b.w)) E.push({y:b.y+b.h,d:()=>e.dibuja(c,b,ectx)}); }); // ver js/mundo/edificios.js
-  [['A',pA],['B',pB]].forEach(([k,pp])=>{ const [bx,by]=buzonPos(k); if(vis(bx,by)) E.push({y:by,d:()=>drawBuzon(c,bx,by,pp?pp.color:'#a89a86',!!pp&&mailCountOf(pp)>0,tGlobal)}); });
-  E.push({y:B.plaza.y+20,d:()=>fountainX(c,B.plaza.x,B.plaza.y+10,st.lv)});
-  FOREST.forEach(t=>{ if(AMPLIO&&t.x>1975) return; /* con la ampliación, la otra orilla tiene su propio bosque */ if(vis(t.x,t.y)) E.push({y:t.y,d:()=>t.k==='pine'?treePine(c,t.x,t.y,t.s,t.i):treeRound(c,t.x,t.y,t.s,t.i)}); });
-  TREE_SPOTS.slice(0,st.trees).forEach(([x,y],i)=>{ if(vis(x,y)&&!edPisa(x,y)) E.push({y,d:()=> i%3===2?bushX(c,x,y,true):treeRound(c,x,y,0.8,i,['#f29b38','#e4574f',null][i%3])}); });
-  ROCKS.forEach(([x,y,s])=>{ if(AMPLIO&&x>1975) return; if(vis(x,y)) E.push({y,d:()=>rockX(c,x,y,s)}); });
-  BUSHES.forEach(([x,y],i)=>{ if(vis(x,y)) E.push({y,d:()=>bushX(c,x,y,i%2===0)}); });
-  BENCHES.forEach(([x,y])=>{ if(vis(x,y)) E.push({y,d:()=>benchX(c,x,y)}); });
-  if(st.lv>=2) LAMPS.forEach(([x,y])=>{ if(vis(x,y)) E.push({y,d:()=>lampX(c,x,y)}); });
+  edificiosActivos().forEach(e=>{ const b=edRect(e); if(e.ve?e.ve(b):vis(b.x+b.w/2,b.y+b.h/2,b.w)) E.push({y:b.y+b.h,d:c=>pieza(c,'ed:'+e.id,e.caja?e.caja(b):[b.x-50,b.y-80,b.x+b.w+50,b.y+b.h+40],e.ritmo?(DECO.adorna?Math.min(e.ritmo,250):e.ritmo):90,g=>e.dibuja(g,b,ectx))}); }); // ver js/mundo/edificios.js
+  [['A',pA],['B',pB]].forEach(([k,pp])=>{ const [bx,by]=buzonPos(k); if(vis(bx,by,60)) E.push({y:by,d:c=>drawBuzon(c,bx,by,pp?pp.color:'#a89a86',!!pp&&mailCountOf(pp)>0,tGlobal)}); });
+  E.push({y:B.plaza.y+20,d:c=>{ const x=B.plaza.x, y=B.plaza.y+10; pieza(c,'fuente',[x-72,y-90,x+72,y+30],st.lv<2?1000:70,g=>fountainX(g,x,y,st.lv)); }});
+  FOREST.forEach(t=>{ if(AMPLIO&&t.x>1975) return; /* con la ampliación, la otra orilla tiene su propio bosque */ if(vis(t.x,t.y,130)) E.push({y:t.y,d:c=>pzArbol(c,t)}); });
+  TREE_SPOTS.slice(0,st.trees).forEach(([x,y],i)=>{ if(vis(x,y,130)&&!edPisa(x,y)) E.push({y,d:c=> i%3===2?pzArbusto(c,x,y,true):pzArbol(c,{x,y,s:0.8,i},['#f29b38','#e4574f',null][i%3])}); });
+  ROCKS.forEach(([x,y,s])=>{ if(AMPLIO&&x>1975) return; if(vis(x,y,60)) E.push({y,d:c=>pzRoca(c,x,y,s)}); });
+  BUSHES.forEach(([x,y],i)=>{ if(vis(x,y,60)) E.push({y,d:c=>pzArbusto(c,x,y,i%2===0)}); });
+  BENCHES.forEach(([x,y])=>{ if(vis(x,y,60)) E.push({y,d:c=>pzBanco(c,x,y)}); });
+  if(st.lv>=2) LAMPS.forEach(([x,y])=>{ if(vis(x,y,90)) E.push({y,d:c=>pzFarola(c,x,y)}); });
   if(AMPLIO) ampEntidades(E,st);
-  npcs.forEach(n=>{ if(vis(n.x,n.y)) E.push({y:n.y,d:()=>drawNPC(c,n)}); });
-  DECO.ent.forEach(e=>{ if(vis(e.x,e.y,e.m||200)) E.push({y:e.y,d:()=>e.d(c)}); });
-  E.push({y:player.y,d:()=>drawPlayer(c)});
-  E.sort((a,b)=>a.y-b.y).forEach(e=>{ try{ e.d(); }catch(err){ apuntaFallo(err,'pueblo:dibujo'); } });
+  npcs.forEach(n=>{ if(vis(n.x,n.y,110)) E.push({y:n.y,d:c=>drawNPC(c,n)}); });
+  DECO.ent.forEach((e,i)=>{ if(vis(e.x,e.y,e.m||200)) E.push({y:e.y,d:c=>e.caja?pieza(c,'ent:'+(e.id||i),e.caja,e.ritmo||90,g=>e.d(g)):e.d(c)}); }); // con caja (y id), se guarda como imagen
+  E.push({y:player.y,d:c=>drawPlayer(c)});
+  E.sort((a,b)=>a.y-b.y).forEach(e=>{ try{ e.d(c); }catch(err){ apuntaFallo(err,'pueblo:dibujo'); } });
   if(st.lv>=3&&!DECO.sinBanderines) drawBuntingX(c);
   c.fillStyle='#000'; if(NIGHTN<0.5&&!DECO.sinMariposas) butterflies.forEach(b=>{ if(vis(b.x,b.y)){ c.font='22px serif'; c.textAlign='center'; c.fillText('🦋',b.x,b.y); } });
   if(tapFx){ c.strokeStyle=`rgba(255,255,255,${1-tapFx.t*2})`; c.lineWidth=4; c.beginPath(); c.ellipse(tapFx.x,tapFx.y,10+tapFx.t*40,5+tapFx.t*20,0,0,Math.PI*2); c.stroke(); }

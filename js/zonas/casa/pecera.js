@@ -30,7 +30,7 @@ function openAqua(p){
   show('pecera'); renderAquaSide(); sizeAqua();
   if(!AQ.raf) AQ.raf=requestAnimationFrame(aquaLoop);
 }
-function sizeAqua(){ const cv=$('#aq-cv'); const w=Math.max(300,Math.min(cv.parentElement.clientWidth||900,1000)); const dpr=window.devicePixelRatio||1; cv.width=w*dpr; cv.height=w*AQH/AQW*dpr; cv.style.width=w+'px'; cv.style.height=(w*AQH/AQW)+'px'; if(AQ) AQ.k=w*dpr/AQW; }
+function sizeAqua(){ const cv=$('#aq-cv'); const w=Math.max(300,Math.min(cv.parentElement.clientWidth||900,1000)); const dpr=dprJuego(); cv.width=w*dpr; cv.height=w*AQH/AQW*dpr; cv.style.width=w+'px'; cv.style.height=(w*AQH/AQW)+'px'; if(AQ) AQ.k=w*dpr/AQW; }
 function aquaLoop(now){
   if(!AQ||curScreen!=='pecera'){ if(AQ) AQ.raf=null; return; }
   const dt=Math.min(0.05,(now-AQ.last)/1000); AQ.last=now; AQ.t+=dt; aquaUpdate(dt); aquaDraw(); AQ.raf=requestAnimationFrame(aquaLoop);

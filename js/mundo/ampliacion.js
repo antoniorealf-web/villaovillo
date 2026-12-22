@@ -134,11 +134,10 @@ function ampZonasPueblo(c){
 }
 /* ---------- árboles, rocas, arbustos y farolas de lo nuevo (ordenados por profundidad) ---------- */
 function ampEntidades(E,st){
-  const c=vctx;
-  AMP_BOSQUE().forEach(t=>{ if(vis(t.x,t.y)) E.push({y:t.y,d:()=>t.k==='pine'?treePine(c,t.x,t.y,t.s,t.i):treeRound(c,t.x,t.y,t.s,t.i)}); });
-  AMP.rocas.forEach(([x,y,s])=>{ if(vis(x,y)) E.push({y,d:()=>rockX(c,x,y,s)}); });
-  AMP.arbustos.forEach(([x,y],i)=>{ if(vis(x,y)) E.push({y,d:()=>bushX(c,x,y,i%2===0)}); });
-  if(st.lv>=2) AMP.farolas.forEach(([x,y])=>{ if(vis(x,y)) E.push({y,d:()=>lampX(c,x,y)}); });
+  AMP_BOSQUE().forEach(t=>{ if(vis(t.x,t.y,130)) E.push({y:t.y,d:c=>pzArbol(c,t)}); });
+  AMP.rocas.forEach(([x,y,s])=>{ if(vis(x,y,60)) E.push({y,d:c=>pzRoca(c,x,y,s)}); });
+  AMP.arbustos.forEach(([x,y],i)=>{ if(vis(x,y,60)) E.push({y,d:c=>pzArbusto(c,x,y,i%2===0)}); });
+  if(st.lv>=2) AMP.farolas.forEach(([x,y])=>{ if(vis(x,y,90)) E.push({y,d:c=>pzFarola(c,x,y)}); });
   bvEntidades(E,st); // bancos, árboles del bulevar y lo que haya en la glorieta (js/mundo/bulevar.js)
 }
 function ampGranjaMsg(){

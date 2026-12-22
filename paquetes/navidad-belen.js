@@ -117,7 +117,7 @@ function blPulgar(pz){ if(BL_PULGAR[pz.id]) return BL_PULGAR[pz.id]; const cv=do
   cv.addEventListener('pointerup',fin); cv.addEventListener('pointercancel',fin);
   window.addEventListener('resize',()=>{ if(curScreen==='belen') blTam(); });
 })();
-function blTam(){ const cv=$('#bl-cv'); if(!cv) return; const w=Math.max(300,cv.parentElement.clientWidth||900), dpr=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(w*dpr); cv.height=Math.round(w*BL_H/BL_W*dpr); BL.k=cv.width/BL_W; }
+function blTam(){ const cv=$('#bl-cv'); if(!cv) return; const w=Math.max(300,cv.parentElement.clientWidth||900), dpr=dprJuego(2); cv.width=Math.round(w*dpr); cv.height=Math.round(w*BL_H/BL_W*dpr); BL.k=cv.width/BL_W; }
 function blBucle(now){ if(curScreen!=='belen'||!BL.p){ BL.raf=null; return; }
   BL.t+=Math.min(0.05,(now-(BL.last||now))/1000); BL.last=now; const c=$('#bl-cv').getContext('2d'); BL.vx=Math.max(0,Math.min(blVxMax(blVer(BL.p)),BL.vx)); c.setTransform(BL.k,0,0,BL.k,-BL.vx*BL.k,0); blDibuja(c,blVer(BL.p),BL.t,BL.mine?BL.sel:-1); BL.raf=requestAnimationFrame(blBucle); }
 function openBelen(p,desde){

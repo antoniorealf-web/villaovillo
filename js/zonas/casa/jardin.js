@@ -13,7 +13,7 @@ function setupGardenCanvas(p,mine){
   cv.onpointerleave=()=>{ GD.fantasma=null; };
   sizeGarden(); if(!GD.raf){ GD.last=performance.now(); GD.raf=requestAnimationFrame(gardenLoop); }
 }
-function sizeGarden(){ const cv=$('#gcv'); if(!cv||!GD.p) return; const w=Math.max(280,cv.parentElement.clientWidth||600); GD.roomVW=w<620?600:RW.W; GD.camX=Math.min(GD.camX||0,RW.W-GD.roomVW); const d=gardenDims(GD.p); const dpr=window.devicePixelRatio||1; cv.width=Math.round(w*dpr); cv.height=Math.round(w*d.H/d.W*dpr); cv.style.height=(w*d.H/d.W)+'px'; GD.k=w*dpr/d.W; }
+function sizeGarden(){ const cv=$('#gcv'); if(!cv||!GD.p) return; const w=Math.max(280,cv.parentElement.clientWidth||600); GD.roomVW=w<620?600:RW.W; GD.camX=Math.min(GD.camX||0,RW.W-GD.roomVW); const d=gardenDims(GD.p); const dpr=dprJuego(); cv.width=Math.round(w*dpr); cv.height=Math.round(w*d.H/d.W*dpr); cv.style.height=(w*d.H/d.W)+'px'; GD.k=w*dpr/d.W; }
 window.addEventListener('resize',()=>{ if(curScreen==='house') sizeGarden(); });
 function gardenLoop(t){ if(curScreen!=='house'){ GD.raf=null; return; } const dt=Math.min(0.05,(t-GD.last)/1000); GD.last=t; if(GD.rain>0) GD.rain-=dt; GD.spark.forEach(s=>s.t+=dt); GD.spark=GD.spark.filter(s=>s.t<1.2); if(GD.mode==='room') drawRoom(t/1000); else drawGarden(t/1000); GD.raf=requestAnimationFrame(gardenLoop); }
 function drawGarden(t){

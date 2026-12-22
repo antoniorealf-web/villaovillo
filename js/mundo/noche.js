@@ -18,12 +18,12 @@ function nightLevel(){
 function setDayMode(k){ DB.dayMode=k; DB.ajT=Date.now(); nightCache.t=0; saveQuiet(); toast(k==='dia'?'☀️ El pueblo se queda de día':k==='noche'?'🌙 El pueblo se queda de noche':'🕐 El pueblo sigue la hora real'); const b=$('#vb-night'); if(b) b.textContent=nightLevel()>0.5?'☀️':'🌙'; if(curScreen==='alcalde') renderAlcalde(); }
 function drawNight(c,st){
   const n=NIGHTN; $('#scr-village').classList.toggle('night',n>0.5); if(n<=0) return;
-  const W=vcanvas.width, H=vcanvas.height, k=vDpr*vScale;
+  const W=Math.ceil(vcanvas.width/2), H=Math.ceil(vcanvas.height/2), k=vDpr*vScale; // la oscuridad, a media resolución: no se nota y cuesta la cuarta parte
   if(!NOC) NOC=document.createElement('canvas'); if(NOC.width!==W||NOC.height!==H){ NOC.width=W; NOC.height=H; }
   const o=NOC.getContext('2d');
   o.setTransform(1,0,0,1,0,0); o.globalCompositeOperation='source-over'; o.clearRect(0,0,W,H);
   o.fillStyle=`rgba(16,22,62,${0.6*n})`; o.fillRect(0,0,W,H);
-  o.setTransform(k,0,0,k,-cam.x*k,-cam.y*k); o.globalCompositeOperation='destination-out';
+  o.setTransform(k/2,0,0,k/2,-PIE.cx/2,-PIE.cy/2); o.globalCompositeOperation='destination-out';
   const L=[];
   if(st.lv>=2) LAMPS.forEach(([x,y])=>L.push([x,y-62,120,0.95,1]));
   if(st.lv>=2&&AMPLIO) AMP.farolas.forEach(([x,y])=>L.push([x,y-62,120,0.95,1])); // farolas de la ampliación
@@ -32,12 +32,12 @@ function drawNight(c,st){
   L.push([player.x,player.y-40,95,0.6,0]); L.push([B.plaza.x,B.plaza.y,80,0.45,0.3]); L.push([POND.x,POND.y,140,0.3,0]);
   npcs.forEach(q=>L.push([q.x,q.y-30,45,0.35,0]));
   (DECO.luz||[]).forEach(l=>L.push(l)); // luces de los paquetes (p. ej. el árbol de Navidad)
-  L.forEach(([x,y,r,a])=>{ if(!vis(x,y,r)) return; const g=o.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,`rgba(0,0,0,${a})`); g.addColorStop(1,'rgba(0,0,0,0)'); o.fillStyle=g; o.fillRect(x-r,y-r,r*2,r*2); });
-  c.save(); c.setTransform(1,0,0,1,0,0); c.drawImage(NOC,0,0); c.restore();
+  L.forEach(([x,y,r,a])=>{ if(!vis(x,y,r)) return; brillo(o,x,y,r,'0,0,0',a); });
+  c.save(); c.setTransform(1,0,0,1,0,0); c.drawImage(NOC,0,0,W*2,H*2); c.restore();
   c.save(); c.globalCompositeOperation='lighter';
-  L.forEach(([x,y,r,a,warm])=>{ if(!warm||!vis(x,y,r)) return; const g=c.createRadialGradient(x,y,0,x,y,r*0.8); g.addColorStop(0,`rgba(255,190,90,${0.22*warm*n})`); g.addColorStop(1,'rgba(255,190,90,0)'); c.fillStyle=g; c.fillRect(x-r,y-r,r*2,r*2); });
+  L.forEach(([x,y,r,a,warm])=>{ if(!warm||!vis(x,y,r)) return; brillo(c,x,y,r*0.8,'255,190,90',0.22*warm*n); });
   // luciérnagas
   for(let i=0;i<26;i++){ const bx=BUSHES[i%BUSHES.length], x=bx[0]+Math.sin(tGlobal*0.5+i*1.7)*60, y=bx[1]-30+Math.cos(tGlobal*0.7+i)*30, a=(Math.sin(tGlobal*2.3+i*2.1)+1)/2*n;
-    if(!vis(x,y)) continue; const g=c.createRadialGradient(x,y,0,x,y,10); g.addColorStop(0,`rgba(255,240,140,${0.9*a})`); g.addColorStop(1,'rgba(255,240,140,0)'); c.fillStyle=g; c.fillRect(x-10,y-10,20,20); }
+    if(!vis(x,y)) continue; brillo(c,x,y,10,'255,240,140',0.9*a); }
   c.restore();
 }

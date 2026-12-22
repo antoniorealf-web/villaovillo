@@ -30,10 +30,10 @@ const TREE_SPOTS=[[1010,660],[1390,660],[1010,980],[1390,980],[700,700],[700,960
 window.addEventListener('resize',()=>{ if(curScreen==='village') resizeVillage(); });
 
 
-function startLoop(){ setupNPCs(); lastT=performance.now(); if(!rafId) rafId=requestAnimationFrame(loop); }
+function startLoop(){ setupNPCs(); lastT=performance.now(); pzRefresca(); CAL.l.length=0; if(!rafId) rafId=requestAnimationFrame(loop); }
 function stopLoop(){ if(rafId) cancelAnimationFrame(rafId); rafId=null; }
 function loop(t){
-  const dt=Math.min(0.05,(t-lastT)/1000); lastT=t; tGlobal+=dt;
+  const dt=Math.min(0.05,(t-lastT)/1000); calMide(t-lastT); lastT=t; tGlobal+=dt;
   rafId=requestAnimationFrame(loop); // primero: si algo falla, el pueblo sigue moviéndose
   try{ update(dt); }catch(e){ apuntaFallo(e,'pueblo:mover'); }
   try{ drawVillage(); }catch(e){ apuntaFallo(e,'pueblo:dibujar'); }

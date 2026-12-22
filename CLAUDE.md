@@ -36,7 +36,7 @@ Lo que cambia a menudo vive en los docs, no aquí: las reglas y decisiones en la
 | `contenido/cuadernos.js` | Cuadernos de repaso antiguos de la Biblioteca (`window.CUADERNOS`) |
 | `contenido/temas/` | Temas de la Biblioteca con libro y lecciones (`window.TEMAS`, uno por archivo) |
 | `herramientas/version.py` | Pone el número de versión en todo lo que carga `index.html` y comprueba que no falta ni sobra ningún archivo |
-| `pruebas/` | Pruebas automáticas: `reglas.py` (las reglas que nunca se rompen; también llama a `temas.js`, el revisor de los temas de la Biblioteca), `recorrido.py`, `equivalencia.py`, `pueblo_equiv.py`, `revision.py` y `sin_conexion.py`; `partidas/` guarda partidas de versiones antiguas (`hacer_partida.py`) |
+| `pruebas/` | Pruebas automáticas: `reglas.py` (las reglas que nunca se rompen; también llama a `temas.js`, el revisor de los temas de la Biblioteca), `recorrido.py`, `equivalencia.py`, `pueblo_equiv.py`, `pueblo_ligero.py`, `revision.py` y `sin_conexion.py`; `partidas/` guarda partidas de versiones antiguas (`hacer_partida.py`) |
 | `config.js` | URL del Apps Script de la nube |
 | `guia/` | Fichas para Claude: cómo está hecha cada parte del juego (no las carga el juego) |
 | `panel.html` | Redirige a `?alcalde` (el panel antiguo; se conserva para los favoritos) |
@@ -87,6 +87,7 @@ Cada parte del juego tiene su ficha con los nombres de funciones, datos guardado
 
 - **Antes de publicar, siempre:** `python3 pruebas/reglas.py` (partidas antiguas que se abren sin perder nada, paseo del alcalde que no toca las partidas, dos tablets que juntan su pueblo) y `python3 pruebas/recorrido.py`. Si una de las dos falla, no se publica.
 - Cuando se cambie lo que se guarda (un campo nuevo, `migrate()`), haz una partida con la versión publicada antes del cambio (`python3 pruebas/hacer_partida.py <index.html de esa versión> pruebas/partidas/partida-<MMDD-HHMM>-<commit>.json`, con `git worktree`) y añádela a `pruebas/partidas/`. Nunca se borran las que hay.
+- Un edificio, adorno o paquete nuevo en el pueblo: `python3 pruebas/pueblo_ligero.py` (que no se corte ningún dibujo, que se vea igual que dibujado en vivo y cuántos trazos cuesta).
 - Cambios en el pueblo que no deberían cambiar nada: `python3 pruebas/pueblo_equiv.py <index.html> salida.json` con la versión anterior y la nueva, y `cmp` (dibujo de día y de noche, mapa y 1.800 toques de la niña y del alcalde).
 
 - Playwright con Chromium sobre `file:///…/index.html?prueba`. Bloquea las fuentes de Google (`route('**/*googleapis*/**', abort)`), pulsa los diálogos con JS (`#dlg.on .dlgbtns button`) y llama con `void` a las funciones que esperan un diálogo.

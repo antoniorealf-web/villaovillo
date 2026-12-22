@@ -29,7 +29,7 @@ function bvCasaDibuja(c,b,k){ const o=k==='bellota'?{wall:'#f6e4cc',roof:'#b5651
   if(k==='bellota'){ c.font='18px serif'; c.textAlign='center'; c.fillText('📚',b.x+30,b.y+b.h-6); c.fillText('🌰',b.x+b.w-26,b.y+b.h-6); }
   else { c.font='18px serif'; c.textAlign='center'; c.fillText('🧳',b.x+28,b.y+b.h-6); c.fillText('🗺️',b.x+b.w-28,b.y+b.h-6); } }
 for(const k of ['bellota','roque']){ const R=BV.casas[k];
-  edificio({ id:'casa_'+k, x:R.x, y:R.y, w:R.w, h:R.h, door:R.door, luz:true, otroLado:k==='roque', activo:()=>AMPLIO,
+  edificio({ id:'casa_'+k, x:R.x, y:R.y, w:R.w, h:R.h, door:R.door, luz:true, ritmo:1200, otroLado:k==='roque', activo:()=>AMPLIO,
     dibuja:(c,b)=>bvCasaDibuja(c,b,k), abre:()=>k==='bellota'?bellotaHabla():roqueHabla(),
     alcalde:()=>say({face:NPCS[k].e,name:NPCS[k].n,text:k==='bellota'?'¡Hola, señor alcalde! Aquí contesto los porqués de las niñas. ¡Y si me preguntan algo que no sé, lo averiguo!':'¡Hola, señor alcalde! Les cuento historias de mis viajes… y a veces les cuelo una trola para ver si me pillan.'}),
     mapa:{color:'#c8743a',etiqueta:k==='bellota'?'🐿️ Bellota':'🦊 Roque'} }); }
@@ -71,7 +71,7 @@ async function bvHueco(hid){
   const t=ops[r].fn(); if(!t) return; bvPlanta(p,hid,t.k,t.rg); fanfare(); addNews(p,'🌳',`ha plantado ${/a$/.test(bvNomArbol(t.k))?'una':'un'} ${bvNomArbol(t.k).toLowerCase()} en el bulevar`); save('Plantó un árbol en el bulevar');
   await say({face:'🦫',name:'Rufo',text:`¡Listo! Ya está plantado en el hueco ${num}, con un cartel con tu nombre. Crecerá solo, día a día.`}); }
 // cada hueco se puede tocar (sin ocupar sitio: se puede pasar por encima)
-BV.huecos.forEach(H=>edificio({ id:'bv_'+H.id, x:H.x, y:H.y, w:0, h:0, door:[H.x,H.y+46], activo:()=>AMPLIO, otroLado:H.x>1990,
+BV.huecos.forEach(H=>edificio({ id:'bv_'+H.id, x:H.x, y:H.y, w:0, h:0, door:[H.x,H.y+46], ritmo:200, caja:b=>[b.x-62,b.y-140,b.x+62,b.y+32], activo:()=>AMPLIO, otroLado:H.x>1990,
   ve:b=>vis(b.x,b.y-60,200), toque:b=>({x:b.x-30,y:b.y-110,w:60,h:124}), dibuja:(c)=>bvDibujaHueco(c,H), abre:()=>bvHueco(H.id), alcalde:()=>bvHueco(H.id) }));
 let BV_CACHE={t:0,l:[]};
 function bvArbolesCache(){ if(Date.now()-BV_CACHE.t>2000){ BV_CACHE={t:Date.now(),l:bvArboles()}; } return BV_CACHE.l; }

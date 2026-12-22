@@ -99,7 +99,7 @@ async function navPoner(a){
     await say({center:true,html:`<div class="reward"><img src="${navArbolImg()}" style="width:170px"><div style="font-size:28px;font-weight:800">¡Árbol encendido!</div><div style="font-size:18px">Lo habéis decorado entre las dos. ¡Feliz Navidad, ${esc(p.name)}!</div></div>`,buttons:[{t:'¡Qué bonito!',cls:'primary'}]}); return; }
   sfxBuy(); toast(a.e+' ¡Puesto! El árbol va por '+navArbolN()+' de '+NAV_ADORNOS.length); openArbolNav();
 }
-edificio({ id:'arbolNav', x:NAV_TX-50, y:NAV_TY-40, w:100, h:40, door:[NAV_TX,NAV_TY+24],
+edificio({ id:'arbolNav', ritmo:150, caja:b=>[b.x-60,b.y-185,b.x+b.w+40,b.y+b.h+30], x:NAV_TX-50, y:NAV_TY-40, w:100, h:40, door:[NAV_TX,NAV_TY+24],
   activo:()=>paqActivo(NAV), ve:b=>vis(NAV_TX,NAV_TY-90,220),
   toque:()=>({x:NAV_TX-66,y:NAV_TY-190,w:132,h:204}),
   dibuja:(c)=>{ const ad=navAdObj(); NAVF.bulbs.push(...navDibujaArbol(c,NAV_TX,NAV_TY,ad,tGlobal));
@@ -108,6 +108,7 @@ edificio({ id:'arbolNav', x:NAV_TX-50, y:NAV_TY-40, w:100, h:40, door:[NAV_TX,NA
 
 /* ---------- el pueblo nevado ---------- */
 const NAVF={bulbs:[]}; // luces dibujadas en este fotograma (para el brillo de noche)
+PZ_LISTAS.push(()=>NAVF.bulbs); // se guardan con cada pieza del pueblo (js/mundo/piezas.js)
 function navCapa(c,bx,by,r){ c.save(); c.beginPath(); c.arc(bx,by,r,0,Math.PI*2); c.clip(); c.fillStyle='#fbfdff'; c.beginPath(); c.ellipse(bx,by-r*0.95,r*1.15,r*0.72,0,0,Math.PI*2); c.fill();
   c.strokeStyle='rgba(150,180,215,.75)'; c.lineWidth=1.6; c.beginPath(); c.ellipse(bx,by-r*0.95,r*1.15,r*0.72,0,0.2,Math.PI-0.2); c.stroke(); c.restore(); }
 function navGorro(c,hx,hy,r){ // gorro rojo con borde y pompón blancos
@@ -168,14 +169,14 @@ function navCopos(c){
   for(let i=0;i<n;i++){ const sp=22+seeded(i+900)*28, x=cam.x+((seeded(i+910)*viewW+Math.sin(tGlobal*0.8+i)*18+tGlobal*6)%viewW+viewW)%viewW, y=cam.y+((seeded(i+920)*viewH+tGlobal*sp)%viewH);
     c.fillStyle=`rgba(255,255,255,${0.65+seeded(i+930)*0.3})`; c.beginPath(); c.arc(x,y,1.4+seeded(i+940)*2.2,0,Math.PI*2); c.fill(); }
   if(NIGHTN>0){ c.save(); c.globalCompositeOperation='lighter'; const cols=['255,90,90','255,216,74','90,209,255','125,255,138'];
-    NAVF.bulbs.forEach(([x,y,i])=>{ if(!vis(x,y,40)) return; const a=(0.25+0.2*Math.sin(tGlobal*2.6+i*1.3))*NIGHTN, g=c.createRadialGradient(x,y,0,x,y,14); g.addColorStop(0,`rgba(${cols[i%4]},${a})`); g.addColorStop(1,`rgba(${cols[i%4]},0)`); c.fillStyle=g; c.fillRect(x-14,y-14,28,28); });
+    NAVF.bulbs.forEach(([x,y,i])=>{ if(!vis(x,y,40)) return; const a=(0.25+0.2*Math.sin(tGlobal*2.6+i*1.3))*NIGHTN; brillo(c,x,y,14,cols[i%4],a); });
     c.restore(); }
 }
 /* Guirnaldas de luces en los bordes del andén central del bulevar (solo con el pueblo ampliado), en tramos para dibujar solo lo visible */
 function navLucesBulevar(){ const out=[], Y=BV.y, a=BV.x0+48, b=BV.x1-48, G=BV.glorieta, P0=BV.puente, cols=['#ff5a5a','#ffd84a','#5ad1ff','#7dff8a'];
   const libre=x=>Math.hypot(x-G.x,0)>G.r+6&&(x<P0.x0-8||x>P0.x1+8);
   for(let x0=a;x0<b;x0+=240){ const x1=Math.min(b,x0+240);
-    [-21,21].forEach(dy=>out.push({x:(x0+x1)/2,y:Y+dy,d:c=>{ if(!vis((x0+x1)/2,Y+dy,260)) return;
+    [-21,21].forEach(dy=>out.push({x:(x0+x1)/2,y:Y+dy,id:'luz'+x0+','+dy,caja:[x0-6,Y+dy-8,x1+6,Y+dy+10],ritmo:250,d:c=>{
       c.strokeStyle='#2c4a3a'; c.lineWidth=1.6; c.beginPath(); let on=false;
       for(let x=x0;x<=x1;x+=6){ const yy=Y+dy+Math.sin(x/12)*1.5; if(!libre(x)){ on=false; continue; } on?c.lineTo(x,yy):c.moveTo(x,yy); on=true; } c.stroke();
       for(let x=x0+8,i=Math.round(x0/16);x<x1;x+=16,i++){ if(!libre(x)) continue; const yy=Y+dy+Math.sin(x/12)*1.5+2, k=(Math.sin(tGlobal*2.6+i*1.3)+1)/2;

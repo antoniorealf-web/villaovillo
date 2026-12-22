@@ -29,7 +29,7 @@ function huGeo(cv){ // dónde va cada parcela en el lienzo
 }
 function huDibuja(){
   const cv=$('#hu-cv'); if(!cv) return;
-  const g=HUZ.geo=huGeo(cv), dpr=Math.min(2,window.devicePixelRatio||1);
+  const g=HUZ.geo=huGeo(cv), dpr=dprJuego(2);
   if(cv.width!==Math.round(g.W*dpr)||cv.height!==Math.round(g.H*dpr)){ cv.width=Math.round(g.W*dpr); cv.height=Math.round(g.H*dpr); cv.style.width=g.W+'px'; cv.style.height=g.H+'px'; }
   const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,g.W,g.H);
   c.fillStyle='#9fd583'; roundRect(c,0,0,g.W,g.H,18); c.fill(); c.strokeStyle='#b07a45'; c.lineWidth=6; roundRect(c,4,4,g.W-8,g.H-8,14); c.stroke();

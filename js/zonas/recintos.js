@@ -20,7 +20,7 @@ function lugarEscena(kind,cont,texto){
   const bo=el('div','esc-boca'); bo.innerHTML=`<div class="esc-nom">${esc(R.nombre())}</div><div class="esc-txt">${esc(texto)}</div>`;
   const sp=el('button','speak','🔊'); sp.onclick=()=>speakNow(texto); bo.append(sp);
   cont.append(bo,cv);
-  const dpr=Math.min(2,window.devicePixelRatio||1); cv.width=ESC_W*dpr; cv.height=ESC_H*dpr;
+  const dpr=dprJuego(2); cv.width=ESC_W*dpr; cv.height=ESC_H*dpr;
   const c=cv.getContext('2d'); const scr=curScreen, t0=performance.now();
   const frame=()=>{ if(curScreen!==scr||!cv.isConnected) return; const t=(performance.now()-t0)/1000;
     c.setTransform(dpr,0,0,dpr,0,0); dibujaRecinto(c,kind,t); requestAnimationFrame(frame); };
