@@ -10,7 +10,7 @@ from PIL import Image
 from playwright.async_api import async_playwright
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PPU = 100; T = 800
-PUNTOS = lambda n: 220 if n.startswith('h_') else 150 if n.startswith(('bancal', 'paja', 'gallineroG')) else PPU  # más puntos para lo que se ve más grande por dentro
+PUNTOS = lambda n: 150 if n.startswith('most_') else 130 if n.startswith(('m_', 'punto')) else 220 if n.startswith('h_') else 150 if n.startswith(('bancal', 'paja', 'gallineroG')) else PPU  # más puntos para lo que se ve más grande por dentro
 def img(u): return Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA')
 def recorta(im, a, u=4):
     # quita el borde transparente (dibujar píxeles vacíos también cuesta en la tablet) y corrige el punto de apoyo
@@ -50,7 +50,9 @@ async def main(sal, rapido, solo):
             w, h = r['a'][2:]; f = min(2, F - 1); k = 4 if r['n'] == 5 else 0; vis = im.crop((k * w, f * h, (k + 1) * w, (f + 1) * h)).getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox() or (0, 0, 1, 1)
             J['hoja'][n] = {'a': r['a'], 'n': r['n'], 'p': 8 if n.startswith('nina') else 6 if n == 'rueda' else 4, 'q': r['p'], 'v': r['a'][1] - vis[1], **({'m': 1} if r['m'] else {})}; guarda(); print(n, w, h, flush=True)
         for n in I['fondos']:
-            if q(n): img(await pg.evaluate('([n,p,l])=>fondo(n,p,l)', [n, PPU, max(4, N // 2)])).convert('RGB').save(f'{sal}/{n}.webp', quality=80, method=6); print(n, flush=True)
+            if not q(n): continue
+            r = await pg.evaluate('([n,p,l])=>fondo(n,p,l)', [n, PPU, max(4, N // 2)]); im = img(r['u']); (im if r['o'].get('alfa') else im.convert('RGB')).save(f'{sal}/{n}.webp', quality=82, method=6); print(n, im.size, flush=True)
+            if r['m']: img(r['m']).save(f'{sal}/{n}.m.webp', quality=86, method=6)
         y0, W, A = round(I['y0'] * PPU), round(I['x1'] * PPU), round((I['y1'] - I['y0']) * PPU); J['suelo'] = {'y0': y0, 'w': W, 'h': A, 't': T}; guarda(); c = 0
         for j in range(0, A, T):
             for i in range(0, W, T):

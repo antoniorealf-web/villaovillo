@@ -6,8 +6,8 @@ Decidido por Antonio (22 dic 2026): profundidad «Suave» de serie y un ajuste e
 
 ## Cómo está hecho
 - Los modelos 3D se hacen aquí y a la tablet solo llegan imágenes. Sin giros de cámara. La tablet no carga three.js.
-- **`herramientas/maqueta/`** (fábrica): `modelos.js` (base: casa, árboles), `edificios.js`, `vecinos.js` (vecinos y niñas), `pueblo.js` (catálogo `PIEZAS`: nombre → modelo), `animales.js` (granja y perros; `GRANJA`), `dentro.js` (instalaciones del corral, vallas del jardín, casillas del robot; `DENTRO` y los fondos enteros `FONDOS`), `plantas.js` (cultivos, flores, objetos del jardín y árboles según el mes; `PLANTAS`), `suelo.js` (el suelo por trozos; todo sale de la posición para que casen), `pueblo.json` (posiciones sacadas del juego), `fabrica.html/.py` (sacan las imágenes), `junta.py` (las pone en `maqueta/img/`), `pagina.py` + `muestra.js` (hacen `c/index.html`).
-- **`maqueta/`** (lo que usará el juego): `motor.js` (cargar, teñir, colocar, profundidad, suelo por baldosas, andares), `escena.js` (qué se dibuja: réplica de `drawVillage()`, `drawNight()` y del mapa), `campo.js` (huerto, jardines y granja vistos desde el pueblo), `dentro.js` (las pantallas por dentro: ver abajo), `enchufa.js` (se carga la última y reasigna `resizeVillage`, `drawVillage`, `handleWorldTap`, `openMap` y `renderAlcalde`), `img/` (imágenes y `mapa.json`).
+- **`herramientas/maqueta/`** (fábrica): `modelos.js` (base: casa, árboles), `edificios.js`, `vecinos.js` (vecinos y niñas), `pueblo.js` (catálogo `PIEZAS`: nombre → modelo), `animales.js` (granja y perros; `GRANJA`), `dentro.js` (instalaciones del corral, vallas del jardín, casillas del robot; `DENTRO` y los fondos enteros `FONDOS`), `interiores.js` (muebles `m_*`, paredes, suelos, escenas de los locales y mostradores), `plantas.js` (cultivos, flores, objetos del jardín y árboles según el mes; `PLANTAS`), `suelo.js` (el suelo por trozos; todo sale de la posición para que casen), `pueblo.json` (posiciones sacadas del juego), `fabrica.html/.py` (sacan las imágenes), `junta.py` (las pone en `maqueta/img/`), `pagina.py` + `muestra.js` (hacen `c/index.html`).
+- **`maqueta/`** (lo que usará el juego): `motor.js` (cargar, teñir, colocar, profundidad, suelo por baldosas, andares), `escena.js` (qué se dibuja: réplica de `drawVillage()`, `drawNight()` y del mapa), `campo.js` (huerto, jardines y granja vistos desde el pueblo), `dentro.js` y `casa.js` (las pantallas por dentro: ver abajo), `enchufa.js` (se carga la última y reasigna `resizeVillage`, `drawVillage`, `handleWorldTap`, `openMap` y `renderAlcalde`), `img/` (imágenes y `mapa.json`).
 - **`c/`**: página escondida = el `index.html` de verdad + `maqueta/`, con guardado aparte (todas las claves llevan `maqueta:` delante), siempre en modo prueba, 10 feb 2027 y sin service worker. No se edita a mano: `python3 herramientas/maqueta/pagina.py` (repetir si cambia `index.html` o algo de `maqueta/`). No hace falta `version.py`.
 
 ## Medidas
@@ -34,8 +34,15 @@ Decidido por Antonio (22 dic 2026): profundidad «Suave» de serie y un ajuste e
 - **Huerto y robot**: `huDibuja`, `rbCasilla`, `rbRobot`, y `rbDibuja` con césped debajo (también el pastoreo).
 - Un accesorio nuevo del perro: su modelo en `accesorio()` y su id en `ACC` (`animales.js`). Un campo `q` en `mapa.json` = puntos por unidad de esa imagen (si falta, 100).
 
+## La casa y los locales (`casa.js`, 23 dic 2026)
+- **Cuarto**: `drawRoom` entero. Fondo guardado en `MC.cuarto` = suelo `piso_<suelo>` + pared `pared_<papel>` teñida (0 pared, 1 cortinas); por el hueco de la ventana se ve `mcCielo`. Un papel, suelo o mueble de un paquete (Navidad) sale con su dibujo de siempre.
+- **Muebles**: `drawFurn` y `drawWallItem` usan `m_<clave de FURN>` (alfombras: `m_alf` teñida). Un mueble nuevo: su modelo en `D` de `interiores.js`, con el pie en (0,0) y los sitios de encima donde dice `MUEBLE_TAM.apoyo`. Encima se dibujan los peces, las agujas del reloj (hora de verdad) y la pizarra.
+- **Locales**: `dibujaRecinto` = `esc_<local>` + quien atiende (`vt_*`, muy grande) + `most_<local>`. Se mueven el fuego, el río y las nubes. En el Taller, planos y maquetas son los de verdad; `MC_OBRA` dice qué imagen lleva cada obra y lo que falta se ve en azul.
+- **Telar**: los puntos (`drawStitch`) son la imagen `punto` teñida, con parte del color puro encima para que se distingan bien, y `renderWorkshop` pone arriba una escena con Rosa y el telar.
+- Las escenas grandes se piden al entrar y se sueltan al volver al pueblo.
+
 ## Falta para el estreno
-1. Con dibujo de siempre todavía: puente a medio hacer y el interior de la casa, la panadería, el telar, la biblioteca, la tienda, el ayuntamiento y el Taller.
+1. Con dibujo de siempre todavía: puente a medio hacer y la pecera en grande (`pecera.js`).
 2. Navidad (nieve, árbol, Belén, Reyes, Chispín) y `DECO.adorna` / `sinFlores`: hoy, en temporada, los paquetes se verían con su dibujo de siempre.
 3. Lo que se construya nuevo (laboratorio, solares) necesita su pieza.
 4. Ensayo con copias de las partidas reales de las niñas.
