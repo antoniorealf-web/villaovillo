@@ -68,6 +68,7 @@ Cada parte del juego tiene su ficha con los nombres de funciones, datos guardado
 | `guia/otra-orilla-huerto.md` | Pueblo ampliado, almendro, robot del huerto, huerto vivo y el bulevar (árboles, glorieta, Bellota y Roque) |
 | `guia/granja.md` | La granja entera (corral, cuidados, álbum, encargos, familias, retos, niveles, exóticos, perro, montar, logros) |
 | `guia/navidad.md` | Paquete de Navidad (árbol, tienda, Belén, Adviento, Reyes, Chispín, progreso) |
+| `guia/maqueta.md` | Pueblo en maqueta (estilo C), sorpresa en preparación: modelos 3D, fábrica de imágenes y página de prueba `c/` |
 | `guia/registro-e-informe.md` | Registro diario, informe semanal y cómo pasarlo a la hoja |
 
 ## Paquetes
