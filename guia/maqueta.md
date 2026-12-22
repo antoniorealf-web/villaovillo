@@ -6,8 +6,8 @@ Decidido por Antonio (22 dic 2026): profundidad «Suave» de serie y un ajuste e
 
 ## Cómo está hecho
 - Los modelos 3D se hacen aquí y a la tablet solo llegan imágenes. Sin giros de cámara. La tablet no carga three.js.
-- **`herramientas/maqueta/`** (fábrica): `modelos.js` (base: casa, árboles), `edificios.js`, `vecinos.js` (vecinos y niñas), `pueblo.js` (catálogo `PIEZAS`: nombre → modelo), `suelo.js` (el suelo por trozos; todo sale de la posición para que casen), `pueblo.json` (posiciones sacadas del juego), `fabrica.html/.py` (sacan las imágenes), `junta.py` (las pone en `maqueta/img/`), `pagina.py` + `muestra.js` (hacen `c/index.html`).
-- **`maqueta/`** (lo que usará el juego): `motor.js` (cargar, teñir, colocar, profundidad, suelo por baldosas, andares), `escena.js` (qué se dibuja: réplica de `drawVillage()`, `drawNight()` y del mapa), `enchufa.js` (se carga la última y reasigna `resizeVillage`, `drawVillage`, `handleWorldTap`, `openMap` y `renderAlcalde`), `img/` (imágenes y `mapa.json`).
+- **`herramientas/maqueta/`** (fábrica): `modelos.js` (base: casa, árboles), `edificios.js`, `vecinos.js` (vecinos y niñas), `pueblo.js` (catálogo `PIEZAS`: nombre → modelo), `animales.js` (granja y perros; `GRANJA`), `plantas.js` (cultivos, flores, objetos del jardín y árboles según el mes; `PLANTAS`), `suelo.js` (el suelo por trozos; todo sale de la posición para que casen), `pueblo.json` (posiciones sacadas del juego), `fabrica.html/.py` (sacan las imágenes), `junta.py` (las pone en `maqueta/img/`), `pagina.py` + `muestra.js` (hacen `c/index.html`).
+- **`maqueta/`** (lo que usará el juego): `motor.js` (cargar, teñir, colocar, profundidad, suelo por baldosas, andares), `escena.js` (qué se dibuja: réplica de `drawVillage()`, `drawNight()` y del mapa), `campo.js` (huerto, jardines y granja vistos desde el pueblo), `enchufa.js` (se carga la última y reasigna `resizeVillage`, `drawVillage`, `handleWorldTap`, `openMap` y `renderAlcalde`), `img/` (imágenes y `mapa.json`).
 - **`c/`**: página escondida = el `index.html` de verdad + `maqueta/`, con guardado aparte (todas las claves llevan `maqueta:` delante), siempre en modo prueba, 10 feb 2027 y sin service worker. No se edita a mano: `python3 herramientas/maqueta/pagina.py` (repetir si cambia `index.html` o algo de `maqueta/`). No hace falta `version.py`.
 
 ## Medidas
@@ -17,10 +17,17 @@ Decidido por Antonio (22 dic 2026): profundidad «Suave» de serie y un ajuste e
 - Hojas de andar: 5 filas (hacia la cámara → de espaldas; la izquierda, en espejo) × pasos + quieto + ojos cerrados.
 - Profundidad (`mqPon`): la base no se mueve y lo alto se aparta del centro de la pantalla. `DB.hondo` = `no|suave|media|fuerte`.
 - Lo alto se vuelve transparente si la niña queda detrás. Tocar un tejado cuenta como tocar el edificio.
-- Velocidad: las baldosas del suelo se guardan ya a la medida de la pantalla; las sombras van recortadas. En este ordenador sin tarjeta gráfica: 53 de día y 27 de noche (la versión actual, 60 y 38).
+- Velocidad: las baldosas del suelo se guardan ya a la medida de la pantalla; las sombras van recortadas. En este ordenador sin tarjeta gráfica: 56 de día y 35 de noche (la versión actual, 60 y 43). En la tablet de Cintia, medido por Antonio el 22 dic (antes de aligerar la noche): unas 50 de día y 40 de noche, con algún bajón.
+
+## Campo (`campo.js`, 23 dic 2026)
+- Animales: hoja `an_<especie>_<etapa>[m][v]` (m = macho cuando es distinto, v = variante `a.v===1`), 5 direcciones × 4 pasos + quieto. Perros: `pe_<raza>_<etapa>`, además sentado y dormido, con el collar teñido. `mqAnimalHoja` busca la más parecida. Pasean con `mqPasea` (posición solo en memoria); de noche no andan.
+- Jardín: `mqPlanta(o)` dice qué imagen lleva cada cosa (`f_` plantas, `o_` objetos, `a_` árboles; `mqArbolMes` elige la estación, también en el bulevar). Medidas en píxeles del juego (casilla 58), a 100 puntos por unidad: sirven igual para la pantalla del jardín.
+- Huerto: `bancal4/5/6`, `h_<cultivo>`, `h_brote`, `h_seca`, `h_semilla` y `paja` (parcela cerrada). Jardines y bancales se guardan dibujados y se repasan cada 1,2-1,5 s.
+- Las imágenes de `MQ_LUEGO` se piden cuando hacen falta, no al empezar.
+- Una especie, planta, objeto o cultivo nuevo necesita su modelo; sin él sale el dibujo de siempre (los animales sin hoja no salen).
 
 ## Falta para el estreno
-1. Con dibujo de siempre todavía: verduras del huerto, plantas de los jardines, animales y perro de la granja, puente a medio hacer, y el interior de todas las zonas.
+1. Con dibujo de siempre todavía: accesorios del perro (en el pueblo solo se ve el collar), puente a medio hacer, y el interior de todas las zonas (corral, huerto, jardín, casa, panadería, telar, biblioteca, tienda). Para el corral conviene sacar los animales al doble de tamaño.
 2. Navidad (nieve, árbol, Belén, Reyes, Chispín) y `DECO.adorna` / `sinFlores`: hoy, en temporada, los paquetes se verían con su dibujo de siempre.
 3. Lo que se construya nuevo (laboratorio, solares) necesita su pieza.
 4. Ensayo con copias de las partidas reales de las niñas.

@@ -36,7 +36,7 @@ async def main(sal, rapido, solo):
             if r['luz']: d['luz'] = r['luz']
             if r['rot']: d['rot'] = r['rot']
             J['img'][n] = d; guarda(); print(n, r['w'], r['h'], flush=True)
-        for n, k in HOJAS.items():
+        for n, k in {**HOJAS, **{x: 4 for x in I['granja']}}.items():
             if not q(n): continue
             r = await pg.evaluate('([n,p,l,k])=>andares(n,p,l,k)', [n, PPU, max(4, N // 3), k]); img(r['u']).save(f'{sal}/{n}.webp', quality=85, method=6)
             if r['m']: img(r['m']).save(f'{sal}/{n}.m.webp', quality=88, method=6)

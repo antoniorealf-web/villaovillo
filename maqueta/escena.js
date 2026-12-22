@@ -2,7 +2,7 @@
 /* =========================================================
    PUEBLO EN MAQUETA · escena (qué se dibuja y dónde)
    Mismos datos que drawVillage() (js/mundo/mundo.js): si allí cambia algo, aquí también.
-   Todavía con el dibujo de siempre: bancales y jardines, animales de la granja y lo de los paquetes de temporada.
+   Huerto, jardines y granja: campo.js. Todavía con el dibujo de siempre: lo de los paquetes de temporada.
    ========================================================= */
 const MQ_ED=new Set(['taller','tienda','ayto','panaderia','biblio','obras','casa_bellota','casa_roque']); // edificio → una imagen con su nombre
 const MQ_ANIM={huerto:0};
@@ -16,29 +16,6 @@ function mqCasa(E,b,q){ const col=q?q.color:'#a89a86', im=mqTinte('casaNina',[sh
 function mqHumo(c,x,y){ for(let k=0;k<4;k++){ const f=(tGlobal*0.16+k/4)%1; brillo(c,x+Math.sin(tGlobal*0.7+k*2+f*3)*7*f+f*16,y-f*74,7+f*17,'255,255,255',0.5*Math.sin(Math.PI*Math.min(1,f*1.15))); } }
 const MQ_CHIM={panaderia:3,casa_bellota:2.8,houseA:2.8,houseB:2.8,obras:2.9}; // ancho del modelo: de ahí sale dónde está la chimenea
 
-/* ---------- jardines y bancales (dibujo de siempre, sin su fondo) ---------- */
-function mqJardin(c,b,p){
-  if(!p||!p.jardin) return; const F=jdF(p), cw=(b.w-10)/JD.C, ch=(b.h-10)/F, cx0=b.x+5, cy0=b.y+5;
-  p.jardin.cam.forEach((k,i)=>{ if(!k) return; c.fillStyle=jdK(k)==='sh_cam_baldosa'?'#dca070':'#d2ccbf'; roundRect(c,cx0+(i%JD.C)*cw+0.5,cy0+Math.floor(i/JD.C)*ch+0.5,cw-1,ch-1,3); c.fill(); });
-  p.jardin.cel.map((o,i)=>o&&{o,i}).filter(Boolean).sort((a,z)=>Math.floor(a.i/JD.C)+jdTam(a.o.k)[1]-Math.floor(z.i/JD.C)-jdTam(z.o.k)[1]).forEach(({o,i})=>{ const [w,h]=jdTam(o.k), x=cx0+(i%JD.C+w/2)*cw, y=cy0+(Math.floor(i/JD.C)+h)*ch, es=cw/JD.cs*0.95; if(plTipo(o.k)) plDibuja(c,o,x,y,tGlobal,es,i); else jdObjeto(c,o,x,y,tGlobal,es,i); jdEncima(c,o,x,y,tGlobal,es,i); });
-}
-function mqAgua(c,b,p){ if(p!==P()||!needsWater(p)) return; const y=b.y-14+Math.sin(tGlobal*4)*4, x=b.x+b.w-6; c.fillStyle='#fffaf1'; c.beginPath(); c.arc(x,y,17,0,7); c.fill(); c.strokeStyle='#4a8fdc'; c.lineWidth=3; c.stroke(); c.fillStyle='#000'; c.font='20px serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('💧',x,y+1); }
-function mqHuerto(c,E,b){
-  const G=huGeoPueblo(b), ps=DB.profiles, x1=b.x+10, x2=b.x+b.w-10, y1=b.y+18, y2=b.y+b.h-4;
-  [0,1].forEach(k=>{ const q=ps[k]; if(!q) return; const L=G.Ws[k]*G.cs, x0=G.x[k]; pieza(c,'mqhu'+k,[x0-16,G.y0-40,x0+L+16,G.y0+L+16],500,g=>huDibujaParcela(g,q,x0,G.y0,G.cs,tGlobal)); const im=mqLetrero('letreroP',q.name,q.color); if(im) mqPieza(E,'letreroP',x0+L/2,G.y0-12,{im}); });
-  const peq=G.Ws[0]<=G.Ws[1]?0:1, xe=G.x[peq]+G.Ws[peq]*G.cs/2, ye=G.y0+G.Ws[peq]*G.cs+92; if(ye<b.y+b.h-6) mqPieza(E,'espanta',xe,ye,{s:0.85});
-  for(let x=b.x+34;x<b.x+b.w-30;x+=44){ if(Math.abs(x-G.cx)<64||Math.abs(x-xe)<40) continue; const fondo=G.y0+Math.max(...[0,1].filter(k=>x>=G.x[k]-12&&x<=G.x[k]+G.Ws[k]*G.cs+12).map(k=>G.Ws[k]*G.cs),0)+26; if(fondo<=b.y+b.h-20) mqPieza(E,'girasol',x,b.y+b.h-18,{s:0.8}); }
-  mqPieza(E,'caseta',G.cx,b.y+140); const f0=(tGlobal*0.06)%2, f=f0<1?f0:2-f0, ry=b.y+178+f*(b.h-230); E.push({y:ry,d:c=>mqGente(c,'hilo',G.cx,ry,MQ_ANIM.robot=MQ_ANIM.robot||{},{s:0.8,paso:40})});
-  mqPieza(E,'vallaH',b.x+b.w/2,y1); mqPieza(E,'vallaHL',x1,y2,{y:y2-1}); mqPieza(E,'vallaHL',x2,y2,{y:y2-1}); mqPieza(E,'vallaHF',(x1+G.cx-40)/2,y2); mqPieza(E,'vallaHF',(x2+G.cx+40)/2,y2);
-}
-function mqGranja(c,E,z){
-  const cx=z.x+z.w/2; if(!obraHecha(GJ_OBRA)){ const pl=obraPlano(GJ_OBRA), t=pl?'Granja '+Math.min(GJ_OBRA.precio,obraTotal('granja'))+' de '+GJ_OBRA.precio:'Lía tiene una idea…', im=mqLetrero('letreroG',t); if(pl) mqPieza(E,'obraSolar',cx,z.y+z.h-90); if(im) mqPieza(E,'letreroG',cx,z.y+z.h-(pl?20:40),{im}); return; }
-  mqPieza(E,'granero',cx-28,z.y+286,{s:0.94});
-  gjCorrales(z).forEach(r=>{ const q=DB.profiles[r.i], col=q?q.color:'#c9b89a', yb=r.y+r.h, g=r.i?r.x+74+(r.w-74)/2:r.x+(r.w-74)/2;
-    mqPieza(E,'vallaG',r.x+r.w/2,r.y); mqPieza(E,'vallaL',r.x,yb,{y:yb-1}); mqPieza(E,'vallaL',r.x+r.w,yb,{y:yb-1}); mqPieza(E,'vallaGF',g,yb);
-    const im=mqTinte('gallinero',[col]); if(im) mqPieza(E,'gallinero',r.i?r.x+r.w-60:r.x+60,r.y+90,{im}); mqPieza(E,'abrevadero',r.i?r.x+70:r.x+r.w-70,r.y+66);
-    if(q){ E.push({y:yb-4,d:c=>{ mqNormal(c); gjEnCorral(c,r,q); }}); const l=mqLetrero('letreroP',q.name,q.color); if(l) mqPieza(E,'letreroP',r.x+r.w/2,yb+34,{im:l}); } });
-}
 function mqGlorieta(c,E){
   const G=BV.glorieta, e=bvElegida(); if(!e){ const im=mqLetrero('letreroG','¿Qué pondremos aquí?'); if(im) mqPieza(E,'letreroG',G.x,G.y+8,{im}); return; }
   const o=GL_OPC[e]; if(!obraHecha(o.obra)){ mqPieza(E,'obraSolar',G.x,G.y-10,{s:0.85}); const im=mqLetrero('letreroG',o.n+' '+Math.min(o.precio,obraTotal(o.obra.id))+'/'+o.precio); if(im) mqPieza(E,'letreroG',G.x,G.y+44,{im}); return; }
@@ -73,7 +50,7 @@ function mqPueblo(){
   if(vis(POND.x,POND.y,260)) for(let k=0;k<3;k++){ const f=(tGlobal*0.3+k/3)%1; c.strokeStyle=`rgba(255,255,255,${0.45*(1-f)})`; c.lineWidth=2; c.beginPath(); c.ellipse(POND.x-30+k*30,POND.y+10,8+f*40,4+f*20,0,0,7); c.stroke(); }
   if(!DECO.sinFlores) pzFlores(Math.min(160,st.stars*2+10)).forEach(([x,y,i])=>{ if(vis(x,y,10)) c.drawImage(mqFlor(i),x-11,y-20,22,22); });
   const E=[], pA=DB.profiles[0], pB=DB.profiles[1], ectx={p,pA,pB,st};
-  [['A',pA],['B',pB]].forEach(([k,q])=>{ const b=B['plot'+k]; pieza(c,'mqplot'+k,[b.x-20,b.y-60,b.x+b.w+20,b.y+b.h+6],200,g=>mqJardin(g,b,q)); });
+  [['A',pA],['B',pB]].forEach(([k,q])=>{ const b=B['plot'+k]; if(!vis(b.x+b.w/2,b.y+b.h/2,b.w)) return; if(q&&q.jardin) pieza(c,'mqplot'+k,[b.x-20,b.y-60,b.x+b.w+20,b.y+b.h+6],1500,g=>mqJardin(g,q,b.x+5,b.y+5,(b.w-10)/JD.C,(b.h-10)/jdF(q))); if(q) E.push({y:b.y+b.h,d:c=>{ mqNormal(c); mqAgua(c,b,q); }}); });
   MQ_FIJO.forEach(([n,x,y,s])=>mqPieza(E,n,x,y,{s}));
   const zl=zona('lab'); if(!zonaAbierta('lab')&&vis(zl.x+zl.w/2,zl.y+zl.h/2,zl.w)){ mqPieza(E,'obraSolar',zl.x+zl.w/2,zl.y+zl.h/2+10); const im=mqLetrero('letreroG','Laboratorio · muy pronto'); if(im) mqPieza(E,'letreroG',zl.x+zl.w/2,zl.y+zl.h/2+80,{im}); }
   const R=AMP.zonas.reservado; let l=mqLetrero('letrero','Pradera libre'); if(l) mqPieza(E,'letrero',R.x+R.w/2,R.y+R.h-20,{im:l}); l=mqLetrero('letreroG','Bulevar de Villaovillo'); if(l) mqPieza(E,'letreroG',BV.glorieta.x-215,BV.y-88,{im:l});
@@ -86,7 +63,7 @@ function mqPueblo(){
     else if(id==='tend'){ mqPieza(E,'tend',x,y); if(vis(x,y,200)) E.push({y:y+0.1,d:c=>{ mqNormal(c); mqTelas(c,b,p); }}); }
     else if(id==='almendro') mqPieza(E,'almendro_'+almEstacion(),x,y);
     else if(id==='huertoVivo'){ if(vis(x,b.y+b.h/2,b.w)) mqHuerto(c,E,b); } else if(id==='granja'){ if(vis(x,b.y+b.h/2,b.w)) mqGranja(c,E,b); } else if(id==='glorieta'){ if(vis(BV.glorieta.x,BV.glorieta.y,300)) mqGlorieta(c,E); }
-    else if(id.startsWith('bv_')){ const a=bvArbolesCache().find(q=>q.h===id.slice(3)); if(a&&vis(b.x,b.y,220)){ const et=plEtapa({k:a.k,rg:a.rg,g:0,need:0}), t=PL_ARB[jdK(a.k)], i=et?et.i:3; mqPieza(E,i<2?'a_brote':'a_'+t,b.x,b.y-4,{s:[0.8,1,0.42,0.6,0.72,0.82][i]}); E.push({y:b.y+30,d:c=>{ mqNormal(c); c.font="700 13px 'Baloo 2',sans-serif"; const w=c.measureText(a.quien).width+14; c.fillStyle='#fff3d6'; roundRect(c,b.x-w/2,b.y+10,w,18,6); c.fill(); c.fillStyle=a.color||'#5a3d22'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(a.quien,b.x,b.y+20); }}); } }
+    else if(id.startsWith('bv_')){ const a=bvArbolesCache().find(q=>q.h===id.slice(3)); if(a&&vis(b.x,b.y,220)){ const et=plEtapa({k:a.k,rg:a.rg,g:0,need:0}), t=PL_ARB[jdK(a.k)], i=et?et.i:3; mqPieza(E,i<2?'a_brote':mqArbolMes(t),b.x,b.y-4,{s:[0.8,1,0.42,0.6,0.72,0.82][i]}); E.push({y:b.y+30,d:c=>{ mqNormal(c); c.font="700 13px 'Baloo 2',sans-serif"; const w=c.measureText(a.quien).width+14; c.fillStyle='#fff3d6'; roundRect(c,b.x-w/2,b.y+10,w,18,6); c.fill(); c.fillStyle=a.color||'#5a3d22'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(a.quien,b.x,b.y+20); }}); } }
     else if(e.ve?e.ve(b):vis(x,b.y+b.h/2,b.w)) E.push({y,d:c=>{ mqNormal(c); pieza(c,'ed:'+id,e.caja?e.caja(b):[b.x-50,b.y-80,b.x+b.w+50,b.y+b.h+40],e.ritmo||90,g=>e.dibuja(g,b,ectx)); }}); // de otros paquetes: su dibujo de siempre
     const w=MQ_CHIM[id]; if(w&&(id[0]!=='h'||(id==='houseA'?pA:pB))) E.push({y:y+0.2,d:c=>{ mqNormal(c); mqHumo(c,x+w*0.29*MQ_U,y-3.42*MQ_U); }}); });
   [['A',pA],['B',pB]].forEach(([k,q])=>{ const [x,y]=buzonPos(k), ll=!!q&&mailCountOf(q)>0, n='buzon'+(ll?1:0), im=mqTinte(n,Array(3).fill(q?q.color:'#a89a86')); if(im) mqPieza(E,n,x,y,{im}); if(ll&&vis(x,y,120)) E.push({y:y+0.1,d:c=>{ mqNormal(c); mqAviso(c,x+20,y-98+Math.sin(tGlobal*3)*3,'!'); }}); });
@@ -96,10 +73,10 @@ function mqPueblo(){
   if(hecho) mqPieza(E,'baranda',1916,828,{y:858}); mqPieza(E,'barandaB',1920,BV.y,{y:BV.y+84});
   for(let d=0;d<3;d++){ const a=tGlobal*0.25+d*2.1, x=POND.x+Math.cos(a)*(POND.rx-50), y=POND.y+Math.sin(a)*(POND.ry-30); if(vis(x,y)) E.push({y,d:c=>mqPon(c,MQ.im.get('pato'),MQ.J.img.pato.a,x,y+Math.sin(tGlobal*2+d),{fl:Math.sin(a)>0,s:0.9})}); }
   npcs.forEach(n=>{ if(vis(n.x,n.y,110)) E.push({y:n.y,d:c=>mqVecino(c,n)}); });
-  DECO.ent.forEach((e,i)=>{ if(vis(e.x,e.y,e.m||200)) E.push({y:e.y,d:c=>{ mqNormal(c); if(e.caja) pieza(c,'ent:'+(e.id||i),e.caja,e.ritmo||90,g=>e.d(g)); else e.d(c); }}); });
+  DECO.ent.forEach((e,i)=>{ if(vis(e.x,e.y,e.m||200)) E.push({y:e.y,d:c=>{ mqNormal(c); if(mqEsPaseo(e)) mqPerro(c,p,gjPerro(p),e.x,e.y,MQ_ANIM.paseo=MQ_ANIM.paseo||{},PV.pose==='tumbado',1); else if(e.caja) pieza(c,'ent:'+(e.id||i),e.caja,e.ritmo||90,g=>e.d(g)); else e.d(c); }}); });
   E.push({y:player.y,d:c=>{ mqNormal(c); mqJugadora(c); }});
   // sombras (en el suelo, antes que nada) y todo lo demás por orden
-  MQ.som.forEach(([n,x,y,s])=>{ const im=MQ.im.get(n+'.s'); if(im) mqPon(c,im,MQ.J.img[n].s,x,y,{s,plano:1}); });
+  MQ.som.forEach(([n,x,y,s])=>{ const im=mqIm(n+'.s'); if(im) mqPon(c,im,MQ.J.img[n].s,x,y,{s,plano:1}); });
   E.sort((a,b)=>a.y-b.y).forEach(e=>{ try{ if(e.d){ mqNormal(c); e.d(c); } else mqPinta(c,e); }catch(err){ apuntaFallo(err,'maqueta:dibujo'); } }); MQ.dib=E.length; mqNormal(c);
   if(st.lv>=3&&!DECO.sinBanderines&&vis(1200,620,200)) mqBanderines(c);
   if(NIGHTN<0.5&&!DECO.sinMariposas) butterflies.forEach(b=>{ if(vis(b.x,b.y,20)) mqMariposa(c,b); });
@@ -108,13 +85,13 @@ function mqPueblo(){
 }
 /* ---------- noche: como drawNight() (js/mundo/noche.js), con las luces de la maqueta ---------- */
 function mqNoche(c,st){
-  const n=NIGHTN; $('#scr-village').classList.toggle('night',n>0.5); if(n<=0) return; const W=Math.ceil(MQ.W/2), H=Math.ceil(MQ.H/2), k=MQ.k;
-  if(!NOC) NOC=document.createElement('canvas'); if(NOC.width!==W||NOC.height!==H){ NOC.width=W; NOC.height=H; } const o=NOC.getContext('2d'); o.setTransform(1,0,0,1,0,0); o.globalCompositeOperation='source-over'; o.clearRect(0,0,W,H); o.fillStyle=`rgba(14,24,70,${0.62*n})`; o.fillRect(0,0,W,H); o.setTransform(k/2,0,0,k/2,-MQ.cx/2,-MQ.cy/2); o.globalCompositeOperation='destination-out';
+  const n=NIGHTN; $('#scr-village').classList.toggle('night',n>0.5); if(n<=0) return; const W=Math.ceil(MQ.W/3), H=Math.ceil(MQ.H/3), k=MQ.k;
+  if(!NOC) NOC=document.createElement('canvas'); if(NOC.width!==W||NOC.height!==H){ NOC.width=W; NOC.height=H; } const o=NOC.getContext('2d'); o.setTransform(1,0,0,1,0,0); o.globalCompositeOperation='source-over'; o.clearRect(0,0,W,H); o.fillStyle=`rgba(14,24,70,${0.62*n})`; o.fillRect(0,0,W,H); o.setTransform(k/3,0,0,k/3,-MQ.cx/3,-MQ.cy/3); o.globalCompositeOperation='destination-out';
   const L=[]; if(st.lv>=2) LAMPS.concat(AMP.farolas).forEach(([x,y])=>{ L.push([x,y-108,64,0.95,1.5]); L.push([x,y-20,150,0.8,0.7]); });
   MQ.luces.forEach(([x,y,r])=>{ if(r===30&&st.lv>=2) { L.push([x,y,r*1.7,0.95,1.1]); } else L.push([x,y,r*1.7,0.95,1.1]); });
   edificiosActivos().filter(e=>e.luz).forEach(e=>{ const b=edRect(e); if(b&&b.door) L.push([b.door[0],b.door[1]-14,84,0.6,0.5]); });
   L.push([player.x,player.y-46,115,0.62,0]); L.push([B.plaza.x,B.plaza.y,110,0.45,0.25]); L.push([POND.x,POND.y,150,0.3,0]); npcs.forEach(q=>L.push([q.x,q.y-40,56,0.4,0])); (DECO.luz||[]).forEach(l=>L.push(l));
-  const V=L.filter(([x,y,r])=>vis(x,y,r)); V.forEach(([x,y,r,a])=>brillo(o,x,y,r,'0,0,0',a)); c.setTransform(1,0,0,1,0,0); c.drawImage(NOC,0,0,W*2,H*2); mqNormal(c); c.save(); c.globalCompositeOperation='lighter';
+  const V=L.filter(([x,y,r])=>vis(x,y,r)); V.forEach(([x,y,r,a])=>brillo(o,x,y,r,'0,0,0',a)); c.setTransform(1,0,0,1,0,0); c.drawImage(NOC,0,0,W*3,H*3); mqNormal(c); c.save(); c.globalCompositeOperation='lighter';
   V.forEach(([x,y,r,a,w])=>{ if(w) brillo(c,x,y,r*0.85,'255,186,88',0.26*w*n); });
   for(let i=0;i<26;i++){ const b=BUSHES[i%BUSHES.length], x=b[0]+Math.sin(tGlobal*0.5+i*1.7)*60, y=b[1]-30+Math.cos(tGlobal*0.7+i)*30, a=(Math.sin(tGlobal*2.3+i*2.1)+1)/2*n; if(vis(x,y,10)) brillo(c,x,y,10,'255,240,140',0.9*a); } c.restore();
 }

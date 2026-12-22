@@ -9,7 +9,7 @@
     try{ // animales, jardín y bancales
       const an=[['vaca','h'],['oveja','h'],['gallina','h'],['pato','m']], an2=[['burro','m'],['conejo','h'],['cerdo','h'],['gallina','m']];
       DB.profiles.forEach((p,i)=>{ const G=gcIni(p); (i?an2:an).forEach(([k,s],j)=>G.an.push({id:'m'+i+j,k,s,n:k,v:j%2,dc:60,pts:50,ult:today(),desde:today(),comp:1}));
-        const J=p.jardin, F=jdF(p); [['pl_🌳',70],['L1',60],['pl_🌷',4],['pl_🌻',4],['pl_🌹',4],['pl_🌷',4],['L3',50]].forEach(([k,rg],j)=>{ if(jdPonCerca) jdPonCerca(p,{k,rg,g:4,need:4},[1,1,4,4,4,2,5][j],[2,8,3,6,9,12,14][j]%JD.C); });
+        G.perro={n:'Lana',s:'h',raza:i?'corgi':'collie',dc:30,pts:60,ult:today()}; [['pl_🌳',70],['L1',60],['pl_🌷',4],['pl_🌻',4],['pl_🌹',4],['pl_🌷',4],['L3',50],['sh_noria',0],['sh_tiovivo',0],['sh_banco',0],['sh_fuente',0],['sh_seta',0],['pl_lavanda',4],['pl_dalia',4],['pl_nomeolvides',4],['pl_🌵',6]].forEach(([k,rg],j)=>{ if(jdPonCerca) jdPonCerca(p,k.startsWith('sh_')?{k}:{k,rg,g:4,need:4},[1,1,4,4,4,2,5,2,6,3,7,5,7,7,6,3][j],[2,8,3,6,9,12,1,12,12,5,2,7,8,10,9,10][j]%JD.C); });
         const H=huIni(p), cs=Object.keys(HU_CULT); H.cel.forEach((x,j)=>{ if(j%7!==3) H.cel[j]={c:cs[(j%H.W+i)%cs.length],ag:j<H.W*2?6:1,ur:'2027-02-09'}; }); });
     }catch(e){ console.error('muestra: '+e.message); }
     DB.cur=0; DB.dayMode='dia'; saveQuiet();

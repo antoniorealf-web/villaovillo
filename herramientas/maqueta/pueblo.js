@@ -1,5 +1,5 @@
 /* Lista de imágenes del pueblo: nombre → modelo. Opciones: ran (colores que se tiñen en la tablet), sombra (imagen de sombra aparte, para lo que no está siempre) */
-import * as M from './modelos.js'; import * as E from './edificios.js'; import * as N from './vecinos.js';
+import * as M from './modelos.js'; import * as E from './edificios.js'; import * as N from './vecinos.js'; import { PLANTAS } from './plantas.js'; import { GRANJA } from './animales.js';
 const S = { sombra: 1 };
 export const PIEZAS = {
   taller: [E.telar], tienda: [E.tienda], ayto: [E.ayto],
@@ -18,4 +18,5 @@ export const PIEZAS = {
   a_frondoso: [() => M.arbol(null, 71), S], a_pino: [() => M.pino(31), S], a_palmera: [() => E.arbolDe(['#4f9c49', '#62b356', '#74c564'], 0, 3, 'palmera'), S], a_naranjo: [() => M.arbol('#ff9d3a', 13), S], a_limonero: [() => M.arbol('#ffe14a', 19), S], a_cerezo: [() => E.arbolDe(['#ee9fbd', '#ffd5e4', '#fbc0d5', '#fff0f5'], 0, 23), S], a_arcoiris: [() => E.arbolDe(['#ff8a80', '#ffd24a', '#8bd572', '#6fc3ff', '#b592f5', '#ff9ec0'], 0, 27), S], a_olivo: [() => E.arbolDe(['#7f9a72', '#9fb58e', '#b3c6a2', '#8ba57d'], { c: '#4a5a3a', r: .05, n: 18 }, 33, 'olivo'), S], a_jacaranda: [() => E.arbolDe(['#8a63c9', '#b592f5', '#a57fe0', '#cdb4fa'], 0, 37), S], a_magnolio: [() => E.arbolDe(['#2f7a4a', '#3f9450', '#4aa35a', '#3a8a4e'], { c: '#ffffff', flor: 1, n: 11 }, 41), S], a_brote: [E.brote, S],
   baranda: [() => E.puente('frente')], barandaB: [() => E.puenteBulevar('frente')], pato: [E.pato]
 };
-export { M, E, N };
+Object.assign(PIEZAS, PLANTAS); // huerto, jardín y árboles según el mes
+export { M, E, N, GRANJA };

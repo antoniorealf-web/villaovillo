@@ -15,15 +15,17 @@ function mqPide(n){ // pide una imagen una sola vez; si falla la wifi, se vuelve
   if(MQ.im.has(n)) return Promise.resolve(MQ.im.get(n)); if(MQ.pide.has(n)) return MQ.pide.get(n);
   const p=(async()=>{ const r=await fetch(MQ.dir+n+'.webp?v='+(MQ.J.v||1)); if(!r.ok) throw new Error('falta la imagen '+n); let b=await createImageBitmap(await r.blob());
     if(/^suelo-\d/.test(n)){ const k0=MQ.k, e=MQ_U/100*k0, v=b; b=await createImageBitmap(v,{resizeWidth:Math.ceil(v.width*e),resizeHeight:Math.ceil(v.height*e),resizeQuality:'high'}); v.close(); b._k=k0; } // las baldosas, ya a la medida de esta pantalla: se copian tal cual, que es lo más rápido
-    MQ.im.set(n,b); MQ.pide.delete(n); return b; })();
+    MQ.im.set(n,b); MQ.pide.delete(n); if(/^(f_|o_|h_|a_|bancal|paja)/.test(n)) pzRefresca(); /* jardines y bancales, que se guardan dibujados */ return b; })();
   MQ.pide.set(n,p); p.catch(()=>setTimeout(()=>MQ.pide.delete(n),4000)); return p;
 }
+function mqIm(n){ const b=MQ.im.get(n); if(!b) mqPide(n).catch(()=>{}); return b; } // la imagen, o la pide y ya saldrá
+const MQ_LUEGO=/^(f_|o_|h_|a_|an_|pe_|bancal|paja|nina_)/; // no se cargan al empezar: cada partida usa solo unas pocas
 function mqEstilo(p){ const s=lookOf(p).style; return ['coletas','melena','mono','corto'].includes(s)?s:'coletas'; }
 async function mqCarga(){
   try{
     MQ.J=await (await fetch(MQ.dir+'mapa.json?v='+Date.now())).json(); const J=MQ.J, l=['suelo-mini'];
-    for(const n in J.img){ if(n.startsWith('almendro_')&&n!=='almendro_'+almEstacion()) continue; l.push(n); if(J.img[n].m) l.push(n+'.m'); if(J.img[n].s) l.push(n+'.s'); }
-    for(const n in J.hoja) if(!n.startsWith('nina_')) l.push(n);
+    for(const n in J.img){ if(MQ_LUEGO.test(n)) continue; if(n.startsWith('almendro_')&&n!=='almendro_'+almEstacion()) continue; l.push(n); if(J.img[n].m) l.push(n+'.m'); if(J.img[n].s) l.push(n+'.s'); }
+    for(const n in J.hoja) if(!MQ_LUEGO.test(n)) l.push(n);
     DB.profiles.filter(Boolean).forEach(p=>{ const n='nina_'+mqEstilo(p); if(!l.includes(n)) l.push(n,n+'.m'); });
     let k=0; await Promise.all(l.map(n=>mqPide(n).then(()=>{ MQ.av=++k/l.length; }))); await document.fonts.load("700 30px 'Baloo 2'");
     MQ.lista=true;
@@ -32,7 +34,7 @@ async function mqCarga(){
 /* ---------- teñir: imagen en gris claro × color de cada parte (rojo, verde y azul de la máscara) ---------- */
 function mqTinte(n,cols,texto){
   const id=n+'|'+cols.join()+'|'+(texto||''); let v=MQ.tin.get(id); if(v) return v;
-  const u=MQ.im.get(n), m=MQ.im.get(n+'.m'); if(!u||!m){ mqPide(n); mqPide(n+'.m'); return null; }
+  const u=MQ.im.get(n), m=MQ.im.get(n+'.m'); if(!u||!m){ mqIm(n); mqIm(n+'.m'); return null; }
   v=document.createElement('canvas'); v.width=u.width; v.height=u.height; const g=v.getContext('2d',{willReadFrequently:true}); g.drawImage(m,0,0); const M=g.getImageData(0,0,v.width,v.height).data; g.clearRect(0,0,v.width,v.height); g.drawImage(u,0,0);
   const I=g.getImageData(0,0,v.width,v.height), D=I.data, C=cols.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255)), [A,B,E]=[C[0]||[1,1,1],C[1]||[1,1,1],C[2]||[1,1,1]];
   for(let i=0;i<D.length;i+=4){ if(!D[i+3]) continue; const a=M[i]/255, b=M[i+1]/255, e=M[i+2]/255, s=a+b+e; if(s<0.02) continue; const r=s>1?1/s:1, o=Math.max(0,1-s);
@@ -56,7 +58,7 @@ function mqPon(c,im,a,x,y,o,sx,sy){
 }
 function mqVe(a,x,y,s,m){ const e=MQ_U/100*(s||1); m=m||20; return x-a[0]*e<cam.x+viewW+m&&x+(a[2]-a[0])*e>cam.x-m&&y-a[1]*e<cam.y+viewH+m&&y+(a[3]-a[1])*e>cam.y-m; }
 /* apunta una pieza en la lista del fotograma: sombra aparte, orden por la base (y) y luces de noche */
-function mqPieza(E,n,x,y,o){ const a=MQ.J.img[n]; if(!a) return; const s=o&&o.s||1; if(!mqVe(a.a,x,y,s,60)) return; const im=o&&o.im||MQ.im.get(n); if(!im) return; if(a.s) MQ.som.push([n,x,y,s]);
+function mqPieza(E,n,x,y,o){ const a=MQ.J.img[n]; if(!a) return; const s=o&&o.s||1; if(!mqVe(a.a,x,y,s,60)) return; const im=o&&o.im||mqIm(n); if(!im) return; if(a.s) MQ.som.push([n,x,y,s]);
   const e={y:o&&o.y!=null?o.y:y,x,by:y,n,im,a:a.a,s,o,p:a}; E.push(e); return e; }
 function mqPinta(c,e){ let al=1; const alto=e.a[1]*MQ_U/100*e.s; if(alto>80&&player.y<e.y-6&&player.y>e.by-alto+14){ const an=e.a[2]*MQ_U/200*e.s, cx=e.x+(e.a[2]/2-e.a[0])*MQ_U/100*e.s; if(Math.abs(player.x-cx)<an-10) al=0.45; } // se ve a la niña detrás
   e.tr=e.tr||0; mqPon(c,e.im,e.a,e.x,e.by,{s:e.s,al,fl:e.o&&e.o.fl});
@@ -74,9 +76,9 @@ c.setTransform(1,0,0,1,0,0); c.drawImage(im,Math.round(i*T*MQ.k)-MQ.cx,Math.roun
 }
 /* ---------- gente: hoja con 5 direcciones (la izquierda, en espejo) y los pasos ---------- */
 function mqGente(c,n,x,y,q,o){
-  const h=MQ.J.hoja[n], im=o&&o.im||MQ.im.get(n); if(!h||!im) return; const t=tGlobal; q.mq=q.mq||{x,y,a:0,f:0,st:9,t}; const m=q.mq, dt=Math.min(0.1,Math.max(0,t-m.t)); m.t=t;
+  const h=MQ.J.hoja[n], im=o&&o.im||mqIm(n); if(!h||!im) return; const t=tGlobal; q.mq=q.mq||{x,y,a:0,f:0,st:9,t}; const m=q.mq, dt=Math.min(0.1,Math.max(0,t-m.t)); m.t=t;
   const dx=x-m.x, dy=y-m.y, d=Math.hypot(dx,dy); m.x=x; m.y=y; if(d>0.15&&d<60){ m.f+=d/(o&&o.paso||58); m.st=0; const a=Math.atan2(dx,dy/MQ.J.SE); let da=a-m.a; da=Math.atan2(Math.sin(da),Math.cos(da)); m.a+=da*Math.min(1,dt*14); } else { m.st+=dt; if(m.st>0.7){ const b=Math.abs(m.a)>0.9?Math.sign(m.a)*0.5:m.a*0.5; m.a+=(b-m.a)*Math.min(1,dt*5); } }
-  const r=Math.min(4,Math.round(Math.abs(Math.atan2(Math.sin(m.a),Math.cos(m.a)))/0.785)), izq=Math.sin(m.a)<0, anda=m.st<0.12, k=anda?Math.floor(((m.f%1)+1)%1*h.p):o&&o.cerr?h.p+1:h.p, s=o&&o.s||1, w=34*s, hop=o&&o.hop||0;
+  const r=Math.min(4,Math.round(Math.abs(Math.atan2(Math.sin(m.a),Math.cos(m.a)))/0.785)), izq=Math.sin(m.a)<0, anda=m.st<0.12, k=anda?Math.floor(((m.f%1)+1)%1*h.p):o&&o.cerr?h.p+1:h.p, s=o&&o.s||1, w=(o&&o.som||34)*s, hop=o&&o.hop||0;
   c.globalAlpha=0.26*(1-Math.min(0.5,hop/20)); c.fillStyle='#1c3422'; c.beginPath(); c.ellipse(x+5*s,y-3*s,w*0.62,w*0.27,-0.12,0,7); c.fill(); c.globalAlpha=1;
   mqPon(c,im,h.a,x,y-hop,{s,fl:izq&&r>0&&r<4,yy:anda?1:1+Math.sin(t*2.2+x*0.1)*0.006},k*h.a[2],r*h.a[3]); mqNormal(c);
 }
