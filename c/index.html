@@ -328,10 +328,11 @@
 <script src="js/nucleo/catalogo.js?v=20261222-180818"></script>
 <script src="js/inicio.js?v=20261222-180818"></script>
 
-<script src="maqueta/motor.js?v=1222220652"></script>
-<script src="maqueta/escena.js?v=1222220652"></script>
-<script src="maqueta/campo.js?v=1222220652"></script>
-<script src="maqueta/enchufa.js?v=1222220652"></script>
+<script src="maqueta/motor.js?v=1222232023"></script>
+<script src="maqueta/escena.js?v=1222232023"></script>
+<script src="maqueta/campo.js?v=1222232023"></script>
+<script src="maqueta/dentro.js?v=1222232023"></script>
+<script src="maqueta/enchufa.js?v=1222232023"></script>
 <script>
 /* Pueblo de muestra: dos partidas inventadas con casi todo construido, y los botones para mirarlo. */
 {
@@ -349,13 +350,17 @@
     }catch(e){ console.error('muestra: '+e.message); }
     DB.cur=0; DB.dayMode='dia'; saveQuiet();
   }
+  try{ // corral completo para verlo todo por dentro (solo en esta muestra)
+    DB.profiles.forEach((p,i)=>{ const G=gcIni(p); if(G.muestra2) return; G.muestra2=1; G.vista=today(); for(const k in GJ_INST) p.obras.a[GJ_INST[k].id]=GJ_INST[k].p; G.logros={espanta:1,cartel:1,nido:1,veleta:1,campana:1,estatua:1}; if(G.perro) G.perro.acc=i?{t:['panC','flor'],cuello:'panC',cabeza:'flor'}:{t:['panR','lana','manta'],cuello:'panR',cabeza:'lana'}; });
+    const o=DB.profiles[0].jardin.cel.find(o=>o&&plTipo(o.k)==='arbol'); if(o&&!(o.en&&o.en.some(Boolean))) o.en=['sh_columpio','sh_farolillo']; saveQuiet();
+  }catch(e){ console.error('muestra: '+e.message); }
   const d=document.createElement('div'); d.id='mqbar'; d.innerHTML='<button data-a="abre">🎛️</button><span></span>';
   const st=document.createElement('style'); st.textContent=`#mqbar{position:fixed;left:10px;bottom:74px;z-index:60;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 20px);font:700 15px 'Baloo 2',sans-serif;align-items:center}#mqbar span{display:none;gap:6px;flex-wrap:wrap;align-items:center;background:rgba(255,250,241,.94);border-radius:18px;padding:6px 8px}#mqbar.on span{display:flex}
 #mqbar button{font:inherit;min-height:44px;min-width:44px;padding:4px 12px;border:0;border-radius:14px;background:#fff3d6;color:#5a3d22}#mqbar button.sel{background:#5a3d22;color:#fff}#mqbar b{padding:0 8px}`; document.head.append(st); document.body.append(d);
   const sp=d.querySelector('span'), va=(x,y)=>{ player.x=player.tx=x; player.y=player.ty=y; player.path=[]; player.act=null; cam.ok=false; if(curScreen!=='village') show('village'); };
   const B=[['Berta',()=>{ DB.cur=0; setupNPCs(); updateHUD(); },()=>DB.cur===0],['Cintia',()=>{ DB.cur=1; setupNPCs(); updateHUD(); },()=>DB.cur===1],['☀️',()=>{ DB.dayMode='dia'; },()=>DB.dayMode==='dia'],['🌙',()=>{ DB.dayMode='noche'; },()=>DB.dayMode==='noche'],
     ...Object.keys(MQ_HONDO).map(k=>['Prof. '+MQ_HONDO[k][1].toLowerCase().replace('sin efecto','no'),()=>{ DB.hondo=k; },()=>mqHondo()===k]),
-    ['Plaza',()=>va(1200,940)],['Casas',()=>va(540,900)],['Bulevar',()=>va(1330,1950)],['Granja',()=>va(1330,-44)],['Huerto',()=>va(2480,810)],['Almendro',()=>va(2100,1110)]];
+    ['Plaza',()=>va(1200,940)],['Casas',()=>va(540,900)],['Bulevar',()=>va(1330,1950)],['Granja',()=>va(1330,-44)],['Huerto',()=>va(2480,810)],['Almendro',()=>va(2100,1110)],['🏡 Jardín',()=>{ houseView='garden'; openHouse(DB.cur); }],['🐄 Corral',()=>openCorral(P())],['🥕 Huerto',()=>openHuerto()],['🐑 Pastoreo',()=>{ const R=RB_TEMAS.pastoreo.genera({modo:'girar',nivel:4},'m'+Date.now()); R.perro={raza:DB.cur?'corgi':'collie',e:2,collar:P().color,n:'Lana',acc:gjPerroAcc(gjPerro(P()))}; openRobot(R,{catalog:true,volver:()=>show('village')}); }]];
   B.forEach(([t,f,s])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{ f(); nightCache.t=0; saveQuiet(); pinta(); }; b._s=s; sp.append(b); }); const fps=document.createElement('b'); sp.append(fps);
   const pinta=()=>sp.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',!!(b._s&&b._s()))); pinta(); d.firstChild.onclick=()=>d.classList.toggle('on');
   let n=0,t0=performance.now(); const cuenta=t=>{ n++; if(t-t0>1000){ fps.textContent=Math.round(n*1000/(t-t0))+' img/s'; n=0; t0=t; } requestAnimationFrame(cuenta); }; requestAnimationFrame(cuenta);

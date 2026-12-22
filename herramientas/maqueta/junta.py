@@ -13,5 +13,16 @@ for j in range(6):
     f=f'{o}/suelo-{i}-{j}.webp'
     if os.path.exists(f): C.paste(Image.open(f),(i*800,j*800))
 C.resize((S['w']//8,S['h']//8),1).save(o+'/suelo-mini.webp',quality=70)
+# retratos: cada animal del corral, parado y de medio lado, todos en una sola imagen
+G=[]
+for n,h in J['hoja'].items():
+  if n.startswith('gn_'):
+    a=h['a']; q=Image.open(f'{o}/{n}.webp').convert('RGBA').crop((4*a[2],a[3],5*a[2],2*a[3])); G.append((n,q.crop(q.getbbox())))
+if G:
+  G.sort(key=lambda g:-g[1].height); M=Image.new('RGBA',(1400,2400)); x=y=al=0; J['mini']={}
+  for n,q in G:
+    if x+q.width>1400: x=0; y+=al+2; al=0
+    M.paste(q,(x,y)); J['mini'][n]=[x,y,q.width,q.height]; x+=q.width+2; al=max(al,q.height)
+  M.crop((0,0,1400,y+al)).save(o+'/mini.webp',quality=84,method=6)
 import time; J['v']=int(time.time()); json.dump(J,open(o+'/mapa.json','w'),separators=(',',':'))
 print(sum(os.path.getsize(f) for f in glob.glob(o+'/*'))/1e6,'MB',len(os.listdir(o)))

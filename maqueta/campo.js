@@ -13,7 +13,7 @@ const MQ_TALLA=[0,0,0.36,0.55,0.66,0.76]; // tamaño del árbol del jardín en c
 function mqPlanta(o){ const t=plTipo(o.k), k=jdK(o.k); if(!t){ const n='o_'+k.replace(/^sh_/,''); return MQ.J.img[n]?[n,1]:null; } const i=plEtapa(o).i;
   if(t==='arbol') return i===0?['f_semilla',1.2]:i===1?['f_brote',1.7]:[mqArbolMes(PL_ARB[k]),MQ_TALLA[i]]; if(k==='pl_🪴') return ['f_maceta_'+i,1]; if(i===0) return ['f_semilla',1]; if(t==='cactus') return ['f_cactus_'+i,1]; if(i===1) return ['f_brote',1];
   const f=MQ_FLOR[k]||(MQ.J.img['f_'+k.slice(3)]?k.slice(3):'margarita'); return ['f_'+f+(i===2?'_c':''),1]; }
-function mqCosa(c,n,x,y,s,fl){ const im=mqIm(n), a=MQ.J.img[n].a, e=s*0.68; if(!im) return; c.save(); c.translate(x,y); if(fl) c.scale(-1,1); c.drawImage(im,-a[0]*e,-a[1]*e,a[2]*e,a[3]*e); c.restore(); }
+function mqCosa(c,n,x,y,s,fl){ const im=mqIm(n), a=MQ.J.img[n].a, e=s*MQ_U/(MQ.J.img[n].q||100); if(!im) return; c.save(); c.translate(x,y); if(fl) c.scale(-1,1); c.drawImage(im,-a[0]*e,-a[1]*e,a[2]*e,a[3]*e); c.restore(); }
 function mqManchita(c,x,y,w){ c.fillStyle='rgba(28,52,34,.24)'; c.beginPath(); c.ellipse(x+w*0.22,y-w*0.06,w,w*0.42,-0.1,0,7); c.fill(); }
 function mqJardin(c,p,x0,y0,cw,ch){ // x0,y0 = esquina de la primera casilla
   if(!p||!p.jardin) return; const es=cw/JD.cs*0.95; c.imageSmoothingQuality='high';
@@ -53,7 +53,7 @@ function mqAnimales(E,r,q){
   const noche=NIGHTN>0.55; gcLee(q).an.slice(0,8).forEach(a=>{ const n=mqAnimalHoja(a); if(!n) return; const s=mqPasea(a.id,r,GJ_ESP[a.k].tam==='g'?17:23,noche), h=MQ.J.hoja[n], z=GJ_ESP[a.k].tam==='g'?0.8:0.92; if(mqIm(n)) E.push({y:s.y,d:c=>mqGente(c,n,s.x,s.y,s,{s:z,paso:h.a[3]*0.34*z,som:h.a[2]*0.17})}); });
   const d=gjPerro(q); if(!d||typeof gjPaseoConmigo==='function'&&gjPaseoConmigo(q)) return; const s=noche?Object.assign(MQ_ANIM['pe'+q.id]||(MQ_ANIM['pe'+q.id]={t:tGlobal,w:1}),{x:r.x+r.w*0.24,y:r.y+r.h*0.86,tx:r.x+r.w*0.24,ty:r.y+r.h*0.86}):mqPasea('pe'+q.id,r,52,false);
   E.push({y:s.y,d:c=>mqPerro(c,q,d,s.x,s.y,s,noche)}); }
-function mqPerro(c,q,d,x,y,s,duerme,z){ const n='pe_'+d.raza+'_'+gjPerroEtapa(d); if(!MQ.J.hoja[n]) return; const im=mqTinte(n,[q.color]); if(im) mqGente(c,n,x,y,s,{im,s:z||0.85,paso:34,som:20,cerr:duerme}); }
+function mqPerro(c,q,d,x,y,s,duerme,z){ const n='pe_'+d.raza+'_'+gjPerroEtapa(d); if(!MQ.J.hoja[n]) return; const im=mqTinte(n,[q.color]), A=typeof gjPerroAcc==='function'&&gjPerroAcc(d)||{}, e=gjPerroEtapa(d); if(im) mqGente(c,n,x,y,s,{im,capas:['lomo','cuello','cabeza'].filter(k=>A[k]).map(k=>`pa_${A[k]}_${d.raza}_${e}`),s:z||0.85,paso:34,som:20,cerr:duerme}); }
 /* el perro que pasea con la niña (paquetes/granja-perro-paseo.js calcula dónde va) */
 function mqEsPaseo(e){ return typeof PV!=='undefined'&&e.m===160&&e.x===PV.x&&e.y===PV.y&&!!gjPerro(P()); }
 function mqGranja(c,E,z){

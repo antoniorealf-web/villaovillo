@@ -11,7 +11,7 @@
     vScale=r.height/800; if(r.width/vScale<800) vScale=r.width/800; vScale=Math.max(0.45,Math.min(1.5,vScale)); viewW=r.width/vScale; viewH=r.height/vScale; fijaMundo(); cam.ok=false; };
   drawVillage=function(){
     if(MQ.falla||!ampActivo()) return antes.dibuja(); // sin imágenes o sin la otra orilla: el pueblo de siempre
-    if(MQ.lista) return mqPueblo();
+    if(MQ.lista){ mdSuelta(); return mqPueblo(); }
     const c=vctx, W=vcanvas.width, H=vcanvas.height, k=vDpr; c.setTransform(1,0,0,1,0,0); c.fillStyle='#9ccf70'; c.fillRect(0,0,W,H); c.fillStyle='#fffaf1'; c.textAlign='center'; c.textBaseline='middle'; c.font=`800 ${26*k}px 'Baloo 2',sans-serif`; c.fillText('Preparando el pueblo…',W/2,H/2-26*k); c.fillStyle='rgba(255,255,255,.4)'; roundRect(c,W/2-130*k,H/2,260*k,18*k,9*k); c.fill(); c.fillStyle='#fffaf1'; roundRect(c,W/2-130*k,H/2,Math.max(18,260*MQ.av)*k,18*k,9*k); c.fill(); };
   /* los tejados ahora sobresalen por arriba: tocarlos es tocar el edificio (si no hay delante un vecino u otra cosa que se toque) */
   const tejado=(x,y)=>{ if(!MQ.lista||!ampActivo()||npcs.some(n=>Math.hypot(n.x-x,n.y-38-y)<44)||edificiosActivos().some(e=>edToca(e,x,y))) return y;

@@ -1,16 +1,16 @@
 """Saca las imágenes del pueblo en maqueta (estilo C) a partir de los modelos 3D.
 
-Uso:  python3 herramientas/maqueta/fabrica.py <carpeta> [--rapido] [nombres…]   (sin nombres, todo; «suelo» o «suelo-3-2» para el suelo)
+Uso:  python3 herramientas/maqueta/fabrica.py <carpeta> [--rapido] [nombres…]   (sin nombres, todo; «suelo» o «suelo-3-2» para el suelo; vale «gn_*»)
 Necesita `npm install three@0.170` y copiar en herramientas/maqueta/lib/ three.module.min.js y RoundedBoxGeometry.js
 (en el segundo, cambiar 'three' por './three.module.min.js'). lib/ no se sube.
 pueblo.json guarda las posiciones del juego (bosque, caminos, edificios): si cambian en el juego, hay que volver a sacarlas y rehacer el suelo.
 """
-import asyncio, base64, io, json, os, sys, threading, http.server, functools, time
+import asyncio, base64, fnmatch, io, json, os, sys, threading, http.server, functools, time
 from PIL import Image
 from playwright.async_api import async_playwright
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PPU = 100; T = 800
-HOJAS = {'rosa': 4, 'tomas': 4, 'coco': 4, 'bruno': 4, 'lia': 4, 'rufo': 4, 'nube': 4, 'hilo': 4, 'alcalde': 4, 'bellota': 4, 'roque': 4, 'nina_coletas': 8, 'nina_melena': 8, 'nina_corto': 8, 'nina_mono': 8, 'rueda': 6}
+PUNTOS = lambda n: 220 if n.startswith('h_') else 150 if n.startswith(('bancal', 'paja', 'gallineroG')) else PPU  # más puntos para lo que se ve más grande por dentro
 def img(u): return Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA')
 def recorta(im, a, u=4):
     # quita el borde transparente (dibujar píxeles vacíos también cuesta en la tablet) y corrige el punto de apoyo
@@ -27,20 +27,30 @@ async def main(sal, rapido, solo):
         async def abre():
             pg = await b.new_page(); pg.set_default_timeout(0); pg.on('pageerror', lambda e: print('ERROR', e, flush=True)); await pg.goto(f'http://127.0.0.1:{srv.server_port}/herramientas/maqueta/fabrica.html'); await pg.wait_for_function('window.LISTO'); return pg
         pg = await abre(); I = await pg.evaluate('INFO'); J.update({k: I[k] for k in ('U', 'SE', 'CE', 'ARB')}, ppu=PPU)
-        q = lambda n: not solo or n in solo
+        q = lambda n: not solo or any(fnmatch.fnmatchcase(n, x) for x in solo)
         for n in I['piezas']:
             if not q(n): continue
-            r = await pg.evaluate('([n,p,l])=>pieza(n,p,l)', [n, PPU, N]); img(r['u']).save(f'{sal}/{n}.webp', quality=86, method=6); d = {'a': [r['ax'], r['ay'], r['w'], r['h']]}
+            r = await pg.evaluate('([n,p,l])=>pieza(n,p,l)', [n, PUNTOS(n), N]); img(r['u']).save(f'{sal}/{n}.webp', quality=86, method=6); d = {'a': [r['ax'], r['ay'], r['w'], r['h']], **({'q': PUNTOS(n)} if PUNTOS(n) != PPU else {})}
             if r.get('m'): img(r['m']).save(f'{sal}/{n}.m.webp', quality=90, method=6); d['m'] = 1
             if r.get('s'): im, d['s'] = recorta(img(r['s']), r['sb']); im.save(f'{sal}/{n}.s.webp', quality=60, method=6)
             if r['luz']: d['luz'] = r['luz']
             if r['rot']: d['rot'] = r['rot']
             J['img'][n] = d; guarda(); print(n, r['w'], r['h'], flush=True)
-        for n, k in {**HOJAS, **{x: 4 for x in I['granja']}}.items():
+        for n in I['hojas']:
             if not q(n): continue
-            r = await pg.evaluate('([n,p,l,k])=>andares(n,p,l,k)', [n, PPU, max(4, N // 3), k]); img(r['u']).save(f'{sal}/{n}.webp', quality=85, method=6)
-            if r['m']: img(r['m']).save(f'{sal}/{n}.m.webp', quality=88, method=6)
-            J['hoja'][n] = {'a': [r['ax'], r['ay'], r['w'], r['h']], 'n': r['n'], 'p': k, **({'m': 1} if r['m'] else {})}; guarda(); print(n, r['w'], r['h'], flush=True)
+            r = await pg.evaluate('([n,l])=>hoja(n,l)', [n, max(4, N // (6 if n.startswith('pa_') else 3))]); im = img(r['u']); w, h = r['a'][2:]; F = im.height // h; bs = [z for z in (im.crop((c * w, f * h, c * w + w, f * h + h)).getchannel('A').point(lambda v: 255 if v > 4 else 0).getbbox() for f in range(F) for c in range(r['n'])) if z]
+            x0, y0, x1, y1 = [g(z[k] for z in bs) for k, g in enumerate((min, min, max, max))]; x0 = max(0, x0 - 1); y0 = max(0, y0 - 1); x1 = min(w, x1 + 1); y1 = min(h, y1 + 1)  # todas las casillas recortadas igual
+            def corta(v):
+                o = Image.new('RGBA', ((x1 - x0) * r['n'], (y1 - y0) * F))
+                for f in range(F):
+                    for c in range(r['n']): o.paste(v.crop((c * w + x0, f * h + y0, c * w + x1, f * h + y1)), (c * (x1 - x0), f * (y1 - y0)))
+                return o
+            im = corta(im); im.save(f'{sal}/{n}.webp', quality=84, method=6); r['a'] = [r['a'][0] - x0, r['a'][1] - y0, x1 - x0, y1 - y0]
+            if r['m']: corta(img(r['m'])).save(f'{sal}/{n}.m.webp', quality=88, method=6)
+            w, h = r['a'][2:]; f = min(2, F - 1); k = 4 if r['n'] == 5 else 0; vis = im.crop((k * w, f * h, (k + 1) * w, (f + 1) * h)).getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox() or (0, 0, 1, 1)
+            J['hoja'][n] = {'a': r['a'], 'n': r['n'], 'p': 8 if n.startswith('nina') else 6 if n == 'rueda' else 4, 'q': r['p'], 'v': r['a'][1] - vis[1], **({'m': 1} if r['m'] else {})}; guarda(); print(n, w, h, flush=True)
+        for n in I['fondos']:
+            if q(n): img(await pg.evaluate('([n,p,l])=>fondo(n,p,l)', [n, PPU, max(4, N // 2)])).convert('RGB').save(f'{sal}/{n}.webp', quality=80, method=6); print(n, flush=True)
         y0, W, A = round(I['y0'] * PPU), round(I['x1'] * PPU), round((I['y1'] - I['y0']) * PPU); J['suelo'] = {'y0': y0, 'w': W, 'h': A, 't': T}; guarda(); c = 0
         for j in range(0, A, T):
             for i in range(0, W, T):

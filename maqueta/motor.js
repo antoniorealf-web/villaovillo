@@ -15,11 +15,11 @@ function mqPide(n){ // pide una imagen una sola vez; si falla la wifi, se vuelve
   if(MQ.im.has(n)) return Promise.resolve(MQ.im.get(n)); if(MQ.pide.has(n)) return MQ.pide.get(n);
   const p=(async()=>{ const r=await fetch(MQ.dir+n+'.webp?v='+(MQ.J.v||1)); if(!r.ok) throw new Error('falta la imagen '+n); let b=await createImageBitmap(await r.blob());
     if(/^suelo-\d/.test(n)){ const k0=MQ.k, e=MQ_U/100*k0, v=b; b=await createImageBitmap(v,{resizeWidth:Math.ceil(v.width*e),resizeHeight:Math.ceil(v.height*e),resizeQuality:'high'}); v.close(); b._k=k0; } // las baldosas, ya a la medida de esta pantalla: se copian tal cual, que es lo más rápido
-    MQ.im.set(n,b); MQ.pide.delete(n); if(/^(f_|o_|h_|a_|bancal|paja)/.test(n)) pzRefresca(); /* jardines y bancales, que se guardan dibujados */ return b; })();
+    MQ.im.set(n,b); MQ.pide.delete(n); if(/^(corral_|comedero|bebedero1|estanque|establo|casetaPerro|nidal$|nidoOro|espantaN|cartelN|veleta|campana|pedestal|gallineroG|gn_|pe_|arbolito)/.test(n)) GC.bgKey=null; /* el fondo del corral, igual */ if(/^(f_|o_|h_|a_|bancal|paja)/.test(n)) pzRefresca(); /* jardines y bancales, que se guardan dibujados */ return b; })();
   MQ.pide.set(n,p); p.catch(()=>setTimeout(()=>MQ.pide.delete(n),4000)); return p;
 }
 function mqIm(n){ const b=MQ.im.get(n); if(!b) mqPide(n).catch(()=>{}); return b; } // la imagen, o la pide y ya saldrá
-const MQ_LUEGO=/^(f_|o_|h_|a_|an_|pe_|bancal|paja|nina_)/; // no se cargan al empezar: cada partida usa solo unas pocas
+const MQ_LUEGO=/^(f_|o_|h_|a_|an_|gn_|pe_|pa_|vg_|g_|jv_|j_|bancal|paja$|nina_|comedero|bebedero|estanque|establo|casetaPerro|cuenco|nidal|nido|espantaN|cartelN|veleta|campana|pedestal|gallineroG)/; // no se cargan al empezar: cada partida usa solo unas pocas
 function mqEstilo(p){ const s=lookOf(p).style; return ['coletas','melena','mono','corto'].includes(s)?s:'coletas'; }
 async function mqCarga(){
   try{
@@ -28,7 +28,7 @@ async function mqCarga(){
     for(const n in J.hoja) if(!MQ_LUEGO.test(n)) l.push(n);
     DB.profiles.filter(Boolean).forEach(p=>{ const n='nina_'+mqEstilo(p); if(!l.includes(n)) l.push(n,n+'.m'); });
     let k=0; await Promise.all(l.map(n=>mqPide(n).then(()=>{ MQ.av=++k/l.length; }))); await document.fonts.load("700 30px 'Baloo 2'");
-    MQ.lista=true;
+    MQ.lista=true; mdAdelanta();
   }catch(e){ MQ.falla=String(e&&e.message||e); apuntaFallo(e,'maqueta:carga'); }
 }
 /* ---------- teñir: imagen en gris claro × color de cada parte (rojo, verde y azul de la máscara) ---------- */
@@ -39,7 +39,7 @@ function mqTinte(n,cols,texto){
   const I=g.getImageData(0,0,v.width,v.height), D=I.data, C=cols.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255)), [A,B,E]=[C[0]||[1,1,1],C[1]||[1,1,1],C[2]||[1,1,1]];
   for(let i=0;i<D.length;i+=4){ if(!D[i+3]) continue; const a=M[i]/255, b=M[i+1]/255, e=M[i+2]/255, s=a+b+e; if(s<0.02) continue; const r=s>1?1/s:1, o=Math.max(0,1-s);
     for(let j=0;j<3;j++) D[i+j]*=o+(a*A[j]+b*B[j]+e*E[j])*r; }
-  g.putImageData(I,0,0); if(texto) mqRotula(g,MQ.J.img[n],texto,n==='casaNina'?150:0); const f=document.createElement('canvas'); f.width=v.width; f.height=v.height; f.getContext('2d').drawImage(v,0,0); MQ.tin.set(id,f); return f; // copia normal: la que se lee por píxeles se dibuja despacio
+  g.putImageData(I,0,0); { const v2=[...MQ.tin.keys()].filter(q=>q.startsWith(n+'|')); if(/^(nina|pe)_/.test(n)&&v2.length>3) MQ.tin.delete(v2[0]); } if(texto) mqRotula(g,MQ.J.img[n],texto,n==='casaNina'?150:0); const f=document.createElement('canvas'); f.width=v.width; f.height=v.height; f.getContext('2d').drawImage(v,0,0); MQ.tin.set(id,f); return f; // copia normal: la que se lee por píxeles se dibuja despacio
 }
 function mqRotula(g,a,texto,ancho,punto){ if(!a.rot) return; const x=a.a[0]+a.rot[0]*100, y=a.a[1]-a.rot[1]*100, w=ancho||a.a[2]-44; let t=26; g.setTransform(1,0,0,1,0,0); g.textAlign='center'; g.textBaseline='middle';
   do g.font=`700 ${t--}px 'Baloo 2',sans-serif`; while(t>11&&g.measureText(texto).width+(punto?26:0)>w);
@@ -51,7 +51,7 @@ function mqInicio(c){ const k=vDpr*vScale; if(k!==MQ.k){ [...MQ.bal.keys()].forE
 function mqNormal(c){ c.setTransform(MQ.k,0,0,MQ.k,-MQ.cx,-MQ.cy); }
 /* a = [ancla x, ancla y, ancho, alto]; la base queda fija en (x,y) y lo alto se separa del centro de la pantalla: esa es la profundidad */
 function mqPon(c,im,a,x,y,o,sx,sy){
-  const s=MQ.k*MQ_U/100*(o&&o.s||1), f=o&&o.fl?-1:1, X=x*MQ.k-MQ.cx, Y=y*MQ.k-MQ.cy, al=o&&o.al!=null?o.al:1, yy=o&&o.yy||1;
+  const s=MQ.k*MQ_U/(o&&o.q||100)*(o&&o.s||1), f=o&&o.fl?-1:1, X=x*MQ.k-MQ.cx, Y=y*MQ.k-MQ.cy, al=o&&o.al!=null?o.al:1, yy=o&&o.yy||1;
   if(o&&o.plano||!MQ.kp) c.setTransform(f*s,0,0,s*yy,X-f*a[0]*s,Y-a[1]*s*yy);
   else { const kx=(X-MQ.W/2)*MQ.kp, ky=(1-(Y-MQ.H/2)*MQ.kp)*yy; c.setTransform(f*s,0,-kx*s,s*ky,X-f*a[0]*s+kx*a[1]*s,Y-a[1]*s*ky); }
   if(al<1) c.globalAlpha=al; if(sx==null) c.drawImage(im,0,0); else c.drawImage(im,sx,sy,a[2],a[3],0,0,a[2],a[3]); if(al<1) c.globalAlpha=1;
@@ -80,5 +80,5 @@ function mqGente(c,n,x,y,q,o){
   const dx=x-m.x, dy=y-m.y, d=Math.hypot(dx,dy); m.x=x; m.y=y; if(d>0.15&&d<60){ m.f+=d/(o&&o.paso||58); m.st=0; const a=Math.atan2(dx,dy/MQ.J.SE); let da=a-m.a; da=Math.atan2(Math.sin(da),Math.cos(da)); m.a+=da*Math.min(1,dt*14); } else { m.st+=dt; if(m.st>0.7){ const b=Math.abs(m.a)>0.9?Math.sign(m.a)*0.5:m.a*0.5; m.a+=(b-m.a)*Math.min(1,dt*5); } }
   const r=Math.min(4,Math.round(Math.abs(Math.atan2(Math.sin(m.a),Math.cos(m.a)))/0.785)), izq=Math.sin(m.a)<0, anda=m.st<0.12, k=anda?Math.floor(((m.f%1)+1)%1*h.p):o&&o.cerr?h.p+1:h.p, s=o&&o.s||1, w=(o&&o.som||34)*s, hop=o&&o.hop||0;
   c.globalAlpha=0.26*(1-Math.min(0.5,hop/20)); c.fillStyle='#1c3422'; c.beginPath(); c.ellipse(x+5*s,y-3*s,w*0.62,w*0.27,-0.12,0,7); c.fill(); c.globalAlpha=1;
-  mqPon(c,im,h.a,x,y-hop,{s,fl:izq&&r>0&&r<4,yy:anda?1:1+Math.sin(t*2.2+x*0.1)*0.006},k*h.a[2],r*h.a[3]); mqNormal(c);
+  const u={s,q:h.q,fl:izq&&r>0&&r<4,yy:anda?1:1+Math.sin(t*2.2+x*0.1)*0.006}; mqPon(c,im,h.a,x,y-hop,u,k*h.a[2],r*h.a[3]); if(o&&o.capas) for(const p of o.capas){ const g=MQ.J.hoja[p], b=g&&mqIm(p); if(b) mqPon(c,b,g.a,x,y-hop,Object.assign({},u,{q:g.q}),k*g.a[2],r*g.a[3]); } mqNormal(c);
 }

@@ -6,8 +6,8 @@ Decidido por Antonio (22 dic 2026): profundidad «Suave» de serie y un ajuste e
 
 ## Cómo está hecho
 - Los modelos 3D se hacen aquí y a la tablet solo llegan imágenes. Sin giros de cámara. La tablet no carga three.js.
-- **`herramientas/maqueta/`** (fábrica): `modelos.js` (base: casa, árboles), `edificios.js`, `vecinos.js` (vecinos y niñas), `pueblo.js` (catálogo `PIEZAS`: nombre → modelo), `animales.js` (granja y perros; `GRANJA`), `plantas.js` (cultivos, flores, objetos del jardín y árboles según el mes; `PLANTAS`), `suelo.js` (el suelo por trozos; todo sale de la posición para que casen), `pueblo.json` (posiciones sacadas del juego), `fabrica.html/.py` (sacan las imágenes), `junta.py` (las pone en `maqueta/img/`), `pagina.py` + `muestra.js` (hacen `c/index.html`).
-- **`maqueta/`** (lo que usará el juego): `motor.js` (cargar, teñir, colocar, profundidad, suelo por baldosas, andares), `escena.js` (qué se dibuja: réplica de `drawVillage()`, `drawNight()` y del mapa), `campo.js` (huerto, jardines y granja vistos desde el pueblo), `enchufa.js` (se carga la última y reasigna `resizeVillage`, `drawVillage`, `handleWorldTap`, `openMap` y `renderAlcalde`), `img/` (imágenes y `mapa.json`).
+- **`herramientas/maqueta/`** (fábrica): `modelos.js` (base: casa, árboles), `edificios.js`, `vecinos.js` (vecinos y niñas), `pueblo.js` (catálogo `PIEZAS`: nombre → modelo), `animales.js` (granja y perros; `GRANJA`), `dentro.js` (instalaciones del corral, vallas del jardín, casillas del robot; `DENTRO` y los fondos enteros `FONDOS`), `plantas.js` (cultivos, flores, objetos del jardín y árboles según el mes; `PLANTAS`), `suelo.js` (el suelo por trozos; todo sale de la posición para que casen), `pueblo.json` (posiciones sacadas del juego), `fabrica.html/.py` (sacan las imágenes), `junta.py` (las pone en `maqueta/img/`), `pagina.py` + `muestra.js` (hacen `c/index.html`).
+- **`maqueta/`** (lo que usará el juego): `motor.js` (cargar, teñir, colocar, profundidad, suelo por baldosas, andares), `escena.js` (qué se dibuja: réplica de `drawVillage()`, `drawNight()` y del mapa), `campo.js` (huerto, jardines y granja vistos desde el pueblo), `dentro.js` (las pantallas por dentro: ver abajo), `enchufa.js` (se carga la última y reasigna `resizeVillage`, `drawVillage`, `handleWorldTap`, `openMap` y `renderAlcalde`), `img/` (imágenes y `mapa.json`).
 - **`c/`**: página escondida = el `index.html` de verdad + `maqueta/`, con guardado aparte (todas las claves llevan `maqueta:` delante), siempre en modo prueba, 10 feb 2027 y sin service worker. No se edita a mano: `python3 herramientas/maqueta/pagina.py` (repetir si cambia `index.html` o algo de `maqueta/`). No hace falta `version.py`.
 
 ## Medidas
@@ -26,12 +26,20 @@ Decidido por Antonio (22 dic 2026): profundidad «Suave» de serie y un ajuste e
 - Las imágenes de `MQ_LUEGO` se piden cuando hacen falta, no al empezar.
 - Una especie, planta, objeto o cultivo nuevo necesita su modelo; sin él sale el dibujo de siempre (los animales sin hoja no salen).
 
+## Por dentro (`dentro.js`, 22 dic 2026)
+- Reasigna funciones de dibujo del juego y guarda las de antes en `MD.antes`: si una imagen no ha llegado (o es Navidad en el jardín), sale el dibujo de siempre. No toca posiciones, toques ni datos.
+- **Sirve para cualquier pantalla**: `drawHero` (hoja `nina_*`: 8 pasos, quieta, ojos cerrados, saluda, sentada, agarrada, a caballo), `drawNPCFig` y `npcIcon` (`vg_*`, vecinos grandes quietos, con Remedios y Sabina), `gjAnimal`, `gjPinta`, `gcMini` (`mini.webp`, que hace `junta.py`), `gjPerroDibuja` (postura → columna en `MD_POSE`; accesorios `pa_<id>_<raza>_<etapa>` encima, tapados ya por donde toca) y `gjPerroMini`. `mdGiro` decide hacia dónde mira cada uno según lo que se ha movido.
+- **Jardín**: `drawGarden` entero (menos con nieve), `plDibuja`, `jdObjeto`, `jdEncima`, `jdCamino`; tiovivo y noria giran con las hojas `g_*` y la niña va en el número 0.
+- **Corral**: `gcFondo` (fondo `corral_fondo` + instalaciones), bebedero, nidos, cuenco, regalos (la veleta se corre al tejado del gallinero) y `gjMontaJinete`. Los animales grandes (`gn_*`) se sueltan de la memoria al volver al pueblo (`mdSuelta`).
+- **Huerto y robot**: `huDibuja`, `rbCasilla`, `rbRobot`, y `rbDibuja` con césped debajo (también el pastoreo).
+- Un accesorio nuevo del perro: su modelo en `accesorio()` y su id en `ACC` (`animales.js`). Un campo `q` en `mapa.json` = puntos por unidad de esa imagen (si falta, 100).
+
 ## Falta para el estreno
-1. Con dibujo de siempre todavía: accesorios del perro (en el pueblo solo se ve el collar), puente a medio hacer, y el interior de todas las zonas (corral, huerto, jardín, casa, panadería, telar, biblioteca, tienda). Para el corral conviene sacar los animales al doble de tamaño.
+1. Con dibujo de siempre todavía: puente a medio hacer y el interior de la casa, la panadería, el telar, la biblioteca, la tienda, el ayuntamiento y el Taller.
 2. Navidad (nieve, árbol, Belén, Reyes, Chispín) y `DECO.adorna` / `sinFlores`: hoy, en temporada, los paquetes se verían con su dibujo de siempre.
 3. Lo que se construya nuevo (laboratorio, solares) necesita su pieza.
 4. Ensayo con copias de las partidas reales de las niñas.
 5. El día del estreno: integrar `enchufa.js` en `js/mundo/`, `DB.hondo` en `ORD_SET_PUEBLO`, `puebloDatos()` y `mezclaPueblo()`, `maqueta/img` en la lista de `version.py`, y pasar todas las pruebas.
 
 ## Avisos
-- three.js: ver la cabecera de `fabrica.py` (`lib/` no se sube). Unos 35 minutos para sacarlo todo. Si el suelo sale en negro, repite con `fabrica.py <carpeta> suelo`.
+- three.js: ver la cabecera de `fabrica.py` (`lib/` no se sube). Cerca de hora y media para sacarlo todo (los accesorios del perro, unos 20 minutos). Si el suelo sale en negro, repite con `fabrica.py <carpeta> suelo`.
