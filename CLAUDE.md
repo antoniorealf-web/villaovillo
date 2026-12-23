@@ -36,7 +36,7 @@ Lo que cambia a menudo vive en los docs, no aquí: las reglas y decisiones en la
 | `contenido/cuadernos.js` | Cuadernos de repaso antiguos de la Biblioteca (`window.CUADERNOS`) |
 | `contenido/temas/` | Temas de la Biblioteca con libro y lecciones (`window.TEMAS`, uno por archivo) |
 | `herramientas/version.py` | Pone el número de versión en todo lo que carga `index.html` y comprueba que no falta ni sobra ningún archivo |
-| `pruebas/` | Pruebas automáticas: `reglas.py` (las reglas que nunca se rompen; también llama a `temas.js`, el revisor de los temas de la Biblioteca), `recorrido.py`, `equivalencia.py`, `pueblo_equiv.py`, `pueblo_ligero.py`, `revision.py`, `huerto_partes.py` (el trabajo del huerto por partes), `joyero.py` (el joyero, en la página escondida) y `sin_conexion.py`; `partidas/` guarda partidas de versiones antiguas (`hacer_partida.py`) |
+| `pruebas/` | Pruebas automáticas: `reglas.py` (las reglas que nunca se rompen; también llama a `temas.js`, el revisor de los temas de la Biblioteca), `recorrido.py`, `equivalencia.py`, `pueblo_equiv.py`, `pueblo_ligero.py`, `revision.py`, `huerto_partes.py` (el trabajo del huerto por partes), `joyero.py` y `casa_viva.py` (el joyero y la casa viva, en la página escondida) y `sin_conexion.py`; `partidas/` guarda partidas de versiones antiguas (`hacer_partida.py`) |
 | `config.js` | URL del Apps Script de la nube |
 | `guia/` | Fichas para Claude: cómo está hecha cada parte del juego (no las carga el juego) |
 | `panel.html` | Redirige a `?alcalde` (el panel antiguo; se conserva para los favoritos) |
@@ -70,6 +70,7 @@ Cada parte del juego tiene su ficha con los nombres de funciones, datos guardado
 | `guia/navidad.md` | Paquete de Navidad (árbol, tienda, Belén, Adviento, Reyes, Chispín, progreso) |
 | `guia/maqueta.md` | Pueblo en maqueta (estilo C), sorpresa en preparación: modelos 3D, fábrica de imágenes, `maqueta/` (motor y escena) y página escondida `c/` |
 | `guia/joyero.md` | El joyero (cuentas, gemas, joyas, legendarias, libro, encargos de pulseras y regalos); se estrena con el estilo nuevo |
+| `guia/casa-viva.md` | Paredes libres, muebles que hacen cosas y visitas de los vecinos; se estrena con el estilo nuevo |
 | `guia/registro-e-informe.md` | Registro diario, informe semanal y cómo pasarlo a la hoja |
 
 ## Paquetes
