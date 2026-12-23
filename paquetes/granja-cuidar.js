@@ -64,7 +64,7 @@ function gcBebedero(){
   if(!gcPuedeCuidar()) return; const p=P(), G=gcIni(p), hoy=gcHoy();
   if(G.beb===hoy){ toast('💧 El bebedero ya está lleno hoy'); return; }
   G.beb=hoy; gcDiario(G).b=1; G.an.forEach(a=>gcCuenta(p,G,a)); if(typeof gjXpCuidado==='function') gjXpCuidado(p,G); save('Llenó el bebedero'); beep(700,0.08,'sine',0.05); setTimeout(()=>beep(900,0.08,'sine',0.05),90);
-  GC_FX.push({x:GC.W*0.64,y:GC.top+120,t:0,d:0,e:'💧'}); toast('💧 ¡Bebedero lleno! Los animales tienen agua fresca.'); gcBarra();
+  GC_FX.push({x:GC.B*0.64,y:GC.top+120,t:0,d:0,e:'💧'}); toast('💧 ¡Bebedero lleno! Los animales tienen agua fresca.'); gcBarra();
 }
 async function gcAcariciar(a){
   if(!gcPuedeCuidar()) return; const p=P(), G=gcIni(p), hoy=gcHoy();
@@ -102,7 +102,7 @@ function gcEfectos(c,dt){
   for(let i=GC_FX.length-1;i>=0;i--){ const f=GC_FX[i]; f.t+=dt; const u=f.t-f.d; if(u<0) continue; if(u>1.4){ GC_FX.splice(i,1); continue; }
     c.globalAlpha=Math.max(0,1-u/1.4); c.font='26px serif'; c.textAlign='center'; c.fillStyle='#000'; c.fillText(f.e,f.x+Math.sin(u*6)*6,f.y-u*50); c.globalAlpha=1; }
 }
-function gcBebederoVacio(c){ const bx=GC.W*0.64, byy=GC.top+170; roundRect(c,bx-52,byy-27,104,12,6); c.fillStyle='#d8cdb6'; c.fill(); c.strokeStyle='rgba(74,52,36,.35)'; c.lineWidth=1.4; c.stroke(); }
+function gcBebederoVacio(c){ const bx=GC.B*0.64, byy=GC.top+170; roundRect(c,bx-52,byy-27,104,12,6); c.fillStyle='#d8cdb6'; c.fill(); c.strokeStyle='rgba(74,52,36,.35)'; c.lineWidth=1.4; c.stroke(); }
 function gcCuenco(c,x,y){ // «tiene hambre»: cuenco vacío dibujado
   c.beginPath(); c.ellipse(x,y-6,11,4,0,0,Math.PI*2); c.fillStyle='#7a5230'; c.fill(); ol(c,1.6);
   c.beginPath(); c.moveTo(x-11,y-6); c.quadraticCurveTo(x-10,y+5,x,y+5); c.quadraticCurveTo(x+10,y+5,x+11,y-6); c.closePath(); c.fillStyle='#e4574f'; c.fill(); ol(c,1.8);

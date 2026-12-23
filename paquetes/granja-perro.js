@@ -55,7 +55,7 @@ async function gjPerroLlega(p){
   const nombre=await gjPerroNombre(s,G); if(!nombre) return; // si cancela, Remedios lo vuelve a traer la próxima vez
   G.perro={n:nombre,s,raza,dc:0,pts:0,ult:null,desde:today(),past:{}};
   addNews(p,'🐕',`tiene ${s==='h'?'una cachorra':'un cachorro'} de perro pastor: ${nombre}`); save('Llegó el perro: '+nombre); fanfare();
-  GC.pe=null; gjPerroPrepara(); const D=GC.pe; if(D){ D.x=GC.W-150; D.y=GC.H-70; D.st='saluda'; D.tm=2.5; }
+  GC.pe=null; gjPerroPrepara(); const D=GC.pe; if(D){ D.x=GC.B-150; D.y=GC.H-70; D.st='saluda'; D.tm=2.5; }
   gcBarra();
   await say({face:'👒',name:'Remedios',text:`¡Bienvenid${s==='h'?'a':'o'}, ${nombre}! Tócal${s==='h'?'a':'o'} cuando quieras para darle de comer, hacerle mimos o tirarle la pelota. Con cada corazón aprenderá un truco nuevo.`});
 }
@@ -124,7 +124,7 @@ function gjPerroPaso(dt){
   if(yo&&!bloqueante.includes(D.st)&&D.st!=='sigue'&&Math.hypot(yo.x-D.x,yo.y-D.y)>130&&!(noche&&(D.st==='duerme'||D.st==='acasa'))){ D.st='sigue'; }
   D.pose='quieto'; D.boca=0; D.cola=1.5; D.ladea=0; D.mira=0; D.feliz=0; D.z=0;
   switch(D.st){
-    case 'saluda': gjpVa(D,yo?yo.x+80:GC.W*0.5,yo?yo.y:GC.H-80); { const ok=anda(200); D.pose=ok?'reverencia':'corre'; D.boca=1; D.cola=6; if(ok&&!D.sig){ D.sig=1; gjGuau(d,2); gjpDice(D,'¡Guau, guau!'); } if(D.tm<=0){ D.st='idle'; D.tm=3; D.sig=null; } } break;
+    case 'saluda': gjpVa(D,yo?yo.x+80:GC.B*0.5,yo?yo.y:GC.H-80); { const ok=anda(200); D.pose=ok?'reverencia':'corre'; D.boca=1; D.cola=6; if(ok&&!D.sig){ D.sig=1; gjGuau(d,2); gjpDice(D,'¡Guau, guau!'); } if(D.tm<=0){ D.st='idle'; D.tm=3; D.sig=null; } } break;
     case 'sigue': { if(!yo){ D.st='idle'; break; } gjpVa(D,atras[0],atras[1]); const L=Math.hypot(D.tx-D.x,D.ty-D.y), ok=anda(L>170?210:105);
       D.pose=D.mv>140?'corre':'anda'; D.boca=D.mv>140?1:0; D.cola=4; if(ok&&!yo.mv){ D.st='idle'; D.tm=2+Math.random()*3; D.dir=yo.x>D.x?1:-1; } } break;
     case 'idle': { D.pose='sentado'; D.boca=Math.sin(GC.t*0.7)>-0.2?1:0; D.cola=yo?2.5:1.2; D.ladea=Math.sin(GC.t*0.45)>0.82?Math.sign(Math.sin(GC.t*0.9))||1:0;
@@ -200,7 +200,7 @@ function gjPerroToca(x,y){
 
 /* ---------- acciones ---------- */
 function gjPerroTira(){
-  const D=GC.pe, yo=GC.yo; if(!D||!yo) return; let tx,ty; for(let i=0;i<30;i++){ tx=120+Math.random()*(GC.W-240); ty=GC.top+170+Math.random()*(GC.H-GC.top-220); if(gcLibre(tx,ty)&&Math.hypot(tx-yo.x,ty-yo.y)>200) break; }
+  const D=GC.pe, yo=GC.yo; if(!D||!yo) return; let tx,ty; for(let i=0;i<30;i++){ tx=GC.cx+120+Math.random()*(GC.vw-240); ty=GC.top+170+Math.random()*(GC.H-GC.top-220); if(gcLibre(tx,ty)&&Math.hypot(tx-yo.x,ty-yo.y)>200) break; }
   GC.pelota={st:'vuela',x0:yo.x+(yo.dir||1)*20,y0:yo.y-4,x:yo.x,y:yo.y,tx,ty,u:0,dur:0.9+Math.hypot(tx-yo.x,ty-yo.y)/900,alto:110,z:0};
   D.st='pelota'; D.sig=null; beep(520,0.05,'triangle',0.03);
 }

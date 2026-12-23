@@ -49,7 +49,7 @@ function gjInstFondo(c,q,W,H,top){
   if(gjInst(q,'nidal')){ const x=W-190-30, y=top+190; roundRect(c,x,y,46,26,8); c.fillStyle='#c99560'; c.fill(); ol(c,2); c.fillStyle='#e8c35a'; c.fillRect(x+4,y+4,38,8); }
 }
 function gjNidoDibujo(c,q){ const G=gcLee(q); if(!G.espera) return; ['gallina','pato'].forEach((k,i)=>{ const e=G.espera[k]; if(!e) return;
-  const x=GC.W-60-i*62-30, y=GC.top+292; c.beginPath(); c.ellipse(x,y,26,10,0,0,Math.PI*2); c.fillStyle='#c49a35'; c.fill(); ol(c,2);
+  const x=GC.B-60-i*62-30, y=GC.top+292; c.beginPath(); c.ellipse(x,y,26,10,0,0,Math.PI*2); c.fillStyle='#c49a35'; c.fill(); ol(c,2);
   for(let j=0;j<3;j++){ c.beginPath(); c.ellipse(x-12+j*12,y-6,6,8,0,0,Math.PI*2); c.fillStyle='#fffaf0'; c.fill(); ol(c,1.6); } }); }
 
 /* ---------- comida para todos (comedero grande) ---------- */

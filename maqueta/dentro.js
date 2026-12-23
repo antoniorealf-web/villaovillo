@@ -125,15 +125,17 @@ gjLogroDibuja=function(c,id,q,x,y){ const col=(q&&q.color)||'#4a8fdc'; if(!mdHay
     g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-atop'; const gr=g.createLinearGradient(0,0,0,400); gr.addColorStop(0,'rgba(255,226,120,.74)'); gr.addColorStop(1,'rgba(190,130,20,.78)'); g.fillStyle=gr; g.fillRect(0,0,480,400); c.drawImage(cv,x-78,y-30-122,156,130); return; }
   const n=MD_LOGRO[id], a=MQ.J.img[n], im=a&&(a.m?mqTinte(n,[col],id==='cartel'&&q?q.name:''):mqIm(n)); if(!im) return MD.antes.gjLogroDibuja(c,id,q,x,y); if(id==='veleta'){ if(MD.fondo){ x-=11; y+=62; } } else mqManchita(c,x,y,a.a[2]*0.25); const e=0.68; c.drawImage(im,x-a.a[0]*e,y-a.a[1]*e,a.a[2]*e,a.a[3]*e); };
 const mdPon=(c,n,x,y,s,w,cols,txt)=>{ const a=MQ.J.img[n], im=cols?mqTinte(n,cols,txt):mqIm(n); if(!im) return; if(w) mqManchita(c,x,y,w); const e=(s||1)*MQ_U/(a.q||100); c.drawImage(im,x-a.a[0]*e,y-a.a[1]*e,a.a[2]*e,a.a[3]*e); };
+/* terreno: la base es un 39 % más ancha que en el juego de antes (1180) y cada ampliación añade 460 por la derecha (CORRAL en herramientas/maqueta/dentro.js) */
+gcMide=function(q){ GC.B=1640; GC.W=GC.B+460*((q&&gjInst(q,'amp1')?1:0)+(q&&gjInst(q,'amp1')&&gjInst(q,'amp2')?1:0)); };
 MD.antes.gcFondo=gcFondo;
 gcFondo=function(W,H,col,q){ const f=mdHay()&&mqIm('corral_fondo'); if(!f) return MD.antes.gcFondo(W,H,col,q); const top=GC.top, ins=k=>q&&gjInst(q,k);
-  const cv=document.createElement('canvas'), d=Math.min(1.5,window.devicePixelRatio||1); cv.width=W*d; cv.height=H*d; const c=cv.getContext('2d'); c.scale(d,d); c.imageSmoothingQuality='high'; c.drawImage(f,0,0,W,H);
+  const cv=document.createElement('canvas'), d=Math.min(1.5,window.devicePixelRatio||1); cv.width=W*d; cv.height=H*d; const c=cv.getContext('2d'); c.scale(d,d); c.imageSmoothingQuality='high'; { const z=f.height/H; c.drawImage(f,0,0,W*z,f.height,0,0,W,H); mdPon(c,'corral_lado',W-14,H-26,1); W=GC.B; }
   mdPon(c,'gallineroG',W-150,top+196,1.35,62,[col]); if(ins('nidal')) mdPon(c,'nidal',W-232,top+242,1,34); if(ins('establo')) mdPon(c,'establo',105,top+332,1,76);
   mdPon(c,ins('comedero')?'comederoG':'comedero',W*0.18,top+154,1,ins('comedero')?104:76); mdPon(c,'bebedero1',W*0.64,top+174,1,58); if(ins('estanque')) mdPon(c,'estanque',W*0.36,H-150,1);
   if(ins('caseta')){ const p=gcLee(q).perro; mdPon(c,'casetaPerro',GJP_CASETA.x,GJP_CASETA.yb,1,58,[col],p?p.n:''); }
   MD.fondo=1; if(typeof gjLogrosFondo==='function') gjLogrosFondo(c,q,W,H,top); MD.fondo=0; /* la veleta, en el tejado del gallinero */ return cv; };
-MD.antes.gcBebederoVacio=gcBebederoVacio; gcBebederoVacio=function(c){ if(!mdHay()||!MQ.im.has('corral_fondo')||!mqIm('bebedero0')) return MD.antes.gcBebederoVacio(c); mdPon(c,'bebedero0',GC.W*0.64,GC.top+174,1); };
-MD.antes.gjNidoDibujo=gjNidoDibujo; gjNidoDibujo=function(c,q){ const G=gcLee(q); if(!G.espera) return; if(!mdHay()||!mqIm('nido')) return MD.antes.gjNidoDibujo(c,q); ['gallina','pato'].forEach((k,i)=>{ if(G.espera[k]) mdPon(c,'nido',GC.W-90-i*62,GC.top+298,1,24); }); };
+MD.antes.gcBebederoVacio=gcBebederoVacio; gcBebederoVacio=function(c){ if(!mdHay()||!MQ.im.has('corral_fondo')||!mqIm('bebedero0')) return MD.antes.gcBebederoVacio(c); mdPon(c,'bebedero0',GC.B*0.64,GC.top+174,1); };
+MD.antes.gjNidoDibujo=gjNidoDibujo; gjNidoDibujo=function(c,q){ const G=gcLee(q); if(!G.espera) return; if(!mdHay()||!mqIm('nido')) return MD.antes.gjNidoDibujo(c,q); ['gallina','pato'].forEach((k,i)=>{ if(G.espera[k]) mdPon(c,'nido',GC.B-90-i*62,GC.top+298,1,24); }); };
 MD.antes.gjPerroCuenco=gjPerroCuenco; gjPerroCuenco=function(c,lleno){ const n=lleno?'cuenco1':'cuenco0', col=GC.p&&GC.p.color||'#4a8fdc'; if(!mdHay()||!mqTinte(n,[col])) return MD.antes.gjPerroCuenco(c,lleno); mdPon(c,n,GJP_CUENCO.x,GJP_CUENCO.y+4,1,18,[col]); };
 /* a caballo: el caballo, y encima la niña con su silla (de espaldas y de frente también) */
 MD.antes.gjMontaJinete=gjMontaJinete;

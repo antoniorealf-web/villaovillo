@@ -30,7 +30,7 @@ Decidido por Antonio (22 dic 2026): profundidad «Suave» de serie y un ajuste e
 - Reasigna funciones de dibujo del juego y guarda las de antes en `MD.antes`: si una imagen no ha llegado (o es Navidad en el jardín), sale el dibujo de siempre. No toca posiciones, toques ni datos.
 - **Sirve para cualquier pantalla**: `drawHero` (hoja `nina_*`: 8 pasos, quieta, ojos cerrados, saluda, sentada, agarrada, a caballo), `drawNPCFig` y `npcIcon` (`vg_*`, vecinos grandes quietos, con Remedios y Sabina), `gjAnimal`, `gjPinta`, `gcMini` (`mini.webp`, que hace `junta.py`), `gjPerroDibuja` (postura → columna en `MD_POSE`; accesorios `pa_<id>_<raza>_<etapa>` encima, tapados ya por donde toca) y `gjPerroMini`. `mdGiro` decide hacia dónde mira cada uno según lo que se ha movido.
 - **Jardín**: `drawGarden` entero (menos con nieve), `plDibuja`, `jdObjeto`, `jdEncima`, `jdCamino`; tiovivo y noria giran con las hojas `g_*` y la niña va en el número 0.
-- **Corral**: `gcFondo` (fondo `corral_fondo` + instalaciones), bebedero, nidos, cuenco, regalos (la veleta se corre al tejado del gallinero) y `gjMontaJinete`. Los animales grandes (`gn_*`) se sueltan de la memoria al volver al pueblo (`mdSuelta`).
+- **Corral**: `gcFondo` (fondo `corral_fondo` + instalaciones), bebedero, nidos, cuenco, regalos (la veleta se corre al tejado del gallinero) y `gjMontaJinete`. Los animales grandes (`gn_*`) se sueltan de la memoria al volver al pueblo (`mdSuelta`). **Terreno** (23 dic 2026): `gcMide` da la base `GC.B` = 1640 (en el juego actual, 1180) y `GC.W` = base + 460 por cada ampliación (`amp1`, `amp2`). `corral_fondo` lleva el terreno entero (2560) y se corta donde llega la valla (`corral_lado`); lo ampliado se modela en `ampliado()` (`herramientas/maqueta/dentro.js`), con el pie por encima de y = 275, donde no llegan los animales. También hay versión nevada.
 - **Huerto y robot**: `huDibuja`, `rbCasilla`, `rbRobot`, y `rbDibuja` con césped debajo (también el pastoreo).
 - Un accesorio nuevo del perro: su modelo en `accesorio()` y su id en `ACC` (`animales.js`). Un campo `q` en `mapa.json` = puntos por unidad de esa imagen (si falta, 100).
 
@@ -55,6 +55,13 @@ Peces en hojas `pz_<forma>` (6 pasos, colores `c` y `c2` por ranuras 0 y 1), ado
 1. Lo que se construya nuevo (laboratorio, solares) necesita su pieza. El puente a medio hacer no hace falta: ya está construido.
 2. Ensayo con copias de las partidas reales de las niñas (sin guardarlas en el repositorio).
 3. El día del estreno: integrar `enchufa.js` en `js/mundo/`, `DB.hondo` en `ORD_SET_PUEBLO`, `puebloDatos()` y `mezclaPueblo()`, `maqueta/img` (y `maqueta/img/nieve`) en la lista de `version.py`, y pasar todas las pruebas.
+
+## Cambios que se estrenan con el estilo nuevo (decididos por Antonio el 23 dic 2026)
+Se hacen solo en la página escondida; las niñas no los ven hasta el estreno.
+1. Granja más grande: hecho.
+2. Casa: paredes libres, objetos que hacen algo y visitas de vecinos.
+3. Pulsera: joyero con patrones y jerarquía de joyas (piezas que se juntan en otra más especial).
+4. Roque: textos más largos, en páginas, con ilustraciones.
 
 ## Avisos
 - three.js: ver la cabecera de `fabrica.py` (`lib/` no se sube). Cerca de hora y media para sacarlo todo (los accesorios del perro, unos 20 minutos). Si el suelo sale en negro, repite con `fabrica.py <carpeta> suelo`.
