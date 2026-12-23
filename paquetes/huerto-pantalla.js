@@ -61,6 +61,13 @@ $('#hu-cv').addEventListener('click',ev=>{
   huRender();
 });
 
+/* el trabajo de hoy, entero o por partes: cada parte guardada queda hecha en la parcela y se sigue con lo que falta */
+function huAbreTrabajo(p,R,partes,prog){
+  partes=partes||0; HUZ.sem=null;
+  openRobot(R,{prog, volver:()=>openHuerto(), alGanar:fin=>huGanaTrabajo(p,R,Object.assign({partes},fin)),
+    alParcial:fin=>{ const tx=huGanaTrabajo(p,R,Object.assign({parte:true,partes},fin)), R2=huTrabajo(p); if(!R2){ openHuerto(); return; }
+      huAbreTrabajo(p,R2,partes+1); rbMsg(`✅ Parte ${partes+1} guardada.${tx?' '+tx:''} El robot vuelve a la esquina: ahora, un programa nuevo para lo que falta.`,'good'); }});
+}
 function huRender(){
   const Rt=$('#hu-right'); Rt.innerHTML=''; const p=P();
   const card=(t)=>{ const d=el('div','panel'); d.style.cssText='margin:0 0 10px;background:#fbfff6;padding:10px 12px'; d.append(el('div','lbl',t)); Rt.append(d); return d; };
@@ -82,8 +89,8 @@ function huRender(){
   const R=huTrabajo(p), d1=card('🤖 Trabajo de hoy');
   if(R){
     d1.append(el('div','',`${n.sem?`🌱 ${n.sem} por plantar · `:''}${n.sed?`💧 ${n.sed} con sed · `:''}${n.mad?`🧺 ${n.mad} madura${n.mad>1?'s':''}`:''}`.replace(/ · $/,'')));
-    const b=el('button','btn primary','🤖 Programar al robot'); b.onclick=()=>{ HUZ.sem=null; openRobot(R,{volver:()=>openHuerto(),alGanar:fin=>huGanaTrabajo(p,R,fin)}); }; d1.append(b);
-    if(H.prog&&H.modo==='si'){ const bp=el('button','btn','📼 Cargar mi programa guardado'); bp.onclick=()=>{ HUZ.sem=null; openRobot(R,{volver:()=>openHuerto(),alGanar:fin=>huGanaTrabajo(p,R,fin),prog:H.prog}); }; d1.append(bp); }
+    const b=el('button','btn primary','🤖 Programar al robot'); b.onclick=()=>huAbreTrabajo(p,R); d1.append(b);
+    if(H.prog&&H.modo==='si'){ const bp=el('button','btn','📼 Cargar mi programa guardado'); bp.onclick=()=>huAbreTrabajo(p,R,0,H.prog); d1.append(bp); }
   } else d1.append(el('div','',n.regada+n.mad+n.sed?'✅ ¡Hoy tu parcela está perfecta! Vuelve mañana: las plantas tendrán sed otra vez.':'Tu parcela está vacía. ¡Siembra algo!'));
   // sembrar
   const d2=card('🌱 Sembrar'); const temp=huTemporada();

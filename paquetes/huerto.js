@@ -84,22 +84,26 @@ function huTrabajo(p){
   const chk=rbRun(R,sol); if(chk.err||chk.pend){ try{ apuntaFallo(new Error('trabajo sin solución'),'huerto'); }catch(e){} return null; }
   return R;
 }
+/* apunta en la parcela lo que el robot ha dejado hecho (todo el trabajo o solo una parte). fin.cel = cómo ha quedado cada casilla.
+   fin.parte = el trabajo aún no está entero; fin.partes = cuántas partes se habían guardado antes de esta */
 function huGanaTrabajo(p,R,fin){
   if(VISIT||REMOTO) return '';
-  const H=huIni(p), hoy=today(); let tareas=0; const cosecha={};
+  const H=huIni(p), hoy=today(); let tareas=0; const cosecha={}, fc=i=>fin.cel&&fin.cel[i]?fin.cel[i].t:null;
   R.cel.forEach((c,i)=>{
-    if(c.t==='sw'){ H.cel[i]={c:H.cel[i]?H.cel[i].c:c.c,e:'brote',ag:1,ur:hoy,pd:hoy}; tareas+=2; }
+    if(fin.cel&&fc(i)===c.t) return; // esta casilla se ha quedado sin hacer
+    if(c.t==='sw'&&fc(i)==='sed2'){ H.cel[i]={c:H.cel[i]?H.cel[i].c:c.c,e:'brote',ag:0,ur:'',pd:hoy}; tareas++; } // plantada, aún sin regar
+    else if(c.t==='sw'){ H.cel[i]={c:H.cel[i]?H.cel[i].c:c.c,e:'brote',ag:1,ur:hoy,pd:hoy}; tareas+=2; }
     else if(c.t==='sed'&&H.cel[i]){ H.cel[i].ag=(H.cel[i].ag||0)+1; H.cel[i].ur=hoy; tareas++; }
     else if(c.t==='mad'&&H.cel[i]){ const k=H.cel[i].c; H.cesta[k]=(H.cesta[k]||0)+1; cosecha[k]=(cosecha[k]||0)+1; if(typeof gjApuntaCosecha==='function') gjApuntaCosecha(p,k,1); H.cel[i]=null; H.tot.cos++; tareas++; }
   });
   if(!H.trab||H.trab.f!==hoy) H.trab={f:hoy,b:0};
-  const coins=Math.max(0,Math.min(HU_TRAB_TOPE-H.trab.b,tareas)); H.trab.b+=coins; H.tot.trab++;
-  p.coins+=coins; p.counters.earned+=coins; logAct(p,'hw',1,tareas);
+  const coins=Math.max(0,Math.min(HU_TRAB_TOPE-H.trab.b,tareas)); H.trab.b+=coins; if(!fin.parte) H.tot.trab++;
+  p.coins+=coins; p.counters.earned+=coins; logAct(p,'hw',fin.parte?0:1,tareas);
   let guardado='';
-  if(H.modo==='si'&&fin.prog&&rbTieneCond(fin.prog)){ const nuevo=JSON.stringify(fin.prog)!==JSON.stringify(H.prog||null); H.prog=fin.prog; if(nuevo) guardado=' 📼 He guardado tu programa: otro día puedes cargarlo con un toque.'; }
+  if(H.modo==='si'&&!fin.parte&&!fin.partes&&fin.prog&&rbTieneCond(fin.prog)){ const nuevo=JSON.stringify(fin.prog)!==JSON.stringify(H.prog||null); H.prog=fin.prog; if(nuevo) guardado=' 📼 He guardado tu programa: otro día puedes cargarlo con un toque.'; }
   const ks=Object.keys(cosecha);
   if(ks.length&&H.tot.cos===ks.reduce((a,k)=>a+cosecha[k],0)) addNews(p,'🧺','ha recogido su primera cosecha en el huerto del robot');
-  save('Trabajo del huerto'+(ks.length?': recogió '+ks.map(k=>cosecha[k]+' '+HU_CULT[k].np).join(', '):''));
+  save((fin.parte?'Una parte del trabajo del huerto':'Trabajo del huerto')+(ks.length?': recogió '+ks.map(k=>cosecha[k]+' '+HU_CULT[k].np).join(', '):''));
   return (coins?`🔘 +${coins} botones.`:'')+(ks.length?' 🧺 A la cesta: '+ks.map(k=>HU_CULT[k].e+'×'+cosecha[k]).join(' ')+'.':'')+guardado;
 }
 

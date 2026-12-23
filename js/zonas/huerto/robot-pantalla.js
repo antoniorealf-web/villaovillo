@@ -6,6 +6,8 @@
    opts: {catalog, volver(), alGanar({estrellas, tarjetas, cesta, intentos}) → texto extra (premios), una sola vez al acabar bien}.
    Las tarjetas y Repetir funcionan como el cabezal del telar (mismas clases: cbox, repblk, ccard opc):
    tocar una tarjeta de abajo la añade donde está el recuadro azul; tocar una del programa la quita.
+   Por partes (23 dic 2026): si quien abre pasa alParcial({cel, hechas}), al acabar un programa sin fallos pero con cosas
+   pendientes sale «Guardar esta parte y seguir»; quien abre apunta lo hecho y vuelve a abrir la pantalla con lo que falta.
    ▶ ejecuta, 🐢 despacio, 👣 paso a paso. Esta pantalla no guarda nada: quien la abre decide qué se gana.
    Temas (R.tema, RB_TEMAS[tema]): otro aspecto con el mismo motor (el pastoreo de la granja: paquetes/granja-pastoreo.js).
    Un tema puede traer: titulo, chip, ayuda(R), mision(R), paleta [ops], ops {op:{e,n,paso}}, err {tipo:texto},
@@ -15,7 +17,7 @@
 const RB_TEMAS={};
 function rbTema(){ return RBZ.R&&RBZ.R.tema&&RB_TEMAS[RBZ.R.tema]||null; }
 function rbOp(op){ const T=rbTema(); return (T&&T.ops&&T.ops[op])||RB_OPS[op]; }
-const RBZ={vi:0,varOk:[],R:null,prog:[],sel:[],running:false,step:null,att:0,opts:{},cel:null,rob:null,vis:null,choque:null,falla:-1,brillo:-1,raf:null,t:0,last:0,fin:null};
+const RBZ={vi:0,varOk:[],R:null,prog:[],sel:[],running:false,step:null,att:0,opts:{},cel:null,rob:null,vis:null,choque:null,falla:-1,brillo:-1,parte:0,raf:null,t:0,last:0,fin:null};
 
 /* ---------- dibujo ---------- */
 function rbGota(c,x,y,s){ c.beginPath(); c.moveTo(x,y-s); c.bezierCurveTo(x+s*0.9,y,x+s*0.7,y+s*0.9,x,y+s*0.9); c.bezierCurveTo(x-s*0.7,y+s*0.9,x-s*0.9,y,x,y-s); c.closePath(); c.fillStyle='#4aa3df'; c.fill(); c.strokeStyle='#2f78ad'; c.lineWidth=Math.max(1,s*0.15); c.stroke(); c.fillStyle='rgba(255,255,255,.7)'; c.beginPath(); c.arc(x-s*0.25,y+s*0.25,s*0.18,0,Math.PI*2); c.fill(); }
@@ -178,15 +180,17 @@ function rbRenderProg(list,path,locked){
   box.onclick=ev=>{ ev.stopPropagation(); if(locked) return; RBZ.sel=path; rbRender(); };
   return box;
 }
+/* tope de tarjetas: 40; el trabajo de hoy puede necesitar más (parcela llena), y siempre cabe la solución con holgura */
+function rbTope(R){ return Math.max(40,(R.best||0)+12); }
 function rbAdd(node){
   if(RBZ.running||RBZ.step) return;
   const n=rbCuenta(RBZ.prog);
-  if(n>=40){ toast('¡Programa demasiado largo! Usa 🔁 Repetir.'); return; }
+  if(n>=rbTope(RBZ.R)){ toast(RBZ.opts.alParcial?'¡Qué programa tan largo! Pulsa ▶ y haz el resto en otra parte.':'¡Programa demasiado largo! Usa 🔁 Repetir.'); return; }
   if(RBZ.R.max&&n>=RBZ.R.max){ toast(`¡Solo caben ${RBZ.R.max} tarjetas! Usa 🔁 Repetir.`); return; }
   const l=rbCurList(); l.push(node); if(node.body) RBZ.sel=RBZ.sel.concat(l.length-1);
   rbLimpiaEstado(); beep(640,0.05); rbRender();
 }
-function rbLimpiaEstado(){ if(RBZ.running||RBZ.step) return; const V=rbV(); RBZ.cel=null; RBZ.rob={x:V.ini.x,y:V.ini.y,d:V.ini.d}; RBZ.choque=null; RBZ.falla=-1; RBZ.brillo=-1; RBZ.fin=null; const T=rbTema(); if(T&&T.alLimpiar) T.alLimpiar(); }
+function rbLimpiaEstado(){ if(RBZ.running||RBZ.step) return; const V=rbV(); RBZ.cel=null; RBZ.rob={x:V.ini.x,y:V.ini.y,d:V.ini.d}; RBZ.choque=null; RBZ.falla=-1; RBZ.brillo=-1; RBZ.fin=null; RBZ.parte=0; const T=rbTema(); if(T&&T.alLimpiar) T.alLimpiar(); }
 function rbPaleta(){
   const R=RBZ.R, T=rbTema(), ops=(R.modo==='flechas'?['U','R','D','L']:['F','TL','TR']).concat(T&&T.paleta?T.paleta:['P','W','H']);
   const pal=el('div','palette'); ops.forEach(op=>{ const c=rbCarta(op); c.onclick=()=>rbAdd({op}); pal.append(c); });
@@ -214,6 +218,7 @@ function rbRender(){
     if(RBZ.opts.volver&&!RBZ.opts.catalog){ const sg=el('button','btn primary','Seguir ➜'); sg.onclick=()=>RBZ.opts.volver(); act.append(sg); }
     Rt.append(act); return;
   }
+  if(RBZ.parte&&!RBZ.running&&!RBZ.step){ const g=el('button','btn green','✅ Guardar esta parte y seguir'); g.id='rb-parte'; g.onclick=()=>{ if(!RBZ.parte) return; const fin={cel:RBZ.cel.map(c=>({t:c.t,c:c.c})),hechas:RBZ.parte}; RBZ.parte=0; RBZ.opts.alParcial(fin); }; Rt.append(g); }
   if(RBZ.att>=3&&!RBZ.step){ const h=el('button','btn blue','💡 Pista'); h.onclick=rbPista; act.append(h); }
   if(TEST||VISIT){ const sb=el('button','btn','👁️ Solución'); sb.onclick=()=>{ RBZ.prog=rbClona(R.sol); RBZ.sel=[]; rbLimpiaEstado(); rbRender(); rbMsg(`Solución cargada (${rbCuenta(RBZ.prog)} tarjetas). Pulsa ▶.`,'good'); }; act.append(sb); }
   if(RBZ.step){
@@ -236,7 +241,7 @@ function rbPestanas(locked){ // con varios huertos: una pestaña por huerto (✓
 function rbMsg(t,cls){ const m=$('#rb-msg'); m.className=cls||''; m.textContent=t||''; }
 
 /* ---------- ejecutar ---------- */
-function rbPrepara(vi){ if(vi!=null) RBZ.vi=vi; { const T=rbTema(); if(T&&T.alLimpiar) T.alLimpiar(); } const V=rbV(); RBZ.cel=V.cel.map(c=>({p:c.p,t:c.t,c:c.c})); RBZ.rob={x:V.ini.x,y:V.ini.y,d:V.ini.d}; RBZ.vis=Object.assign({},RBZ.rob); RBZ.choque=null; RBZ.falla=-1; RBZ.brillo=-1; RBZ.fin=null;
+function rbPrepara(vi){ if(vi!=null) RBZ.vi=vi; { const T=rbTema(); if(T&&T.alLimpiar) T.alLimpiar(); } const V=rbV(); RBZ.cel=V.cel.map(c=>({p:c.p,t:c.t,c:c.c})); RBZ.rob={x:V.ini.x,y:V.ini.y,d:V.ini.d}; RBZ.vis=Object.assign({},RBZ.rob); RBZ.choque=null; RBZ.falla=-1; RBZ.brillo=-1; RBZ.fin=null; RBZ.parte=0;
   return {res:rbRun(V,RBZ.prog),idx:0,vi:RBZ.vi}; }
 function rbLimpiaHL(){ document.querySelectorAll('#rb-right .run').forEach(e=>e.classList.remove('run')); document.querySelectorAll('#rb-right .loopon').forEach(e=>e.classList.remove('loopon')); document.querySelectorAll('#rb-right .vuelta').forEach(e=>e.textContent=''); }
 function rbAplica(S){
@@ -261,13 +266,15 @@ function rbFin(S,todos){ // todos = lista de resultados de los huertos que se ha
   }
   if(pend){
     const i=RBZ.cel.findIndex(c=>RB_PEND.includes(c.t)); RBZ.brillo=i;
+    if(RBZ.opts.alParcial&&!varios){ const h=RBZ.R.cel.filter((c,k)=>c.t!==RBZ.cel[k].t).length; RBZ.parte=h; // lo que ya ha quedado hecho en esta parte
+      if(h){ rbRender(); const m=`¡Bien! ${h} casilla${h>1?'s':''} con trabajo hecho y ${pend>1?'quedan':'queda'} ${pend}. Guarda esta parte y haz otro programa para el resto, o añade más tarjetas a este.`; rbMsg(m,'good'); speakAuto(m); beep(660,0.1); return; } }
     rbRender(); const m=en+(rbTema()&&rbTema().pend?rbTema().pend(pend):`¡Casi! Aún queda${pend>1?'n':''} ${pend} cosa${pend>1?'s':''} por hacer. Mira la casilla que brilla.`);
     rbMsg(m,'bad'); speakAuto(m); beep(260,0.15,'sawtooth',0.03); return;
   }
   if(varios&&!todos){ rbRender(); const m=`¡En el huerto ${S.vi+1} funciona! Pulsa ▶ para probarlo en todos.`; rbMsg(m,'good'); speakAuto(m); return; }
   const cesta=(todos||[S.res]).reduce((a,r)=>a+(r.cesta||0),0);
   const n=rbCuenta(RBZ.prog), st=rbEstrellas(RBZ.R,n,RBZ.prog);
-  RBZ.fin={ok:true,estrellas:st,tarjetas:n,cesta,intentos:RBZ.att,prog:rbClona(RBZ.prog)};
+  RBZ.fin={ok:true,estrellas:st,tarjetas:n,cesta,intentos:RBZ.att,prog:rbClona(RBZ.prog),cel:RBZ.cel.map(c=>({t:c.t,c:c.c}))};
   let extra=''; if(RBZ.opts.alGanar){ try{ extra=RBZ.opts.alGanar(RBZ.fin)||''; }catch(e){ try{ apuntaFallo(e,'robot'); }catch(_){} } }
   rbRender();
   const m=(varios?`¡Funciona en los ${RBZ.R.vars.length} huertos! `:'')+(st===3?`¡Perfecto! ⭐⭐⭐ Lo has hecho con ${n} tarjetas.`:`${(rbTema()||{}).listo||'¡Huerto listo!'} ${'⭐'.repeat(st)} Con ${RBZ.R.best} tarjetas o menos conseguirías las tres estrellas.`)+(extra?' '+extra:'');
@@ -322,7 +329,7 @@ function openRobot(R,opts={}){
   $('#rb-title').textContent=T&&T.titulo?T.titulo(R,opts):'🤖 Huerto del robot';
   $('#rb-chip').textContent=(opts.catalog?'🧪 ':'')+(R.trabajo?'🌱 Trabajo de hoy · ':'')+(T&&T.chip?T.chip+' · ':'')+(R.modo==='flechas'?'Flechas':R.modo==='si'?'Condiciones':'Girar')+' · nivel '+R.nivel;
   $('#rb-ask').textContent=rbAyuda(R);
-  $('#rb-mision').innerHTML=`<div class="rbmis"><b>Hoy toca:</b> ${esc(T&&T.mision?T.mision(R):rbMision(R))}${R.max?` <span class="counter">· como mucho ${R.max} tarjetas</span>`:''}</div>`;
+  $('#rb-mision').innerHTML=`<div class="rbmis"><b>Hoy toca:</b> ${esc(T&&T.mision?T.mision(R):rbMision(R))}${R.max?` <span class="counter">· como mucho ${R.max} tarjetas</span>`:''}${opts.alParcial&&R.best>20?'<div class="counter">💡 ¿Mucho trabajo? Hazlo por partes: primero regar, luego recoger… o una zona cada vez.</div>':''}</div>`;
   rbMsg(''); show('robot'); rbRender();
   if(!RBZ.raf){ RBZ.last=0; RBZ.raf=requestAnimationFrame(rbBucle); }
   speakAuto(T&&T.mision?T.mision(R):rbMision(R));
