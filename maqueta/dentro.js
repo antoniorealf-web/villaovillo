@@ -14,7 +14,7 @@ function mdGiro(m,x,y,mv,dir){ const t=performance.now()/1000, dt=Math.min(0.1,M
   if(mv&&d>0.05&&d<80){ m.f+=d; const a=Math.atan2(dx,dy/MQ.J.SE); m.a+=Math.atan2(Math.sin(a-m.a),Math.cos(a-m.a))*Math.min(1,dt*12); } else if(!mv){ const b=(dir||1)*0.6; m.a+=Math.atan2(Math.sin(b-m.a),Math.cos(b-m.a))*Math.min(1,dt*4); }
   const s=Math.sin(m.a), r=Math.min(4,Math.round(Math.abs(Math.atan2(s,Math.cos(m.a)))/0.785)); return [r,s<0&&r>0&&r<4]; }
 function mdLado(k){ let m=MD.lado.get(k); if(!m){ if(MD.lado.size>60) MD.lado.clear(); MD.lado.set(k,m={}); } return m; }
-const mdSitio=(c,x,y)=>{ const m=c.getTransform(), k=Math.hypot(m.a,m.b)||1; return [(m.a*x+m.c*y+m.e)/k,(m.b*x+m.d*y+m.f)/k]; };
+const mdSitio=(c,x,y)=>{ const m=c.getTransform(), k=Math.hypot(m.a,m.b)||1; return [(m.a*x+m.c*y+m.e)/k+(curScreen==='corral'?GC.vx||0:curScreen==='house'&&GD.mode==='room'?GD.camX||0:0),(m.b*x+m.d*y+m.f)/k]; }; // la cámara que sigue a la niña no cuenta como andar
 
 /* ---------- las niñas ---------- */
 MD.antes.drawHero=drawHero;

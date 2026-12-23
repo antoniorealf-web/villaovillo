@@ -82,21 +82,27 @@ drawWallItem=function(c,f,x,y,t){ const n=mcMueble(f), im=n&&mqIm(n); if(!im) re
   if(f.k==='pizarra'){ const p=curScreen==='house'?GD.p:null, b=p?boardImage(p):null; if(b) c.drawImage(b,-39,-26,78,49); else if(!p){ c.strokeStyle='#fff'; c.lineWidth=2; c.beginPath(); c.moveTo(-24,0); c.quadraticCurveTo(-10,-14,4,0); c.quadraticCurveTo(16,12,26,-4); c.stroke(); } const k=p?boardOf(p).notes.length:0; for(let i=0;i<Math.min(3,k);i++){ c.fillStyle='rgba(0,0,0,.2)'; c.fillRect(15-i*13,-21+i*4,15,13); c.fillStyle=['#fff3a8','#ffd1dc','#d6ecff'][i]; c.fillRect(14-i*13,-22+i*4,15,13); } }
   c.restore(); };
 /* ---------- la casa: el cuarto ---------- */
-function mcCuarto(p,R,par){ MC.usa=true; const k=[R.wall,R.pat,R.floor,p.color,par?1:0].join(); if(MC.clave===k&&MC.cuarto) return MC.cuarto; const w=mqTinte((par?'lado_':'pared_')+R.pat,[R.wall,p.color]), s=R.floor==='moqueta'?mqTinte('piso_moqueta',[shade(p.color,0.5)]):mqIm('piso_'+R.floor); if(!w||!s) return null;
-  const cv=document.createElement('canvas'); cv.width=w.width; cv.height=w.height; const c=cv.getContext('2d'), e=w.width/RW.W; c.drawImage(s,0,0,cv.width,cv.height); if(!par) c.clearRect(384*e,66*e,132*e,142*e); c.drawImage(w,0,0); const g=c.createLinearGradient(0,330*e,0,380*e); g.addColorStop(0,'rgba(70,35,15,0)'); g.addColorStop(0.24,'rgba(70,35,15,.2)'); g.addColorStop(1,'rgba(70,35,15,0)'); c.fillStyle=g; c.fillRect(70*e,340*e,760*e,40*e); [...MQ.tin.keys()].filter(q=>/^(pared|lado|piso)_/.test(q)).forEach(q=>MQ.tin.delete(q)); MC.clave=k; return MC.cuarto=cv; }
+/* la sala entera: tres tramos seguidos de 760 (la pared del fondo, con la ventana, en medio). x de la sala: de -760 a 1660 */
+function mcCuarto(p,R){ MC.usa=true; const k=[R.wall,R.pat,R.floor,p.color].join(); if(MC.clave===k&&MC.cuarto) return MC.cuarto; const w=mqTinte('pared_'+R.pat,[R.wall,p.color]), s=R.floor==='moqueta'?mqTinte('piso_moqueta',[shade(p.color,0.5)]):mqIm('piso_'+R.floor); if(!w||!s) return null;
+  const e=1.2, cv=document.createElement('canvas'); cv.width=2420*e; cv.height=600*e; const c=cv.getContext('2d'); c.imageSmoothingQuality='high'; c.drawImage(s,0,0,cv.width,cv.height); c.clearRect((760+384)*e,66*e,132*e,142*e); c.drawImage(w,0,0,cv.width,cv.height);
+  const g=c.createLinearGradient(0,330*e,0,380*e); g.addColorStop(0,'rgba(70,35,15,0)'); g.addColorStop(0.24,'rgba(70,35,15,.2)'); g.addColorStop(1,'rgba(70,35,15,0)'); c.fillStyle=g; c.fillRect(70*e,340*e,2280*e,40*e); [...MQ.tin.keys()].filter(q=>/^(pared|piso)_/.test(q)).forEach(q=>MQ.tin.delete(q)); MC.clave=k; return MC.cuarto=cv; }
 MD.antes.drawRoom=drawRoom;
 drawRoom=function(t){
   const cv=$('#gcv'), p=GD.p; if(!cv||!p) return; const R=roomOf(p); if(!mdHay()||!MOTIVOS_MC.includes(R.pat)||!FLOORS.some(f=>f.k===R.floor&&!f.draw)) return MD.antes.drawRoom(t);
-  const par=GD.par||0, F=mcCuarto(p,R,par), c=cv.getContext('2d'); if(!F){ if(!mcEspera('cuarto')) return MD.antes.drawRoom(t); c.setTransform(1,0,0,1,0,0); c.fillStyle=R.wall; c.fillRect(0,0,cv.width,cv.height); return; }
-  const dt=Math.min(0.05,Math.max(0,t-(RM.last||t))); RM.last=t; roomMover(dt); c.setTransform(GD.k,0,0,GD.k,-(GD.camX||0)*GD.k,0); c.imageSmoothingQuality='high'; if(!par){ c.save(); c.beginPath(); c.rect(382,64,136,146); c.clip(); cvVista(c,382,64,136,146,t); c.restore(); } c.drawImage(F,0,0,RW.W,RW.H);
-  const nl=nightLevel(); if(nl<0.5&&!par){ c.fillStyle='rgba(255,246,200,.2)'; for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){ const X=505+a*66+b*34, Y=392+b*46; c.beginPath(); c.moveTo(X,Y); c.lineTo(X+60,Y); c.lineTo(X+91,Y+42); c.lineTo(X+31,Y+42); c.closePath(); c.fill(); } } // el sol que entra por la ventana
-  const sel=GD.mine&&invSel&&invSel.startsWith('fu_')?furn(invSel):null;
-  SU.luces=[]; cvLuces(R,par); cvDibujaPared(c,R,p,t,sel); // paredes libres (casa2.js)
-  if(sel&&sel.z==='floor'&&!par) suGuia(c,R,sel,t); SU.luces=[]; const cosas=par?[]:suCosas(c,R,p,t); cvLuces(R,par); cosas.concat(roomGente().filter(a=>!par||a===roomAndador()).map(a=>({y:a.y,d:()=>drawGenteRoom(c,a,t)}))).sort((a,b)=>a.y-b.y).forEach(o=>o.d()); if(sel&&sel.z==='floor'&&!par) suFantasma(c,R,sel,p,t);
-  if(cvDuerme()){ c.fillStyle='rgba(22,28,74,.3)'; c.fillRect(0,0,RW.W,RW.H); }
-  if(nl>0.3){ c.fillStyle=`rgba(22,28,74,${(0.34*nl).toFixed(3)})`; c.fillRect(0,0,RW.W,RW.H); c.save(); c.globalCompositeOperation='lighter'; SU.luces.forEach(([x,y,s])=>{ const g=c.createRadialGradient(x,y,4,x,y,170*s); g.addColorStop(0,'rgba(255,190,100,.5)'); g.addColorStop(1,'rgba(255,190,100,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,170*s,0,7); c.fill(); }); c.restore(); }
-  cvFlechas(c,t);
+  const F=mcCuarto(p,R), c=cv.getContext('2d'); if(!F){ if(!mcEspera('cuarto')) return MD.antes.drawRoom(t); c.setTransform(1,0,0,1,0,0); c.fillStyle=R.wall; c.fillRect(0,0,cv.width,cv.height); return; }
+  const dt=Math.min(0.05,Math.max(0,t-(RM.last||t))); RM.last=t; roomMover(dt); const x0=Math.round((GD.camX||0)*GD.k)/GD.k, vw=GD.roomVW||RW.W, ve=(a,b)=>b>x0&&a<x0+vw, Q=[-1,0,1].filter(q=>ve(q*760,q*760+900));
+  c.setTransform(GD.k,0,0,GD.k,-x0*GD.k,0); c.imageSmoothingQuality='high'; if(ve(382,518)){ c.save(); c.beginPath(); c.rect(382,64,136,146); c.clip(); cvVista(c,382,64,136,146,t); c.restore(); } { const e=F.width/2420, a=Math.max(0,Math.floor((x0+760)*e)), n=Math.min(F.width-a,Math.ceil(vw*e)+2); c.drawImage(F,a,0,n,F.height,a/e-760,0,n/e,RW.H); }
+  const nl=nightLevel(); if(nl<0.5&&ve(500,680)){ c.fillStyle='rgba(255,246,200,.2)'; for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){ const X=505+a*66+b*34, Y=392+b*46; c.beginPath(); c.moveTo(X,Y); c.lineTo(X+60,Y); c.lineTo(X+91,Y+42); c.lineTo(X+31,Y+42); c.closePath(); c.fill(); } } // el sol que entra por la ventana
+  const sel=GD.mine&&invSel&&invSel.startsWith('fu_')?furn(invSel):null, L=[], cosas=[]; CV.luz.clear(); // paredes libres, luces y tramos: casa2.js
+  const en=(q,f)=>{ c.save(); c.translate(q*760,0); const g=GD.fantasma; if(g) GD.fantasma={x:g.x-q*760,y:g.y}; cvZona(q,f); GD.fantasma=g; c.restore(); };
+  Q.forEach(q=>{ SU.luces=[]; cvLuces(R,q); en(q,()=>cvDibujaPared(c,R,p,t,sel,q)); });
+  Q.forEach(q=>en(q,()=>{ const Z=cvZR(R,q); if(sel&&sel.z==='floor') suGuia(c,Z,sel,t); suCosas(c,Z,p,t).forEach(o=>cosas.push({y:o.y,d:()=>{ const n=SU.luces.length; en(q,o.d); for(let i=n;i<SU.luces.length;i++) SU.luces[i][0]+=q*760; }})); cvLuces(R,q); SU.luces.forEach(l=>L.push([l[0]+q*760,l[1],l[2]])); }));
+  SU.luces=L; cosas.concat(roomGente().map(a=>({y:a.y,d:()=>drawGenteRoom(c,a,t)}))).sort((a,b)=>a.y-b.y).forEach(o=>o.d());
+  if(sel&&sel.z==='floor'&&GD.fantasma){ const q=cvQ(GD.fantasma.x,GD.fantasma.y); en(q,()=>suFantasma(c,cvZR(R,q),sel,p,t)); }
+  if(cvDuerme()){ c.fillStyle='rgba(22,28,74,.3)'; c.fillRect(x0,0,vw,RW.H); }
+  if(nl>0.3){ c.fillStyle=`rgba(22,28,74,${(0.34*nl).toFixed(3)})`; c.fillRect(x0,0,vw,RW.H); c.save(); c.globalCompositeOperation='lighter'; SU.luces.forEach(([x,y,s])=>{ if(!ve(x-170*s,x+170*s)) return; const g=c.createRadialGradient(x,y,4,x,y,170*s); g.addColorStop(0,'rgba(255,190,100,.5)'); g.addColorStop(1,'rgba(255,190,100,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,170*s,0,7); c.fill(); }); c.restore(); }
+  cvFlechas(c);
 };
 const MOTIVOS_MC=['liso','rayas','lunares','flores','estrellas','nav_papel'];
 /* al volver al pueblo se sueltan las escenas grandes */
-{ const f=mdSuelta; mdSuelta=function(){ f(); if(curScreen!=='village'||!MC.usa) return; MC.usa=false; for(const [n,b] of MQ.im) if(/^(esc_|most_|pared_|lado_|piso_|vt_)/.test(n)){ b.close&&b.close(); MQ.im.delete(n); } if(MC.cuarto){ MC.cuarto=null; MC.clave=''; } }; }
+{ const f=mdSuelta; mdSuelta=function(){ f(); if(curScreen!=='village'||!MC.usa) return; MC.usa=false; for(const [n,b] of MQ.im) if(/^(esc_|most_|pared_|piso_|vt_)/.test(n)){ b.close&&b.close(); MQ.im.delete(n); } if(MC.cuarto){ MC.cuarto=null; MC.clave=''; } }; }
