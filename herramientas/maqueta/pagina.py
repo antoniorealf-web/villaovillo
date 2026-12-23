@@ -25,6 +25,6 @@ h = re.sub(r'<link rel="manifest"[^>]*>\n?', '', h); h = re.sub(r'<script>/\* \?
 h = h.replace('<head>', '<head>\n' + CAB, 1)
 v = re.search(r'name="villa-version" content="([^"]+)"', h).group(1)
 import time; q = time.strftime('%m%d%H%M%S')
-fin = ''.join(f'<script src="maqueta/{f}.js?v={q}"></script>\n' for f in ('motor', 'escena', 'campo', 'dentro', 'casa', 'navidad', 'acuario', 'enchufa')) + '<script>\n' + m + '</script>\n'
+fin = ''.join(f'<script src="maqueta/{f}.js?v={q}"></script>\n' for f in ('motor', 'escena', 'campo', 'dentro', 'casa', 'navidad', 'acuario', 'joyero', 'enchufa')) + '<script>\n' + m + '</script>\n'
 assert h.count('</body>') == 1 and 'manifest' not in h.split('</head>')[0].replace('manifestar', '')
 os.makedirs(os.path.join(R, 'c'), exist_ok=True); open(os.path.join(R, 'c/index.html'), 'w', encoding='utf-8').write(h.replace('</body>', fin + '</body>')); print('c/index.html', v)

@@ -10,7 +10,7 @@ from PIL import Image
 from playwright.async_api import async_playwright
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PPU = 100; T = 800
-PUNTOS = lambda n: 150 if n.startswith('most_') else 120 if n.startswith(('bl_', 'aq_')) else 130 if n.startswith(('m_', 'punto')) else 220 if n.startswith('h_') else 150 if n.startswith(('bancal', 'paja', 'gallineroG')) else PPU  # más puntos para lo que se ve más grande por dentro
+PUNTOS = lambda n: 150 if n.startswith('most_') else 110 if n.startswith('jy_c_') else 200 if n.startswith('jy_') else 120 if n.startswith(('bl_', 'aq_')) else 130 if n.startswith(('m_', 'punto')) else 220 if n.startswith('h_') else 150 if n.startswith(('bancal', 'paja', 'gallineroG')) else PPU  # más puntos para lo que se ve más grande por dentro
 def img(u): return Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA')
 def recorta(im, a, u=4):
     # quita el borde transparente (dibujar píxeles vacíos también cuesta en la tablet) y corrige el punto de apoyo
@@ -40,7 +40,7 @@ async def main(sal, rapido, solo, nv=0):
             J['img'][n] = d; guarda(); print(n, r['w'], r['h'], flush=True)
         for n in I['hojas']:
             if not q(n): continue
-            r = await pg.evaluate('([n,l,v])=>hoja(n,l,v)', [n, max(4, N // (6 if n.startswith('pa_') else 3)), nv]); im = img(r['u']); w, h = r['a'][2:]; F = im.height // h; bs = [z for z in (im.crop((c * w, f * h, c * w + w, f * h + h)).getchannel('A').point(lambda v: 255 if v > 4 else 0).getbbox() for f in range(F) for c in range(r['n'])) if z]
+            r = await pg.evaluate('([n,l,v])=>hoja(n,l,v)', [n, max(4, N // (6 if n.startswith(('pa_', 'jn_')) else 3)), nv]); im = img(r['u']); w, h = r['a'][2:]; F = im.height // h; bs = [z for z in (im.crop((c * w, f * h, c * w + w, f * h + h)).getchannel('A').point(lambda v: 255 if v > 4 else 0).getbbox() for f in range(F) for c in range(r['n'])) if z]
             x0, y0, x1, y1 = [g(z[k] for z in bs) for k, g in enumerate((min, min, max, max))]; x0 = max(0, x0 - 1); y0 = max(0, y0 - 1); x1 = min(w, x1 + 1); y1 = min(h, y1 + 1)  # todas las casillas recortadas igual
             def corta(v):
                 o = Image.new('RGBA', ((x1 - x0) * r['n'], (y1 - y0) * F))

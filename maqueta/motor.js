@@ -19,7 +19,7 @@ function mqPide(n){ // pide una imagen una sola vez; si falla la wifi, se vuelve
   MQ.pide.set(n,p); p.catch(()=>setTimeout(()=>MQ.pide.delete(n),4000)); return p;
 }
 function mqIm(n){ const b=MQ.im.get(n); if(!b) mqPide(n).catch(()=>{}); return b; } // la imagen, o la pide y ya saldrá
-const MQ_LUEGO=/^(f_|o_|h_|a_|an_|gn_|pe_|pa_|vg_|g_|jv_|j_|bancal|paja$|nina_|comedero|bebedero|estanque|establo|casetaPerro|cuenco|nidal|nido|espantaN|cartelN|veleta|campana|pedestal|gallineroG|m_|most_|esc_|pared_|piso_|punto|vt_|bl_|aq_|pz_|chispin)/; // no se cargan al empezar: cada partida usa solo unas pocas
+const MQ_LUEGO=/^(f_|o_|h_|a_|an_|gn_|pe_|pa_|vg_|g_|jv_|j_|bancal|paja$|nina_|comedero|bebedero|estanque|establo|casetaPerro|cuenco|nidal|nido|espantaN|cartelN|veleta|campana|pedestal|gallineroG|m_|most_|esc_|pared_|piso_|punto|vt_|bl_|aq_|pz_|chispin|jy_|jn_)/; // no se cargan al empezar: cada partida usa solo unas pocas
 function mqEstilo(p){ const s=lookOf(p).style; return ['coletas','melena','mono','corto'].includes(s)?s:'coletas'; }
 async function mqCarga(){
   try{
@@ -86,5 +86,5 @@ function mqGente(c,n,x,y,q,o){
   const dx=x-m.x, dy=y-m.y, d=Math.hypot(dx,dy); m.x=x; m.y=y; if(d>0.15&&d<60){ m.f+=d/(o&&o.paso||58); m.st=0; const a=Math.atan2(dx,dy/MQ.J.SE); let da=a-m.a; da=Math.atan2(Math.sin(da),Math.cos(da)); m.a+=da*Math.min(1,dt*14); } else { m.st+=dt; if(m.st>0.7){ const b=Math.abs(m.a)>0.9?Math.sign(m.a)*0.5:m.a*0.5; m.a+=(b-m.a)*Math.min(1,dt*5); } }
   const r=Math.min(4,Math.round(Math.abs(Math.atan2(Math.sin(m.a),Math.cos(m.a)))/0.785)), izq=Math.sin(m.a)<0, anda=m.st<0.12, k=anda?Math.floor(((m.f%1)+1)%1*h.p):o&&o.cerr?h.p+1:h.p, s=o&&o.s||1, w=(o&&o.som||34)*s, hop=o&&o.hop||0;
   c.globalAlpha=0.26*(1-Math.min(0.5,hop/20)); c.fillStyle='#1c3422'; c.beginPath(); c.ellipse(x+5*s,y-3*s,w*0.62,w*0.27,-0.12,0,7); c.fill(); c.globalAlpha=1;
-  const u={s,q:h.q,fl:izq&&r>0&&r<4,yy:anda?1:1+Math.sin(t*2.2+x*0.1)*0.006}; mqPon(c,im,h.a,x,y-hop,u,k*h.a[2],r*h.a[3]); if(o&&o.capas) for(const p of o.capas){ const g=MQ.J.hoja[p], b=g&&mqIm(p); if(b) mqPon(c,b,g.a,x,y-hop,Object.assign({},u,{q:g.q}),k*g.a[2],r*g.a[3]); } mqNormal(c);
+  const u={s,q:h.q,fl:izq&&r>0&&r<4,yy:anda?1:1+Math.sin(t*2.2+x*0.1)*0.006}; mqPon(c,im,h.a,x,y-hop,u,k*h.a[2],r*h.a[3]); if(o&&o.capas) for(let p of o.capas){ let b; if(Array.isArray(p)) [p,b]=p; const g=MQ.J.hoja[p]; b=g&&(b||mqIm(p)); if(b) mqPon(c,b,g.a,x,y-hop,Object.assign({},u,{q:g.q}),k*g.a[2],r*g.a[3]); } mqNormal(c);
 }

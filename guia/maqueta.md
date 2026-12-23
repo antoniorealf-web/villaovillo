@@ -60,7 +60,7 @@ Peces en hojas `pz_<forma>` (6 pasos, colores `c` y `c2` por ranuras 0 y 1), ado
 Se hacen solo en la página escondida; las niñas no los ven hasta el estreno.
 1. Granja más grande: hecho.
 2. Casa: paredes libres, objetos que hacen algo y visitas de vecinos.
-3. Pulsera: joyero con patrones y jerarquía de joyas (piezas que se juntan en otra más especial).
+3. Pulsera: joyero con patrones, jerarquía de joyas y libro: hecho (`guia/joyero.md`). El día del estreno, `maqueta/joyero.js` pasa a `paquetes/`.
 4. Roque: textos más largos, en páginas, con ilustraciones.
 
 ## Avisos

@@ -24,7 +24,9 @@ drawHero=function(c,x,y,o){
   if(o.monta){ k=13; [r,fl]=o.monta; } else if(o.sit){ k=o.brazos==='arriba'?12:11; y+=(19.8-22.5)*s; }
   else { const [X,Y]=mdSitio(c,x,y); if(!quieta) [r,fl]=mdGiro(mdLado('n'+L.dress+L.hair+st+curScreen),X/s,Y/s,o.moving,o.dir); if(o.moving) k=Math.floor(((mdLado('n'+L.dress+L.hair+st+curScreen).f/58)%1)*h.p); else if(o.wave){ k=10; r=0; fl=false; } mdSombra(c,x,y-1,20*s); }
   const m=c.getTransform(); if(!o.moving&&!o.sit&&!o.monta) c.transform(1,0,0,1+Math.sin(t*2.2)*0.006,0,-y*Math.sin(t*2.2)*0.006);
-  mdHoja(c,n,k,r,x,y-(o.hop||0)-(o.wave?Math.abs(Math.sin(t*7))*2:0),s,fl,im); c.setTransform(m); };
+  const Y=y-(o.hop||0)-(o.wave?Math.abs(Math.sin(t*7))*2:0); mdHoja(c,n,k,r,x,Y,s,fl,im); if(L.joya) mdJoya(c,L.joya,st,k,r,x,Y,s,fl); c.setTransform(m); };
+/* la joya que lleva puesta (joyero.js): hoja jn_<clase>_<peinado>, mismas casillas que la niña */
+function mdJoya(c,j,st,k,r,x,y,s,fl){ const n='jn_'+j.cl+'_'+st, b=MQ.J.hoja[n]&&mqTinte(n,j.cols); if(b) mdHoja(c,n,k,r,x,y,s,fl,b); }
 /* ---------- los vecinos ---------- */
 MD.antes.drawNPCFig=drawNPCFig;
 drawNPCFig=function(c,k,x,y,o){
