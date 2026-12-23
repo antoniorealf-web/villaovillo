@@ -83,7 +83,7 @@ function cvObra(c,d,p,x,y,w,h){ c.save(); c.beginPath(); c.rect(x-w/2,y-h/2,w,h)
   if(!d){ c.fillStyle='#b9a58c'; c.font="800 26px 'Baloo 2',sans-serif"; c.textAlign='center'; c.textBaseline='middle'; c.fillText('?',x,y+2); }
   else if(d.t==='tela'){ const v=cvTela(d), e=Math.max(w/v.width,h/v.height); c.drawImage(v,x-v.width*e/2,y-v.height*e/2,v.width*e,v.height*e); }
   else if(d.t==='pint'){ const q=(cvLee(p).pint||[]).find(o=>o.id===d.id), im=q&&cvFoto(q.img); if(im) c.drawImage(im,x-w/2,y-h/2,w,h); }
-  else if(d.t==='post'){ const X=typeof roqPais==='function'&&roqPais(d.id); if(X){ c.fillStyle=X.col; c.fillRect(x-w/2,y-h/2,w,h); c.font=Math.round(h*0.56)+'px serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#000'; c.fillText(X.e,x,y-h*0.1); c.font=`800 ${Math.round(h*0.2)}px 'Baloo 2',sans-serif`; c.fillStyle='#3a2a20'; c.fillText(X.lugar,x,y+h*0.36,w-6); } }
+  else if(d.t==='post'){ const X=typeof roqPais==='function'&&roqPais(d.id), im=X&&mqIm('ctp_'+X.id); if(im){ const e=Math.max(w/im.width,h/im.height); c.drawImage(im,x-im.width*e/2,y-im.height*e/2,im.width*e,im.height*e); } else if(X){ c.fillStyle=X.col; c.fillRect(x-w/2,y-h/2,w,h); c.font=Math.round(h*0.56)+'px serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#000'; c.fillText(X.e,x,y-h*0.1); c.font=`800 ${Math.round(h*0.2)}px 'Baloo 2',sans-serif`; c.fillStyle='#3a2a20'; c.fillText(X.lugar,x,y+h*0.36,w-6); } }
   c.restore(); }
 /* en el caballete se ve su último cuadro */
 function cvCaballete(c){ const p=curScreen==='house'?GD.p:P(), L=cvLee(p).pint||[], im=L.length&&cvFoto(L[L.length-1].img); if(im) c.drawImage(im,-25,-70,50,36); }

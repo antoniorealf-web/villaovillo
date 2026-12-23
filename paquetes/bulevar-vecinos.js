@@ -83,12 +83,13 @@ function roqMapa(resalta,pins,col){ const M=window.MUNDO; if(!M) return ''; let 
 function roqFicha(X){ return `<div style="font-size:16px;text-align:center;margin:2px 0 6px">🌍 ${esc(X.cont)} · 🏛️ Capital: ${esc(X.capital)} · 💬 ${esc(X.idioma)}</div>`; }
 function roqPostal(X,w){ w=w||140; return `<div style="display:inline-block;width:${w}px;margin:5px;border-radius:12px;background:${X.col};border:4px solid #fffaf1;box-shadow:0 2px 0 rgba(0,0,0,.25);padding:6px 4px;text-align:center;vertical-align:top"><div style="font-size:${Math.round(w*0.36)}px;line-height:1.2">${X.e}</div><div style="font-weight:800;font-size:${w>120?17:14}px;color:#3a2a20;background:rgba(255,255,255,.7);border-radius:8px">${esc(X.lugar)}</div></div>`; }
 function roqPostalGris(){ return `<div style="display:inline-block;width:90px;height:96px;margin:5px;border-radius:12px;background:#e6ddd0;border:4px dashed #c9b9a2;vertical-align:top;font-size:34px;line-height:96px;text-align:center;color:#b0a08a">?</div>`; }
+async function roqCuenta(p,X,c,tit,cab){ const C=X.caps[c]; await say({face:'🦊',name:tit,text:bvG6(p)?C.t6:C.t9,html:cab}); }
 async function roqCapitulo(p,X,c,modo){ // modo: 'cap' (día nuevo), 'repasa' (pregunta fallada) o 'recuerdo' (sin premio)
-  const g6=bvG6(p), C=X.caps[c], R=roqD(p);
+  const C=X.caps[c], R=roqD(p);
   const cab=c===0?roqMapa(X.iso,[[X.ll,'#e4574f',X.lugar]],'#f29b38')+roqFicha(X):`<div style="text-align:center">${roqPostal(X,110)}</div>`;
   const tit=modo==='repasa'?`Repaso de mi viaje a ${X.lugar}`:`${X.lugar} · día ${c+1} de 3`;
   if(modo==='repasa') await say({face:'🦊',name:'Roque el zorro',text:`¿Te acuerdas de mi viaje a ${X.lugar}? Hay una pregunta que se te resistió. Te lo vuelvo a contar y, si la aciertas a la primera, ¡la postal es tuya!`});
-  await say({face:'🦊',name:tit,text:g6?C.t6:C.t9,html:cab});
+  await roqCuenta(p,X,c,tit,cab,modo);
   const n=await bvQuiz(p,'🦊','Roque pregunta',C.p,c===0?roqMapa(X.iso,[[X.ll,'#e4574f']],'#f29b38'):`<div style="text-align:center">${roqPostal(X,100)}</div>`);
   if(modo==='recuerdo'){ R.hoy.hecho=true; saveQuiet(); return say({face:'🦊',name:'Roque el zorro',text:'¡Qué bien recuerdas mis viajes! Pronto tendré viajes nuevos.'}); }
   const P0=R.pais; if(!P0||P0.id!==X.id) return; R.hoy.hecho=true;

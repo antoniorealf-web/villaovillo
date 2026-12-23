@@ -51,6 +51,13 @@ Decidido por Antonio (22 dic 2026): profundidad «Suave» de serie y un ajuste e
 ## Pecera (`acuario.js`, 23 dic 2026)
 Peces en hojas `pz_<forma>` (6 pasos, colores `c` y `c2` por ranuras 0 y 1), adornos `aq_*` y `aq_fondo`. Los movimientos siguen en `pecera.js`. Un pez con una forma nueva necesita su hoja en `PEZ`.
 
+## Cuentos de Roque
+
+- `maqueta/roque-cuentos.js` (`ROQUE_CUENTOS[id][día] = {g6:[2 páginas], g9:[3 páginas], f:[encuadres]}`) y `maqueta/roque.js` (lector `rqLibro`, `rqPags`, postal con foto, álbum que se toca para releer sin premio, `rqMuestra`). Las preguntas, los premios y lo guardado siguen en `contenido/roque.js` y `paquetes/bulevar-vecinos.js`; el enganche es `roqCuenta(p,X,c,tit,cab,modo)`. No guarda nada nuevo.
+- La respuesta de cada pregunta tiene que poder leerse en los dos textos. Un país nuevo: sus datos en `contenido/roque.js`, su cuento aquí, tres escenas en `herramientas/maqueta/cuentos.js` y su postal en `POST` (`cuentos.py`).
+- Ilustraciones: `python3 herramientas/maqueta/cuentos.py <carpeta> [--rapido] [r05*]` saca `ct_<país>_<día>.webp` (1280×720) y `ctp_<país>.webp`. En el estreno se cargan al abrir el cuento; hay que añadirlas a la copia sin wifi.
+- Prueba: `python3 pruebas/roque_cuentos.py [carpeta]`.
+
 ## Falta para el estreno
 1. Lo que se construya nuevo (laboratorio, solares) necesita su pieza. El puente a medio hacer no hace falta: ya está construido.
 2. Ensayo con copias de las partidas reales de las niñas (sin guardarlas en el repositorio).
