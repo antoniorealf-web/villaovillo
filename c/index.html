@@ -7,8 +7,8 @@
 /* Página escondida: hecha con herramientas/maqueta/pagina.py, no se edita a mano. */
 { // 1) guardado aparte: todo lo que se lee o se escribe aquí lleva otro nombre delante
   const A='maqueta:', S=Storage.prototype; for(const f of ['getItem','setItem','removeItem']){ const o=S[f]; S[f]=function(k,...r){ return o.call(this,A+k,...r); }; } S.clear=function(){};
-  // 2) siempre modo prueba y un día sin Navidad
-  history.replaceState(null,'',location.pathname+'?prueba&fecha=2027-02-10'+(location.hash||''));
+  // 2) siempre modo prueba y el día que se elija en la barra (de serie, Navidad)
+  history.replaceState(null,'',location.pathname+'?prueba&fecha='+(localStorage.getItem('fecha')||'2026-12-28')+(location.hash||''));
   // 3) sin copia sin wifi
   try{ delete Navigator.prototype.serviceWorker; }catch(e){}
 }
@@ -328,12 +328,14 @@
 <script src="js/nucleo/catalogo.js?v=20261222-180818"></script>
 <script src="js/inicio.js?v=20261222-180818"></script>
 
-<script src="maqueta/motor.js?v=1222235629"></script>
-<script src="maqueta/escena.js?v=1222235629"></script>
-<script src="maqueta/campo.js?v=1222235629"></script>
-<script src="maqueta/dentro.js?v=1222235629"></script>
-<script src="maqueta/casa.js?v=1222235629"></script>
-<script src="maqueta/enchufa.js?v=1222235629"></script>
+<script src="maqueta/motor.js?v=1223010006"></script>
+<script src="maqueta/escena.js?v=1223010006"></script>
+<script src="maqueta/campo.js?v=1223010006"></script>
+<script src="maqueta/dentro.js?v=1223010006"></script>
+<script src="maqueta/casa.js?v=1223010006"></script>
+<script src="maqueta/navidad.js?v=1223010006"></script>
+<script src="maqueta/acuario.js?v=1223010006"></script>
+<script src="maqueta/enchufa.js?v=1223010006"></script>
 <script>
 /* Pueblo de muestra: dos partidas inventadas con casi todo construido, y los botones para mirarlo. */
 {
@@ -356,14 +358,21 @@
     const o=DB.profiles[0].jardin.cel.find(o=>o&&plTipo(o.k)==='arbol'); if(o&&!(o.en&&o.en.some(Boolean))) o.en=['sh_columpio','sh_farolillo']; saveQuiet();
   }catch(e){ console.error('muestra: '+e.message); }
   try{ DB.profiles.forEach((p,i)=>{ const R=roomOf(p); if(p.muestra3) return; p.muestra3=1; ['silla','mesa','cama','sofa','lampara','planta','osito','lanas','muneca','estante','caballete','pecera','piano',i?'alf_m':'alf_r'].forEach((k,j)=>casaPonCerca(R,'fu_'+k,j%4,(j*3)%9)); R.wl=['fu_pizarra','fu_cuadro','fu_guirnalda','fu_mapa','fu_reloj',i?'fu_estrella':'fu_espejo']; R.pat=i?'flores':'liso'; R.wall=i?'#fde2e4':'#e2ecfb'; for(const w of WALLPATS) R.owned[w.k]=1; for(const w of FLOORS) R.owned[w.k]=1; p.obras.vistos={lia:[],rufo:[]}; }); saveQuiet(); }catch(e){ console.error('muestra: '+e.message); }
+  try{ // Navidad completa: árbol, Belén de la plaza, coronas, un Belén montado, muebles y jardín
+    DB.profiles.forEach((p,i)=>{ if(p.muestra4) return; p.muestra4=1; const D=paqDatosNina(p,'navidad'); D.arbol=D.arbol||{}; const ad=D.arbol['2026']={}; NAV_ADORNOS.forEach((a,j)=>{ if(j%2===i) ad[a.id]='2026-12-20'; }); p.obras.a.belenPlaza=250; D.puerta=1; if(!i) D.carta={'2026':{t:'Queridos Reyes Magos…',d:'2026-12-20'}};
+      const b=blDatos(p); BL_PIEZAS.forEach(x=>{ b.own[x.id]=1; }); b.amp=i?0:1; b.cielo=i?'tarde':'noche'; b.suelo=i?'arena':'musgo'; BL_LUZ.forEach(x=>{ b.luz[x.id]=1; }); BL_ANIM.forEach(x=>{ b.anim[x.id]=1; });
+      const o=i?0:150; b.esc=[['montana',170,372],['castillo',760,362,0],['nube',250,130],['estrella',470,190],['luna',800,110],['palmera',60,400],['casa1',620,378,0],['casa2',330,372,0],['portal',450,410],['buey',400,400,0],['mula',510,402,0,1],['maria',415,428,0],['nino',452,436,0],['jose',492,428,0],['angel2',450,262,0],['molino',860,400,0],['pozo',690,432,0],['puente',210,470],['rio',160,474],['rio',300,470],['oveja',110,440],['oveja2',60,470],['pastor',150,440],['pastora',560,470],['fuego',600,476,0],['pastor2',640,478],['melchor',250,440],['gaspar',290,446],['baltasar',335,452],['camello',220,436,0],['paje',372,470,0],['panadero',760,470,0],['herrero',850,474,0],['castanera',700,484,0],['gallina',480,484],['pato',300,466,0],['perro',520,484],['yo9',410,482,0],['yo6',446,486,0],['alcalde',560,430,0]].map(([k,x,y,s,f])=>({i:k,x:x+o,y,s:s==null?1:s,f:f||0}));
+      const R=roomOf(p); ['mesa','cama','estante','caballete'].forEach(k=>{ const j=R.suelo.findIndex(q=>q&&q.k==='fu_'+k); if(i&&j>=0) R.suelo[j]=null; }); ['arbolito','chimenea','belen','regalos','pascua','osito','musica',...(i?['jengibre','castillo','patines']:['telescopio','bici','teclado','libros'])].forEach((k,j)=>casaPonCerca(R,'fu_nav_'+k,j%4,(j*4+1)%9)); if(i){ R.wl=['fu_nav_corona','fu_nav_acebo','fu_nav_calcetin','fu_nav_adviento','fu_nav_copos','fu_nav_farolillos']; R.owned.nav_papel=1; R.pat='nav_papel'; R.wall='#cfe3d4'; } p.aqua={fish:['naranja','azul','rosa','globo','luna','caballito','pulpo',i?'tortuga':'arcoiris'].map((k,j)=>({k,id:'f'+j})),deco:AQDECO.map(q=>q.k),fed:null};
+      if(jdPonCerca) ['sh_nav_abeto','sh_nav_reno','sh_nav_trineo','sh_nav_muneco','sh_nav_regalo'].forEach((k,j)=>jdPonCerca(p,{k},[1,5,6,3,2][j],[4,9,3,10,1][j]%JD.C)); }); saveQuiet();
+  }catch(e){ console.error('muestra: '+e.message); }
   const d=document.createElement('div'); d.id='mqbar'; d.innerHTML='<button data-a="abre">🎛️</button><span></span>';
   const st=document.createElement('style'); st.textContent=`#mqbar{position:fixed;left:10px;bottom:74px;z-index:60;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 20px);font:700 15px 'Baloo 2',sans-serif;align-items:center}#mqbar span{display:none;gap:6px;flex-wrap:wrap;align-items:center;background:rgba(255,250,241,.94);border-radius:18px;padding:6px 8px}#mqbar.on span{display:flex}
 #mqbar button{font:inherit;min-height:44px;min-width:44px;padding:4px 12px;border:0;border-radius:14px;background:#fff3d6;color:#5a3d22}#mqbar button.sel{background:#5a3d22;color:#fff}#mqbar b{padding:0 8px}`; document.head.append(st); document.body.append(d);
   const sp=d.querySelector('span'), va=(x,y)=>{ player.x=player.tx=x; player.y=player.ty=y; player.path=[]; player.act=null; cam.ok=false; if(curScreen!=='village') show('village'); };
   const B=[['Berta',()=>{ DB.cur=0; setupNPCs(); updateHUD(); },()=>DB.cur===0],['Cintia',()=>{ DB.cur=1; setupNPCs(); updateHUD(); },()=>DB.cur===1],['☀️',()=>{ DB.dayMode='dia'; },()=>DB.dayMode==='dia'],['🌙',()=>{ DB.dayMode='noche'; },()=>DB.dayMode==='noche'],
     ...Object.keys(MQ_HONDO).map(k=>['Prof. '+MQ_HONDO[k][1].toLowerCase().replace('sin efecto','no'),()=>{ DB.hondo=k; },()=>mqHondo()===k]),
-    ['Plaza',()=>va(1200,940)],['Casas',()=>va(540,900)],['Bulevar',()=>va(1330,1950)],['Granja',()=>va(1330,-44)],['Huerto',()=>va(2480,810)],['Almendro',()=>va(2100,1110)],['🏡 Jardín',()=>{ houseView='garden'; openHouse(DB.cur); }],['🐄 Corral',()=>openCorral(P())],['🛋️ Casa',()=>{ houseView='room'; openHouse(DB.cur); }],['🏪 Tienda',()=>openShop()],['🥐 Panadería',()=>openBakery()],['🦉 Biblioteca',()=>openLibrary()],['🧶 Telar',()=>openWorkshop()],['🏗️ Taller',()=>openTaller()],['🥕 Huerto',()=>openHuerto()],['🐑 Pastoreo',()=>{ const R=RB_TEMAS.pastoreo.genera({modo:'girar',nivel:4},'m'+Date.now()); R.perro={raza:DB.cur?'corgi':'collie',e:2,collar:P().color,n:'Lana',acc:gjPerroAcc(gjPerro(P()))}; openRobot(R,{catalog:true,volver:()=>show('village')}); }]];
-  B.forEach(([t,f,s])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{ f(); nightCache.t=0; saveQuiet(); pinta(); }; b._s=s; sp.append(b); }); const fps=document.createElement('b'); sp.append(fps);
+    ...[['2026-12-28','🎄 28 dic'],['2027-01-05','👑 5 ene'],['2027-01-06','🎁 6 ene'],['2027-01-08','🌱 8 ene'],['2027-04-15','🌷 Abril']].map(([f,t])=>[t,()=>{ localStorage.setItem('fecha',f); location.reload(); },()=>today()===f]),['Plaza',()=>va(1200,960)],['Lago',()=>va(700,1330)],['Casas',()=>va(540,900)],['Bulevar',()=>va(1330,1950)],['Granja',()=>va(1330,-44)],['Huerto',()=>va(2480,810)],['Almendro',()=>va(2100,1110)],['🏡 Jardín',()=>{ houseView='garden'; openHouse(DB.cur); }],['🐄 Corral',()=>openCorral(P())],['🛋️ Casa',()=>{ houseView='room'; openHouse(DB.cur); }],['🏪 Tienda',()=>openShop()],['🥐 Panadería',()=>openBakery()],['🦉 Biblioteca',()=>openLibrary()],['🧶 Telar',()=>openWorkshop()],['🏗️ Taller',()=>openTaller()],['🌟 Belén',()=>openBelen(P(),'pueblo')],['🐠 Pecera',()=>openAqua(P())],['🥕 Huerto',()=>openHuerto()],['🐑 Pastoreo',()=>{ const R=RB_TEMAS.pastoreo.genera({modo:'girar',nivel:4},'m'+Date.now()); R.perro={raza:DB.cur?'corgi':'collie',e:2,collar:P().color,n:'Lana',acc:gjPerroAcc(gjPerro(P()))}; openRobot(R,{catalog:true,volver:()=>show('village')}); }]];
+  B.forEach(([t,f,s])=>{ if(!AMPLIO&&!ampActivo()&&/^(Bulevar|Granja|Huerto|Almendro|🐄|🥕)/u.test(t)) return; const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{ f(); nightCache.t=0; saveQuiet(); pinta(); }; b._s=s; sp.append(b); }); const fps=document.createElement('b'); sp.append(fps);
   const pinta=()=>sp.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',!!(b._s&&b._s()))); pinta(); d.firstChild.onclick=()=>d.classList.toggle('on');
   let n=0,t0=performance.now(); const cuenta=t=>{ n++; if(t-t0>1000){ fps.textContent=Math.round(n*1000/(t-t0))+' img/s'; n=0; t0=t; } requestAnimationFrame(cuenta); }; requestAnimationFrame(cuenta);
   setInterval(()=>{ d.style.display=curScreen==='village'&&!VISIT&&!document.querySelector('#dlg.on')?'flex':'none'; },300);

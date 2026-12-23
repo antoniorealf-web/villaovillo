@@ -79,7 +79,7 @@ MD.antes.jdObjeto=jdObjeto;
 jdObjeto=function(c,o,x,y,t,esc,i,fant){ const k=jdK(o.k), n='o_'+k.replace(/^sh_/,''), a=mdHay()&&MQ.J.img[n]; if(!a||!mqIm(n)) return MD.antes.jdObjeto(c,o,x,y,t,esc,i,fant); const jn=!fant&&jgEn(o), g=n==='o_tiovivo'?'g_tiovivo':n==='o_noria'?'g_noria':'';
   c.save(); c.translate(x,y); if(esc&&esc!==1) c.scale(esc,esc); if(!fant) mqManchita(c,0,0,Math.min(96,a.a[2]*0.68*0.42)); if(o.gi&&!g) c.scale(-1,1);
   if(g&&mqIm(g)) mdGira(c,g,jn,t); else mqCosa(c,n,0,0,1);
-  if(k==='sh_farol') joLuz(c,0,-66,70,'255,190,100'); if(k==='sh_colmena') for(let j=0;j<4;j++){ const b=t*2+j*1.6; joAbeja(c,Math.cos(b)*26,-34+Math.sin(b*1.4)*16,t); }
+  if(k==='sh_nav_abeto') mnAbeto(c,a,t); if(k==='sh_farol') joLuz(c,0,-66,70,'255,190,100'); if(k==='sh_colmena') for(let j=0;j<4;j++){ const b=t*2+j*1.6; joAbeja(c,Math.cos(b)*26,-34+Math.sin(b*1.4)*16,t); }
   if(k==='sh_fuente') for(let j=0;j<10;j++){ const f=(t*0.9+j/10)%1, b=j*0.63, R=30*f; c.fillStyle=`rgba(225,244,255,${0.9-f*0.6})`; c.beginPath(); c.arc(Math.cos(b)*R,-78-Math.sin(f*Math.PI)*16+f*52+Math.sin(b)*R*0.4,2.2,0,7); c.fill(); }
   if(k==='sh_banco'&&jn){ const en=o.en||[], sx=en[0]&&!en[1]?24:en[1]&&!en[0]?-22:0; jgFigura(c,jn,sx,-27+15*JG.sc,t,{sit:1}); }
   c.restore(); };
@@ -100,7 +100,7 @@ MD.antes.jdCamino=jdCamino;
 jdCamino=function(c,k,x,y,i){ const n=jdK(k)==='sh_cam_baldosa'?'j_baldosa':'j_piedra'; if(!mdHay()||!mqIm(n)) return MD.antes.jdCamino(c,k,x,y,i); mqCosa(c,n,x+JD.cs/2,y+JD.cs/2,1,n==='j_piedra'&&i%2); };
 MD.antes.drawGarden=drawGarden;
 drawGarden=function(t){
-  const p=GD.p, N=['jardin_fondo','jv_at','jv_de','jv_la8','casaNina']; if(!mdHay()||plNieve()||N.filter(n=>!mqIm(n)).length) return MD.antes.drawGarden(t);
+  const p=GD.p, N=['jardin_fondo','jv_at','jv_de','jv_la8','casaNina']; if(!mdHay()||(plNieve()&&!MQ.nieve)||N.filter(n=>!mqIm(n)).length) return MD.antes.drawGarden(t);
   const cv=$('#gcv'); if(!cv) return; const c=cv.getContext('2d'), d=gardenDims(p); const dtj=Math.min(0.05,Math.max(0,t-(JG.last||t))); JG.last=t; jgMover(dtj);
   c.setTransform(GD.k,0,0,GD.k,0,0); c.imageSmoothingQuality='high'; const e=100/MQ_U, f=MQ.im.get('jardin_fondo'); c.drawImage(f,0,0,Math.min(f.width,900*e),Math.min(f.height,d.H*e),0,0,900,d.H);
   const col=p.color, casa=mqTinte('casaNina',[shade(col,-0.05),shade(col,-0.18),shade(col,0.72)],'Casa de '+p.name); if(casa){ const a=MQ.J.img.casaNina.a, s=0.68*0.86; mqManchita(c,450,122,130); c.drawImage(casa,450-a[0]*s,118-a[1]*s,a[2]*s,a[3]*s); } for(const [n,x,s] of [['arbustoF',250,0.9],['arbustoF',650,0.9],['arbol',120,0.62],['arbol2',790,0.62],['arbustoS',36,0.8],['arbustoS',872,0.8]]) if(MQ.im.has(n)){ mqManchita(c,x,112,30*s); mqCosa(c,n,x,112,s); }
@@ -114,7 +114,7 @@ drawGarden=function(t){
   if(sel) jdFantasma(c,p,sel,t,mano);
   GD.spark.forEach(s=>{ for(let k=0;k<8;k++){ const a=k/8*6.283, r=10+s.t*50; c.fillStyle=`rgba(255,230,120,${1-s.t/1.2})`; c.beginPath(); c.arc(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r,4,0,7); c.fill(); } });
   if(GD.rain>0){ c.strokeStyle='rgba(170,215,255,.8)'; c.lineWidth=2.5; for(let k=0;k<70;k++){ const x=d.gx+seeded(k)*JD.C*d.cs, y=d.gy-30+((seeded(k+40)*d.rows*d.cs+t*600)%(d.rows*d.cs+40)); c.beginPath(); c.moveTo(x,y); c.lineTo(x-3,y+12); c.stroke(); } }
-  const flores=jdPlantas(p).filter(x=>x.g>=x.need&&x.need>0).length; for(let k=0;k<Math.min(5,1+Math.floor(flores/3));k++) mdMariposa(c,d.gx+((Math.sin(t*0.4+k*2)+1)/2)*JD.C*d.cs,d.gy+20+((Math.cos(t*0.55+k)+1)/2)*(d.rows*d.cs-40)+Math.sin(t*6+k)*4,t+k,['#f6a03a','#e46fa8','#7cb8f0','#ffd84a','#b48ae0'][k]); };
+  if(MQ.nieve) return jdNieve(c,d,t,'copos'); const flores=jdPlantas(p).filter(x=>x.g>=x.need&&x.need>0).length; for(let k=0;k<Math.min(5,1+Math.floor(flores/3));k++) mdMariposa(c,d.gx+((Math.sin(t*0.4+k*2)+1)/2)*JD.C*d.cs,d.gy+20+((Math.cos(t*0.55+k)+1)/2)*(d.rows*d.cs-40)+Math.sin(t*6+k)*4,t+k,['#f6a03a','#e46fa8','#7cb8f0','#ffd84a','#b48ae0'][k]); };
 function mdMariposa(c,x,y,t,col){ c.save(); c.fillStyle='rgba(28,52,34,.18)'; c.beginPath(); c.ellipse(x+4,y+30,6,2.4,0,0,7); c.fill(); c.translate(x,y); c.rotate(Math.sin(t)*0.3); const w=0.35+Math.abs(Math.sin(t*9))*0.65; for(const q of [-1,1]){ c.fillStyle=col; c.beginPath(); c.ellipse(q*5*w,-3,5.5*w,6,q*0.4,0,7); c.fill(); c.fillStyle=shade(col,0.35); c.beginPath(); c.ellipse(q*4*w,4,4*w,4,-q*0.4,0,7); c.fill(); } c.fillStyle='#4a3424'; roundRect(c,-1.3,-6,2.6,13,1.3); c.fill(); c.restore(); }
 
 /* ---------- corral ---------- */

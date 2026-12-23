@@ -1,0 +1,11 @@
+/* Ropa de invierno de vecinos y niñas (solo cuando se sacan las imágenes con --nieve) */
+import * as T from './lib/three.module.min.js';
+import { add, sph, cap, tint } from './modelos.js';
+const toro = (a, b) => new T.TorusGeometry(a, b, 10, 36), BL = '#fffaf3';
+export const cadena = (p, pts, r, c, r2, n = 14) => { const cu = new T.CatmullRomCurve3(pts.map(q => new T.Vector3(...q))); for (let i = 0; i <= n; i++) { const v = cu.getPoint(i / n); add(p, sph(r + ((r2 ?? r) - r) * i / n, 18), c, v.x, v.y, v.z); } };
+/* gorro de Papá Noel: r = radio de la cabeza a esa altura */
+export function gorro(P, y, r, z = 0, c = '#d63a3a', g = 0) { const G = new T.Group(); G.position.set(0, y, z); G.rotation.set(-.12, 0, g); P.add(G); add(G, toro(r, r * .2), BL, 0, 0, 0, { r: [1.57, 0, 0] }); cadena(G, [[0, r * .15, 0], [r * .05, r * .85, 0], [r * .5, r * 1.35, .02], [r * 1.15, r * 1.05, .06]], r * .93, c, r * .16, 18); add(G, sph(r * .3), BL, r * 1.3, r * .85, .08); return G; }
+export function bufanda(P, y, r, c = '#2e9e5b', z = 0, sz = 1) { for (const [d, k] of [[0, 1], [.05, .96]]) add(P, toro(r * k, .052), c, 0, y + d, z, { r: [1.57, 0, 0], s: [1, sz, 1] }); for (let i = 0; i < 3; i++) add(P, sph(.055), i === 2 ? BL : c, r * .42, y - .05 - i * .075, z + r * sz * .93 + .03, { s: [1, 1, .6] }); }
+/* por vecino: g = [altura del gorro desde el centro de la cabeza, radio, z], b = [altura, radio, color] */
+export const ABRIGO = { tomas: { g: [.2, .3, 0] }, coco: { g: [.22, .27, 0] }, bruno: { b: [.68, .27] }, lia: { g: [.19, .26, 0], b: [.66, .25] }, rufo: { b: [.68, .28, '#d63a3a'] }, nube: { b: [.67, .26, '#d63a3a'] }, hilo: { b: [.69, .2, '#d63a3a'] }, sabina: { g: [.24, .27, 0] }, bellota: { g: [.22, .25, 0] }, roque: { b: [.67, .27] }, remedios: { b: [.7, .25, '#d63a3a'] } };
+export function gorroLana(K, V, VC) { const G = new T.Group(); G.position.set(0, 1.2, -.03); G.rotation.x = -.16; K.add(G); add(G, new T.SphereGeometry(.415, 36, 20, 0, 6.2832, 0, 1.57), V, 0, 0, 0, { s: [1.06, .82, 1.03] }); for (let i = 0; i < 16; i++) { const a = i * .3927; cadena(G, [[Math.cos(a) * .435, .02, Math.sin(a) * .42], [Math.cos(a) * .33, .24, Math.sin(a) * .32], [Math.cos(a) * .06, .345, Math.sin(a) * .06]], .022, VC, .016, 9); } add(G, toro(.425, .062), BL, 0, .02, 0, { r: [1.57, 0, 0], s: [1.02, 1, 1] }); add(G, sph(.115), BL, 0, .41, 0); }

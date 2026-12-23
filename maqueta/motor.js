@@ -4,7 +4,7 @@
    En preparación: solo lo usa la página escondida c/. Ficha: guia/maqueta.md.
    Las imágenes (maqueta/img) salen de herramientas/maqueta/. Las posiciones son las del juego: aquí no cambia ni un camino.
    ========================================================= */
-const MQ={dir:'maqueta/img/', J:null, im:new Map(), pide:new Map(), tin:new Map(), bal:new Map(), lista:false, falla:'', av:0, k:1, cx:0, cy:0, W:1, H:1, kx:0, n:0, luces:[], ms:16};
+const MQ={dir:'maqueta/img/', J:null, im:new Map(), pide:new Map(), tin:new Map(), bal:new Map(), lista:false, falla:'', av:0, k:1, cx:0, cy:0, W:1, H:1, kx:0, n:0, luces:[], ms:16, nieve:false, N:new Set()}; // nieve: en Navidad se usan las imágenes nevadas (img/nieve, los mismos nombres); N = cuáles hay
 /* Profundidad: a cuántas unidades está «el ojo» (menos = más efecto). DB.hondo lo elige papá; de serie, suave. */
 const MQ_HONDO={no:[0,'Sin efecto'],suave:[75,'Suave'],media:[46,'Media'],fuerte:[28,'Fuerte']};
 function mqHondo(){ return MQ_HONDO[DB.hondo]?DB.hondo:'suave'; }
@@ -13,24 +13,30 @@ const MQ_U=68; // píxeles del mundo por unidad del modelo
 /* ---------- cargar ---------- */
 function mqPide(n){ // pide una imagen una sola vez; si falla la wifi, se vuelve a intentar a los 4 segundos
   if(MQ.im.has(n)) return Promise.resolve(MQ.im.get(n)); if(MQ.pide.has(n)) return MQ.pide.get(n);
-  const p=(async()=>{ const r=await fetch(MQ.dir+n+'.webp?v='+(MQ.J.v||1)); if(!r.ok) throw new Error('falta la imagen '+n); let b=await createImageBitmap(await r.blob());
+  const p=(async()=>{ const r=await fetch(MQ.dir+(MQ.N.has(n.replace(/\.[ms]$/,''))?'nieve/':'')+n+'.webp?v='+(MQ.J.v||1)); if(!r.ok) throw new Error('falta la imagen '+n); let b=await createImageBitmap(await r.blob());
     if(/^suelo-\d/.test(n)){ const k0=MQ.k, e=MQ_U/100*k0, v=b; b=await createImageBitmap(v,{resizeWidth:Math.ceil(v.width*e),resizeHeight:Math.ceil(v.height*e),resizeQuality:'high'}); v.close(); b._k=k0; } // las baldosas, ya a la medida de esta pantalla: se copian tal cual, que es lo más rápido
     MQ.im.set(n,b); MQ.pide.delete(n); if(/^(corral_|comedero|bebedero1|estanque|establo|casetaPerro|nidal$|nidoOro|espantaN|cartelN|veleta|campana|pedestal|gallineroG|gn_|pe_|arbolito)/.test(n)) GC.bgKey=null; /* el fondo del corral, igual */ if(/^(f_|o_|h_|a_|bancal|paja)/.test(n)) pzRefresca(); /* jardines y bancales, que se guardan dibujados */ return b; })();
   MQ.pide.set(n,p); p.catch(()=>setTimeout(()=>MQ.pide.delete(n),4000)); return p;
 }
 function mqIm(n){ const b=MQ.im.get(n); if(!b) mqPide(n).catch(()=>{}); return b; } // la imagen, o la pide y ya saldrá
-const MQ_LUEGO=/^(f_|o_|h_|a_|an_|gn_|pe_|pa_|vg_|g_|jv_|j_|bancal|paja$|nina_|comedero|bebedero|estanque|establo|casetaPerro|cuenco|nidal|nido|espantaN|cartelN|veleta|campana|pedestal|gallineroG|m_|most_|esc_|pared_|piso_|punto|vt_)/; // no se cargan al empezar: cada partida usa solo unas pocas
+const MQ_LUEGO=/^(f_|o_|h_|a_|an_|gn_|pe_|pa_|vg_|g_|jv_|j_|bancal|paja$|nina_|comedero|bebedero|estanque|establo|casetaPerro|cuenco|nidal|nido|espantaN|cartelN|veleta|campana|pedestal|gallineroG|m_|most_|esc_|pared_|piso_|punto|vt_|bl_|aq_|pz_|chispin)/; // no se cargan al empezar: cada partida usa solo unas pocas
 function mqEstilo(p){ const s=lookOf(p).style; return ['coletas','melena','mono','corto'].includes(s)?s:'coletas'; }
 async function mqCarga(){
   try{
-    MQ.J=await (await fetch(MQ.dir+'mapa.json?v='+Date.now())).json(); const J=MQ.J, l=['suelo-mini'];
-    for(const n in J.img){ if(MQ_LUEGO.test(n)) continue; if(n.startsWith('almendro_')&&n!=='almendro_'+almEstacion()) continue; l.push(n); if(J.img[n].m) l.push(n+'.m'); if(J.img[n].s) l.push(n+'.s'); }
-    for(const n in J.hoja) if(!MQ_LUEGO.test(n)) l.push(n);
+    MQ.J=await (await fetch(MQ.dir+'mapa.json?v='+Date.now())).json(); const J=MQ.J, l=['suelo-mini']; mqTemporada();
+    for(const n in J.img){ if(MQ_LUEGO.test(n)||(MQ.nieve&&!MQ.N.has(n))) continue; if(n.startsWith('almendro_')&&n!=='almendro_'+almEstacion()) continue; l.push(n); if(J.img[n].m) l.push(n+'.m'); if(J.img[n].s) l.push(n+'.s'); }
+    for(const n in J.hoja) if(!MQ_LUEGO.test(n)&&(!MQ.nieve||MQ.N.has(n)||n==='rueda')) l.push(n);
     DB.profiles.filter(Boolean).forEach(p=>{ const n='nina_'+mqEstilo(p); if(!l.includes(n)) l.push(n,n+'.m'); });
     let k=0; await Promise.all(l.map(n=>mqPide(n).then(()=>{ MQ.av=++k/l.length; }))); await document.fonts.load("700 30px 'Baloo 2'");
     MQ.lista=true; mdAdelanta();
   }catch(e){ MQ.falla=String(e&&e.message||e); apuntaFallo(e,'maqueta:carga'); }
 }
+/* en Navidad manda lo nevado; el resto del año, lo de siempre */
+function mqTemporada(){ const J=MQ.J; J.b=J.b||{img:J.img,hoja:J.hoja,suelo:J.suelo}; const v=J.nieve, si=!!v&&plNieve(); MQ.nieve=si; MQ.N=new Set(si?[...Object.keys(v.img),...Object.keys(v.hoja),...v.otras]:[]); J.img=si?{...J.b.img,...v.img}:J.b.img; J.hoja=si?{...J.b.hoja,...v.hoja}:J.b.hoja; J.suelo=si?v.suelo:J.b.suelo; }
+/* ¿hay suelo para el pueblo de hoy? Hechos: el ampliado sin nieve y el de antes de la otra orilla, nevado. (Falta el ampliado nevado: Navidad de 2027) */
+function mqHaySuelo(){ return !MQ.falla&&ampActivo()===!plNieve(); }
+/* si empieza o acaba la Navidad con el juego abierto: se suelta todo y se vuelve a cargar */
+function mqCambia(){ if(!MQ.lista||MQ.nieve===(!!MQ.J.nieve&&plNieve())) return; MQ.lista=false; MQ.av=0; [MQ.im,MQ.pide,MQ.tin,MQ.bal].forEach(m=>m.clear()); MQ_FIJO=null; GC.bgKey=null; MC.cuarto=null; MC.clave=''; if(typeof BL_PULGAR!=='undefined') for(const k in BL_PULGAR) delete BL_PULGAR[k]; pzRefresca(); mqCarga(); }
 /* ---------- teñir: imagen en gris claro × color de cada parte (rojo, verde y azul de la máscara) ---------- */
 function mqTinte(n,cols,texto){
   const id=n+'|'+cols.join()+'|'+(texto||''); let v=MQ.tin.get(id); if(v) return v;
@@ -62,7 +68,7 @@ function mqPieza(E,n,x,y,o){ const a=MQ.J.img[n]; if(!a) return; const s=o&&o.s|
   const e={y:o&&o.y!=null?o.y:y,x,by:y,n,im,a:a.a,s,o,p:a}; E.push(e); return e; }
 function mqPinta(c,e){ let al=1; const alto=e.a[1]*MQ_U/100*e.s; if(alto>80&&player.y<e.y-6&&player.y>e.by-alto+14){ const an=e.a[2]*MQ_U/200*e.s, cx=e.x+(e.a[2]/2-e.a[0])*MQ_U/100*e.s; if(Math.abs(player.x-cx)<an-10) al=0.45; } // se ve a la niña detrás
   e.tr=e.tr||0; mqPon(c,e.im,e.a,e.x,e.by,{s:e.s,al,fl:e.o&&e.o.fl});
-  if(e.p.luz&&NIGHTN>0) for(const [lx,ly,r] of e.p.luz) MQ.luces.push([e.x+lx*MQ_U*e.s,e.by-ly*MQ_U*e.s,r]); }
+  if(e.p.bo) mqBombillas(c,e); if(e.p.luz&&NIGHTN>0) for(const [lx,ly,r] of e.p.luz) MQ.luces.push([e.x+lx*MQ_U*e.s,e.by-ly*MQ_U*e.s,r]); }
 /* ---------- suelo por baldosas: solo están en memoria las que se ven y sus vecinas ---------- */
 function mqSueloListo(){ const S=MQ.J.suelo, T=S.t*MQ_U/100, y0=S.y0*MQ_U/100; for(let j=Math.max(0,Math.floor((cam.y-y0)/T));j<=(cam.y+viewH-y0)/T&&j*S.t<S.h;j++) for(let i=Math.max(0,Math.floor(cam.x/T));i<=(cam.x+viewW)/T&&i*S.t<S.w;i++) if(!MQ.im.has('suelo-'+i+'-'+j)) return false; return true; }
 function mqSuelo(c){

@@ -9,8 +9,8 @@ const MQ_ANIM={huerto:0};
 let MQ_FIJO=null, MQ_VES={};
 function mqFijo(){ // lo que no cambia nunca: bosque, rocas, arbustos y bancos
   const L=[], p=(n,x,y,s)=>L.push([n,x,y,s]); const arb=t=>p(t.k==='pine'?(t.i%2?'pino':'pino2'):(t.i%2?'arbol':'arbol2'),t.x,t.y,t.s*MQ.J.ARB);
-  FOREST.forEach(t=>{ if(t.x<=1975) arb(t); }); AMP_BOSQUE().forEach(arb); ROCKS.filter(r=>r[0]<=1975).concat(AMP.rocas).forEach(([x,y,s])=>p('roca',x,y,s*0.95));
-  BUSHES.forEach(([x,y],i)=>p(i%2?'arbusto':'arbustoF',x,y,0.78)); AMP.arbustos.forEach(([x,y],i)=>p(i%2?'arbusto':'arbustoF',x,y,0.78)); BENCHES.concat(BV.bancos).forEach(([x,y])=>p('banco',x,y,0.8)); return L;
+  const A=AMPLIO; FOREST.forEach(t=>{ if(!A||t.x<=1975) arb(t); }); if(A) AMP_BOSQUE().forEach(arb); ROCKS.filter(r=>!A||r[0]<=1975).concat(A?AMP.rocas:[]).forEach(([x,y,s])=>p('roca',x,y,s*0.95));
+  BUSHES.forEach(([x,y],i)=>p(i%2?'arbusto':'arbustoF',x,y,0.78)); if(A) AMP.arbustos.forEach(([x,y],i)=>p(i%2?'arbusto':'arbustoF',x,y,0.78)); BENCHES.concat(A?BV.bancos:[]).forEach(([x,y])=>p('banco',x,y,0.8)); return L;
 }
 function mqCasa(E,b,q){ const col=q?q.color:'#a89a86', im=mqTinte('casaNina',[shade(col,-0.05),shade(col,-0.18),shade(col,0.72)],q?'Casa de '+q.name:'Casa vacía'); if(im) mqPieza(E,'casaNina',b.x+b.w/2,b.y+b.h,{im}); }
 function mqHumo(c,x,y){ for(let k=0;k<4;k++){ const f=(tGlobal*0.16+k/4)%1; brillo(c,x+Math.sin(tGlobal*0.7+k*2+f*3)*7*f+f*16,y-f*74,7+f*17,'255,255,255',0.5*Math.sin(Math.PI*Math.min(1,f*1.15))); } }
@@ -44,7 +44,7 @@ function mqJugadora(c){ drawDust(c); const hop=player.hop>0?Math.sin((0.32-playe
 function mqPueblo(){
   const c=vctx, p=P(); if(!p) return; const st=progressStats(p); NIGHTN=nightLevel(); NIGHTWINS.length=0; if(fijaMundo()){ cam.ok=false; MQ_FIJO=null; } DECO=decoPueblo({p,st}); BG_KEY=bgClave();
   if(!cam.ok){ const t=camTarget(); cam.x=t.x; cam.y=t.y; cam.ok=true; } pzInicio(vDpr*vScale); mqInicio(c); MQ.som=[]; if(!MQ_FIJO) MQ_FIJO=mqFijo(); c.setTransform(1,0,0,1,0,0); if(!mqSueloListo()) c.clearRect(0,0,MQ.W,MQ.H); mqSuelo(c);
-  const hecho=bridgeDone(); if(!hecho&&vis(1916,828,200)){ const s=MQ.J.suelo.sin, im=MQ.im.get('suelo-sin'); if(im) c.drawImage(im,s[0]*0.68,s[1]*0.68,s[2]*0.68,s[3]*0.68); else mqPide('suelo-sin').catch(()=>{}); drawBridgeX(c); }
+  const hecho=bridgeDone(); if(!hecho&&vis(1916,828,200)){ const s=MQ.J.suelo.sin, im=s&&MQ.im.get('suelo-sin'); if(!s); else if(im) c.drawImage(im,s[0]*0.68,s[1]*0.68,s[2]*0.68,s[3]*0.68); else mqPide('suelo-sin').catch(()=>{}); drawBridgeX(c); }
   // agua viva
   c.lineCap='round'; c.lineWidth=2.4; for(let i=0;i<34;i++){ const yy=WY0+(i*94+tGlobal*32)%(WH-WY0), q=(i%5-2)*11; if(!vis(1915,yy,20)||yy>795&&yy<862||yy>1915&&yy<2085) continue; const x=1919+Math.sin(yy/80)*10+q; c.strokeStyle=`rgba(255,255,255,${0.28+0.2*Math.sin(tGlobal*2+i)})`; c.beginPath(); c.moveTo(x-6,yy); c.quadraticCurveTo(x,yy-3,x+6,yy); c.stroke(); } c.lineCap='butt';
   if(vis(POND.x,POND.y,260)) for(let k=0;k<3;k++){ const f=(tGlobal*0.3+k/3)%1; c.strokeStyle=`rgba(255,255,255,${0.45*(1-f)})`; c.lineWidth=2; c.beginPath(); c.ellipse(POND.x-30+k*30,POND.y+10,8+f*40,4+f*20,0,0,7); c.stroke(); }
@@ -53,14 +53,16 @@ function mqPueblo(){
   [['A',pA],['B',pB]].forEach(([k,q])=>{ const b=B['plot'+k]; if(!vis(b.x+b.w/2,b.y+b.h/2,b.w)) return; if(q&&q.jardin) pieza(c,'mqplot'+k,[b.x-20,b.y-60,b.x+b.w+20,b.y+b.h+6],1500,g=>mqJardin(g,q,b.x+5,b.y+5,(b.w-10)/JD.C,(b.h-10)/jdF(q))); if(q) E.push({y:b.y+b.h,d:c=>{ mqNormal(c); mqAgua(c,b,q); }}); });
   MQ_FIJO.forEach(([n,x,y,s])=>mqPieza(E,n,x,y,{s}));
   const zl=zona('lab'); if(!zonaAbierta('lab')&&vis(zl.x+zl.w/2,zl.y+zl.h/2,zl.w)){ mqPieza(E,'obraSolar',zl.x+zl.w/2,zl.y+zl.h/2+10); const im=mqLetrero('letreroG','Laboratorio · muy pronto'); if(im) mqPieza(E,'letreroG',zl.x+zl.w/2,zl.y+zl.h/2+80,{im}); }
-  const R=AMP.zonas.reservado; let l=mqLetrero('letrero','Pradera libre'); if(l) mqPieza(E,'letrero',R.x+R.w/2,R.y+R.h-20,{im:l}); l=mqLetrero('letreroG','Bulevar de Villaovillo'); if(l) mqPieza(E,'letreroG',BV.glorieta.x-215,BV.y-88,{im:l});
-  BV.solares.forEach(z=>{ if(typeof bvSolarOcupado==='function'&&bvSolarOcupado(z.id)) return; const im=mqLetrero('letrero','Solar libre'); if(im) mqPieza(E,'letrero',z.x+z.w/2,z.y+z.h-40,{im,s:0.85}); });
+  if(!AMPLIO){ const z=zona('huerto'), x=z.x+z.w/2, y=z.y+z.h/2; if(vis(x,y,z.w)){ mqPieza(E,'obraSolar',x,y+10); const im=mqLetrero('letreroG','Huerto del robot · muy pronto'); if(im) mqPieza(E,'letreroG',x,y+80,{im}); } }
+  if(AMPLIO){ const R=AMP.zonas.reservado; let l=mqLetrero('letrero','Pradera libre'); if(l) mqPieza(E,'letrero',R.x+R.w/2,R.y+R.h-20,{im:l}); l=mqLetrero('letreroG','Bulevar de Villaovillo'); if(l) mqPieza(E,'letreroG',BV.glorieta.x-215,BV.y-88,{im:l});
+  BV.solares.forEach(z=>{ if(typeof bvSolarOcupado==='function'&&bvSolarOcupado(z.id)) return; const im=mqLetrero('letrero','Solar libre'); if(im) mqPieza(E,'letrero',z.x+z.w/2,z.y+z.h-40,{im,s:0.85}); }); }
   edificiosActivos().forEach(e=>{ const b=edRect(e), id=e.id, x=b.x+b.w/2, y=b.y+b.h;
     if(MQ_ED.has(id)){ mqPieza(E,id,x,y); if(id==='obras'&&vis(x,y,340)){ const h=MQ.J.hoja.rueda, im=MQ.im.get('rueda'); E.push({y:y-5,d:c=>mqPon(c,im,h.a,b.x+b.w+30,y-6,null,(Math.floor(tGlobal*7)%6)*h.a[2],0)}); }
       if(id==='ayto'&&vis(x,y,480)){ const r=(MQ.J.img.ayto.luz||[]).find(q=>q[2]===34&&q[1]>2); if(r) E.push({y:y+0.1,d:c=>{ mqNormal(c); const Y=y*MQ.k-MQ.cy, X=x*MQ.k-MQ.cx, al=r[1]*MQ_U, hx=x+(X-MQ.W/2)*MQ.kp*al, hy=y-al*(1-(Y-MQ.H/2)*MQ.kp), d=new Date(now()), m=(a,L,w)=>{ c.strokeStyle='#5a3d22'; c.lineCap='round'; c.lineWidth=w; c.beginPath(); c.moveTo(hx,hy); c.lineTo(hx+Math.sin(a)*L,hy-Math.cos(a)*L*0.81); c.stroke(); }; m((d.getHours()%12+d.getMinutes()/60)/12*6.2832,10,3); m(d.getMinutes()/60*6.2832,15,2.2); c.lineCap='butt'; }}); } }
     else if(id==='houseA'||id==='houseB') mqCasa(E,b,id==='houseA'?pA:pB);
     else if(id==='tablon'){ mqPieza(E,'tablon',x,y); const n=Math.min(4,taskCount()); if(n&&vis(x,y)) E.push({y:y+0.1,d:c=>{ mqNormal(c); mqAviso(c,x+62,y-128,String(n)); }}); }
     else if(id==='tend'){ mqPieza(E,'tend',x,y); if(vis(x,y,200)) E.push({y:y+0.1,d:c=>{ mqNormal(c); mqTelas(c,b,p); }}); }
+    else if(MQ_NAV[id]){ MQ_NAV[id](c,E,b); }
     else if(id==='almendro') mqPieza(E,'almendro_'+almEstacion(),x,y);
     else if(id==='huertoVivo'){ if(vis(x,b.y+b.h/2,b.w)) mqHuerto(c,E,b); } else if(id==='granja'){ if(vis(x,b.y+b.h/2,b.w)) mqGranja(c,E,b); } else if(id==='glorieta'){ if(vis(BV.glorieta.x,BV.glorieta.y,300)) mqGlorieta(c,E); }
     else if(id.startsWith('bv_')){ const a=bvArbolesCache().find(q=>q.h===id.slice(3)); if(a&&vis(b.x,b.y,220)){ const et=plEtapa({k:a.k,rg:a.rg,g:0,need:0}), t=PL_ARB[jdK(a.k)], i=et?et.i:3; mqPieza(E,i<2?'a_brote':mqArbolMes(t),b.x,b.y-4,{s:[0.8,1,0.42,0.6,0.72,0.82][i]}); E.push({y:b.y+30,d:c=>{ mqNormal(c); c.font="700 13px 'Baloo 2',sans-serif"; const w=c.measureText(a.quien).width+14; c.fillStyle='#fff3d6'; roundRect(c,b.x-w/2,b.y+10,w,18,6); c.fill(); c.fillStyle=a.color||'#5a3d22'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(a.quien,b.x,b.y+20); }}); } }
@@ -69,8 +71,8 @@ function mqPueblo(){
   [['A',pA],['B',pB]].forEach(([k,q])=>{ const [x,y]=buzonPos(k), ll=!!q&&mailCountOf(q)>0, n='buzon'+(ll?1:0), im=mqTinte(n,Array(3).fill(q?q.color:'#a89a86')); if(im) mqPieza(E,n,x,y,{im}); if(ll&&vis(x,y,120)) E.push({y:y+0.1,d:c=>{ mqNormal(c); mqAviso(c,x+20,y-98+Math.sin(tGlobal*3)*3,'!'); }}); });
   if(st.lv<2) mqPieza(E,'pozo',B.plaza.x,B.plaza.y+24); else mqFuente(E,'fuente',B.plaza.x,B.plaza.y,1);
   TREE_SPOTS.slice(0,st.trees).forEach(([x,y],i)=>{ if(!edPisa(x,y)) mqPieza(E,['spot0','spot1','arbustoS'][i%3],x,y,{s:i%3===2?0.78:0.6}); });
-  if(st.lv>=2) LAMPS.concat(AMP.farolas).forEach(([x,y])=>mqPieza(E,'farola',x,y,{s:0.95}));
-  if(hecho) mqPieza(E,'baranda',1916,828,{y:858}); mqPieza(E,'barandaB',1920,BV.y,{y:BV.y+84});
+  if(st.lv>=2) LAMPS.concat(AMPLIO?AMP.farolas:[]).forEach(([x,y])=>mqPieza(E,'farola',x,y,{s:0.95}));
+  if(hecho) mqPieza(E,'baranda',1916,828,{y:858}); if(AMPLIO) mqPieza(E,'barandaB',1920,BV.y,{y:BV.y+84});
   for(let d=0;d<3;d++){ const a=tGlobal*0.25+d*2.1, x=POND.x+Math.cos(a)*(POND.rx-50), y=POND.y+Math.sin(a)*(POND.ry-30); if(vis(x,y)) E.push({y,d:c=>mqPon(c,MQ.im.get('pato'),MQ.J.img.pato.a,x,y+Math.sin(tGlobal*2+d),{fl:Math.sin(a)>0,s:0.9})}); }
   npcs.forEach(n=>{ if(vis(n.x,n.y,110)) E.push({y:n.y,d:c=>mqVecino(c,n)}); });
   DECO.ent.forEach((e,i)=>{ if(vis(e.x,e.y,e.m||200)) E.push({y:e.y,d:c=>{ mqNormal(c); if(mqEsPaseo(e)) mqPerro(c,p,gjPerro(p),e.x,e.y,MQ_ANIM.paseo=MQ_ANIM.paseo||{},PV.pose==='tumbado',1); else if(e.caja) pieza(c,'ent:'+(e.id||i),e.caja,e.ritmo||90,g=>e.d(g)); else e.d(c); }}); });
@@ -87,7 +89,7 @@ function mqPueblo(){
 function mqNoche(c,st){
   const n=NIGHTN; $('#scr-village').classList.toggle('night',n>0.5); if(n<=0) return; const W=Math.ceil(MQ.W/3), H=Math.ceil(MQ.H/3), k=MQ.k;
   if(!NOC) NOC=document.createElement('canvas'); if(NOC.width!==W||NOC.height!==H){ NOC.width=W; NOC.height=H; } const o=NOC.getContext('2d'); o.setTransform(1,0,0,1,0,0); o.globalCompositeOperation='source-over'; o.clearRect(0,0,W,H); o.fillStyle=`rgba(14,24,70,${0.62*n})`; o.fillRect(0,0,W,H); o.setTransform(k/3,0,0,k/3,-MQ.cx/3,-MQ.cy/3); o.globalCompositeOperation='destination-out';
-  const L=[]; if(st.lv>=2) LAMPS.concat(AMP.farolas).forEach(([x,y])=>{ L.push([x,y-108,64,0.95,1.5]); L.push([x,y-20,150,0.8,0.7]); });
+  const L=[]; if(st.lv>=2) LAMPS.concat(AMPLIO?AMP.farolas:[]).forEach(([x,y])=>{ L.push([x,y-108,64,0.95,1.5]); L.push([x,y-20,150,0.8,0.7]); });
   MQ.luces.forEach(([x,y,r])=>{ if(r===30&&st.lv>=2) { L.push([x,y,r*1.7,0.95,1.1]); } else L.push([x,y,r*1.7,0.95,1.1]); });
   edificiosActivos().filter(e=>e.luz).forEach(e=>{ const b=edRect(e); if(b&&b.door) L.push([b.door[0],b.door[1]-14,84,0.6,0.5]); });
   L.push([player.x,player.y-46,115,0.62,0]); L.push([B.plaza.x,B.plaza.y,110,0.45,0.25]); L.push([POND.x,POND.y,150,0.3,0]); npcs.forEach(q=>L.push([q.x,q.y-40,56,0.4,0])); (DECO.luz||[]).forEach(l=>L.push(l));
@@ -101,9 +103,10 @@ function mqMapa(){
   const pon=(n,x,y,s,im)=>{ const a=MQ.J.img[n]; im=im||MQ.im.get(n); if(a&&im) L.push({y,d:()=>c.drawImage(im,x-a.a[0]*e*s,y-a.a[1]*e*s,a.a[2]*e*s,a.a[3]*e*s)}); };
   (MQ_FIJO||mqFijo()).forEach(([n,x,y,s])=>pon(n,x,y,s)); const eds=edificiosActivos();
   eds.forEach(d=>{ const b=edRect(d), x=b.x+b.w/2, y=b.y+b.h; if(MQ_ED.has(d.id)) pon(d.id,x,y,1); else if(d.id==='houseA'||d.id==='houseB'){ const q=DB.profiles[d.id==='houseA'?0:1], col=q?q.color:'#a89a86'; pon('casaNina',x,y,1,mqTinte('casaNina',[shade(col,-0.05),shade(col,-0.18),shade(col,0.72)],q?'Casa de '+q.name:'Casa vacía')); }
+    else if(d.id==='arbolNav') pon('nv_arbol',NAV_TX,NAV_TY,1); else if(d.id==='belenPlaza') pon(obraHecha(BPZ_OBRA)?'nv_belen':'nv_belenObra',x,y,1); else if(d.id==='buzonReal') pon('nv_buzonReal',BREY.x,BREY.y,1);
     else if(d.id==='almendro') pon('almendro_'+almEstacion(),x,y,1); else if(d.id==='granja'&&obraHecha(GJ_OBRA)) pon('granero',x-28,b.y+286,0.94); else if(d.id==='huertoVivo') pon('caseta',x,b.y+190,1.6); });
   L.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
   const lab=(b,t)=>{ c.font="800 44px 'Baloo 2',sans-serif"; c.textAlign='center'; c.textBaseline='middle'; const w=c.measureText(t).width+40, x=b.x+b.w/2, y=b.y+b.h+12; c.fillStyle='rgba(255,250,241,.95)'; roundRect(c,x-w/2,y-34,w,68,24); c.fill(); c.fillStyle='#5a3d22'; c.fillText(t,x,y+2); };
-  eds.forEach(d=>{ if(d.mapa&&d.mapa.etiqueta) lab(edRect(d),edVal(d.mapa.etiqueta,d)); }); if(!zonaAbierta('huerto')) lab(zona('huerto'),'🤖 🔒'); if(!zonaAbierta('lab')) lab(zona('lab'),'🔭 🔒'); if(!zonaAbierta('granja')) lab(zona('granja'),'🐄 🔒');
+  eds.forEach(d=>{ if(d.mapa&&d.mapa.etiqueta) lab(edRect(d),edVal(d.mapa.etiqueta,d)); }); if(!zonaAbierta('huerto')) lab(zona('huerto'),'🤖 🔒'); if(!zonaAbierta('lab')) lab(zona('lab'),'🔭 🔒'); if(AMPLIO&&!zonaAbierta('granja')) lab(zona('granja'),'🐄 🔒');
   c.fillStyle='#fffaf1'; c.beginPath(); c.arc(player.x,player.y-20,40,0,7); c.fill(); c.fillStyle=p.color; c.beginPath(); c.arc(player.x,player.y-20,32,0,7); c.fill(); c.font='40px serif'; c.fillStyle='#000'; c.fillText('⭐',player.x,player.y-20);
 }
