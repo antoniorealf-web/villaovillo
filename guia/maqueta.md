@@ -56,6 +56,8 @@ Peces en hojas `pz_<forma>` (6 pasos, colores `c` y `c2` por ranuras 0 y 1), ado
 - `maqueta/roque-cuentos.js` (`ROQUE_CUENTOS[id][día] = {g6:[2 páginas], g9:[3 páginas], f:[encuadres]}`) y `maqueta/roque.js` (lector `rqLibro`, `rqPags`, postal con foto, álbum que se toca para releer sin premio, `rqMuestra`). Las preguntas, los premios y lo guardado siguen en `contenido/roque.js` y `paquetes/bulevar-vecinos.js`; el enganche es `roqCuenta(p,X,c,tit,cab,modo)`. No guarda nada nuevo.
 - La respuesta de cada pregunta tiene que poder leerse en los dos textos. Un país nuevo: sus datos en `contenido/roque.js`, su cuento aquí, tres escenas en `herramientas/maqueta/cuentos.js` y su postal en `POST` (`cuentos.py`).
 - Ilustraciones: `python3 herramientas/maqueta/cuentos.py <carpeta> [--rapido] [r05*]` saca `ct_<país>_<día>.webp` (1280×720) y `ctp_<país>.webp`. En el estreno se cargan al abrir el cuento; hay que añadirlas a la copia sin wifi.
+- El marco (`.rqmarco`) es siempre 16:9, lo más grande que quepa: nada se recorta (tablet, con barras del navegador, móvil de pie o tumbado). La página 1 enseña la ilustración entera; las siguientes se acercan a propósito (`f`).
+- `rqMapa(D,X)`: mundo entero y, a los 1,5 s, se acerca al país corrigiendo la forma según la latitud; las Canarias se dibujan aparte (`RQ_CANARIAS`).
 - Prueba: `python3 pruebas/roque_cuentos.py [carpeta]`.
 
 ## Falta para el estreno
