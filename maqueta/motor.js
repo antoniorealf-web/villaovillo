@@ -24,8 +24,8 @@ function mqEstilo(p){ const s=lookOf(p).style; return ['coletas','melena','mono'
 async function mqCarga(){
   try{
     MQ.J=await (await fetch(MQ.dir+'mapa.json?v='+Date.now())).json(); const J=MQ.J, l=['suelo-mini']; mqTemporada();
-    for(const n in J.img){ if(MQ_LUEGO.test(n)||(MQ.nieve&&!MQ.N.has(n))) continue; if(n.startsWith('almendro_')&&n!=='almendro_'+almEstacion()) continue; l.push(n); if(J.img[n].m) l.push(n+'.m'); if(J.img[n].s) l.push(n+'.s'); }
-    for(const n in J.hoja) if(!MQ_LUEGO.test(n)&&(!MQ.nieve||MQ.N.has(n)||n==='rueda')) l.push(n);
+    for(const n in J.img){ if(MQ_LUEGO.test(n)) continue; if(n.startsWith('almendro_')&&n!=='almendro_'+almEstacion()) continue; l.push(n); if(J.img[n].m) l.push(n+'.m'); if(J.img[n].s) l.push(n+'.s'); }
+    for(const n in J.hoja) if(!MQ_LUEGO.test(n)) l.push(n);
     DB.profiles.filter(Boolean).forEach(p=>{ const n='nina_'+mqEstilo(p); if(!l.includes(n)) l.push(n,n+'.m'); });
     let k=0; await Promise.all(l.map(n=>mqPide(n).then(()=>{ MQ.av=++k/l.length; }))); await document.fonts.load("700 30px 'Baloo 2'");
     MQ.lista=true; mdAdelanta();
@@ -33,8 +33,8 @@ async function mqCarga(){
 }
 /* en Navidad manda lo nevado; el resto del año, lo de siempre */
 function mqTemporada(){ const J=MQ.J; J.b=J.b||{img:J.img,hoja:J.hoja,suelo:J.suelo}; const v=J.nieve, si=!!v&&plNieve(); MQ.nieve=si; MQ.N=new Set(si?[...Object.keys(v.img),...Object.keys(v.hoja),...v.otras]:[]); J.img=si?{...J.b.img,...v.img}:J.b.img; J.hoja=si?{...J.b.hoja,...v.hoja}:J.b.hoja; J.suelo=si?v.suelo:J.b.suelo; }
-/* ¿hay suelo para el pueblo de hoy? Hechos: el ampliado sin nieve y el de antes de la otra orilla, nevado. (Falta el ampliado nevado: Navidad de 2027) */
-function mqHaySuelo(){ return !MQ.falla&&ampActivo()===!plNieve(); }
+/* ¿hay suelo para el pueblo de hoy? Solo se ha hecho el ampliado, con y sin nieve; si papá apaga «La otra orilla», sale el dibujo de siempre */
+function mqHaySuelo(){ return !MQ.falla&&ampActivo(); }
 /* si empieza o acaba la Navidad con el juego abierto: se suelta todo y se vuelve a cargar */
 function mqCambia(){ if(!MQ.lista||MQ.nieve===(!!MQ.J.nieve&&plNieve())) return; MQ.lista=false; MQ.av=0; [MQ.im,MQ.pide,MQ.tin,MQ.bal].forEach(m=>m.clear()); MQ_FIJO=null; GC.bgKey=null; MC.cuarto=null; MC.clave=''; if(typeof BL_PULGAR!=='undefined') for(const k in BL_PULGAR) delete BL_PULGAR[k]; pzRefresca(); mqCarga(); }
 /* ---------- teñir: imagen en gris claro × color de cada parte (rojo, verde y azul de la máscara) ---------- */

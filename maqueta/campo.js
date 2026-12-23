@@ -39,7 +39,7 @@ function mqHuerto(c,E,b){
   [0,1].forEach(k=>{ const q=ps[k]; if(!q) return; const L=G.Ws[k]*G.cs, x0=G.x[k]; pieza(c,'mqhu'+k,[x0-16,G.y0-40,x0+L+16,G.y0+L+20],1200,g=>mqBancal(g,q,x0,G.y0,G.cs)); const im=mqLetrero('letreroP',q.name,q.color); if(im) mqPieza(E,'letreroP',x0+L/2,G.y0-12,{im});
     if(!huAbierta(q)){ const l=mqLetrero('letrero','Telar nivel '+zonaNivel('huerto',q)); if(l) mqPieza(E,'letrero',x0+L/2,G.y0+L*0.62,{im:l,s:0.9}); } });
   const peq=G.Ws[0]<=G.Ws[1]?0:1, xe=G.x[peq]+G.Ws[peq]*G.cs/2, ye=G.y0+G.Ws[peq]*G.cs+92; if(ye<b.y+b.h-6) mqPieza(E,'espanta',xe,ye,{s:0.85});
-  for(let x=b.x+34;x<b.x+b.w-30;x+=44){ if(Math.abs(x-G.cx)<64||Math.abs(x-xe)<40) continue; const fondo=G.y0+Math.max(...[0,1].filter(k=>x>=G.x[k]-12&&x<=G.x[k]+G.Ws[k]*G.cs+12).map(k=>G.Ws[k]*G.cs),0)+26; if(fondo<=b.y+b.h-20) mqPieza(E,'girasol',x,b.y+b.h-18,{s:0.8}); }
+  if(!MQ.nieve) for(let x=b.x+34;x<b.x+b.w-30;x+=44){ if(Math.abs(x-G.cx)<64||Math.abs(x-xe)<40) continue; const fondo=G.y0+Math.max(...[0,1].filter(k=>x>=G.x[k]-12&&x<=G.x[k]+G.Ws[k]*G.cs+12).map(k=>G.Ws[k]*G.cs),0)+26; if(fondo<=b.y+b.h-20) mqPieza(E,'girasol',x,b.y+b.h-18,{s:0.8}); }
   mqPieza(E,'caseta',G.cx,b.y+140); const f0=(tGlobal*0.06)%2, f=f0<1?f0:2-f0, ry=b.y+178+f*(b.h-230); E.push({y:ry,d:c=>mqGente(c,'hilo',G.cx,ry,MQ_ANIM.robot=MQ_ANIM.robot||{},{s:0.8,paso:40})});
   mqPieza(E,'vallaH',b.x+b.w/2,y1); mqPieza(E,'vallaHL',x1,y2,{y:y2-1}); mqPieza(E,'vallaHL',x2,y2,{y:y2-1}); mqPieza(E,'vallaHF',(x1+G.cx-40)/2,y2); mqPieza(E,'vallaHF',(x2+G.cx+40)/2,y2);
 }

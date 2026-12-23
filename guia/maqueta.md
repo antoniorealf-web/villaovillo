@@ -43,7 +43,7 @@ Decidido por Antonio (22 dic 2026): profundidad «Suave» de serie y un ajuste e
 
 ## Navidad (`navidad.js`, 23 dic 2026)
 - **Nieve:** `fabrica.py <carpeta> --nieve [nombres]` nieva cualquier modelo solo (lo que mira hacia arriba; `nevar()` y `MAS` en `fabrica.html`) y lo guarda en `<carpeta>/nieve` con el mismo nombre. `userData.sinNieve` = nada; `pisado` = a medias. Los tejados llevan un manto (`manto()`) y los aleros, carámbanos y bombillas (`alero()`; salen en el mapa como `bo`). Con `NIEVE`, vecinos y niñas se ponen ropa de invierno (`abrigo.js`).
-- **En el juego:** `mqTemporada()` (`motor.js`) usa `maqueta/img/nieve/` cuando `plNieve()`; lo que no esté ahí sale de `img/`. `mqCambia()` lo recarga si la temporada cambia con el juego abierto. `mqHaySuelo()`: hay suelo para el pueblo pequeño nevado (`pueblo-nieve.json`) y para el ampliado sin nieve. **Falta el ampliado nevado (Navidad de 2027)**: hasta entonces saldría el pueblo de siempre.
+- **En el juego:** `mqTemporada()` (`motor.js`) usa `maqueta/img/nieve/` cuando `plNieve()`; lo que no esté ahí sale de `img/`. `mqCambia()` lo recarga si la temporada cambia con el juego abierto. `mqHaySuelo()`: solo hay suelo para el pueblo ampliado, con y sin nieve (Antonio encendió la otra orilla el 21 dic 2026). Si se apaga, sale el pueblo de siempre.
 - **Plaza:** `MQ_NAV` (árbol con sus adornos en una sola imagen, `mnArbol`; Belén; buzón real), corona de la puerta en `mqCasa`, bombillas en `mqBombillas`. Chispín es una hoja (`chispin`, 9 posturas) y los escondites que dependían del dibujo antiguo se recolocan en `CH_SITIOS`.
 - **Casa y jardín:** `m_nav_*` (muebles y regalos de Reyes) y `o_nav_*`; se ven todo el año. Papel de pared `pared_nav_papel`.
 - **Belén de cada niña:** piezas `bl_*` (48 px de esa pantalla = 1 unidad; `BEL` en `herramientas/maqueta/navidad.js`), color de la ropa por ranura 0 (`MN_DEF` = el de serie), suelos `bl_suelo_*` y lo que se mueve en `MN_VIVO`. Una pieza nueva sin imagen sale con su dibujo de siempre.
@@ -55,7 +55,6 @@ Peces en hojas `pz_<forma>` (6 pasos, colores `c` y `c2` por ranuras 0 y 1), ado
 1. Lo que se construya nuevo (laboratorio, solares) necesita su pieza. El puente a medio hacer no hace falta: ya está construido.
 2. Ensayo con copias de las partidas reales de las niñas (sin guardarlas en el repositorio).
 3. El día del estreno: integrar `enchufa.js` en `js/mundo/`, `DB.hondo` en `ORD_SET_PUEBLO`, `puebloDatos()` y `mezclaPueblo()`, `maqueta/img` (y `maqueta/img/nieve`) en la lista de `version.py`, y pasar todas las pruebas.
-4. Navidad de 2027: suelo del pueblo ampliado con nieve y sus piezas (bulevar, granja y huerto) con `--nieve`.
 
 ## Avisos
 - three.js: ver la cabecera de `fabrica.py` (`lib/` no se sube). Cerca de hora y media para sacarlo todo (los accesorios del perro, unos 20 minutos). Si el suelo sale en negro, repite con `fabrica.py <carpeta> suelo`.
