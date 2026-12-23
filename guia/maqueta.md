@@ -60,7 +60,7 @@ Peces en hojas `pz_<forma>` (6 pasos, colores `c` y `c2` por ranuras 0 y 1), ado
 
 ## Falta para el estreno
 1. Lo que se construya nuevo (laboratorio, solares) necesita su pieza. El puente a medio hacer no hace falta: ya está construido.
-2. Ensayo con copias de las partidas reales de las niñas (sin guardarlas en el repositorio).
+2. Ensayo con copias de las partidas reales: hecho el 23 dic 2026, sin pérdidas (`pruebas/ensayo.py`; las partidas no se guardan en el repositorio). Repetirlo con copias nuevas justo antes del estreno. Ojo: las telas de los cuadros mágicos no llevan `w` (son cuadradas); `p.name` de Berta es «Pitu».
 3. El día del estreno: integrar `enchufa.js` en `js/mundo/`, `DB.hondo` en `ORD_SET_PUEBLO`, `puebloDatos()` y `mezclaPueblo()`, `maqueta/img` (y `maqueta/img/nieve`) en la lista de `version.py`, y pasar todas las pruebas.
 
 ## Cambios que se estrenan con el estilo nuevo (decididos por Antonio el 23 dic 2026)
@@ -68,7 +68,7 @@ Se hacen solo en la página escondida; las niñas no los ven hasta el estreno.
 1. Granja más grande: hecho.
 2. Casa: paredes libres, objetos que hacen algo y visitas de vecinos: hecho (`guia/casa-viva.md`).
 3. Pulsera: joyero con patrones, jerarquía de joyas y libro: hecho (`guia/joyero.md`). El día del estreno, `maqueta/joyero.js` pasa a `paquetes/`.
-4. Roque: textos más largos, en páginas, con ilustraciones.
+4. Roque: textos más largos, en páginas, con ilustraciones: hecho.
 
 ## Avisos
 - three.js: ver la cabecera de `fabrica.py` (`lib/` no se sube). Cerca de hora y media para sacarlo todo (los accesorios del perro, unos 20 minutos). Si el suelo sale en negro, repite con `fabrica.py <carpeta> suelo`.

@@ -140,8 +140,8 @@ function openJoyero(tab,o){ o=o||{}; const p=P(); if(REMOTO) return; if(VISIT){ 
   if(!JYU.obj||!JY_TODO[JYU.obj]||JYU.pid!==p.id){ JYU.pid=p.id; jyElige(jySugiere(p,1)||JY_GEMAS[0]); }
   jyPinta(); show('joyero'); if(primera) setTimeout(()=>jyBienvenida(p),300); }
 $('#jy-back').onclick=()=>{ stopSpeak(); if(JYU.ver){ JYU.ver=null; JYU.tab='libro'; jyPinta(); return; } if(JYU.vuelve==='house') openHouse(DB.cur); else show('village'); updateHUD(); };
-async function jyBienvenida(p){ const n=(p.beads||[]).filter(b=>JY_COL[jyCol(b)]).length, c=Math.floor(n/JY_PUL);
-  await say({face:'🐑',name:'Rosa la oveja',text:`¡Hola, ${p.name}! He guardado todas las cuentas de tu pulsera en este joyero. ${n?`Tienes ${n}${c?`, ¡dan para ${c} ${c===1?'pulsera entera':'pulseras enteras'}!`:'.'}`:'Cada encargo del telar te dará una.'}`});
+async function jyBienvenida(p){ const n=(p.beads||[]).filter(b=>JY_COL[jyCol(b)]).length, c=Math.floor(n/JY_PUL), a=(p.beads||[]).filter(b=>String(b).startsWith('c:')).length;
+  await say({face:'🐑',name:'Rosa la oveja',text:`¡Hola, ${p.name}! He guardado todas las cuentas de tu pulsera en este joyero. ${n?`Tienes ${n}${c?`, ¡dan para ${c} ${c===1?'pulsera entera':'pulseras enteras'}!`:'.'}${a?` Y también están tus ${a} adornos especiales.`:''}`:'Cada encargo del telar te dará una.'}`});
   if(curScreen!=='joyero') return;
   await say({face:'🐑',name:'Rosa la oveja',text:'Y ahora viene lo mejor: si juntas 3 cuentas que cumplan una pista, se convierten en una gema. Con 3 gemas sale una joya. ¡Y con 3 joyas, una joya legendaria! Todas se apuntan en tu libro de joyas.'}); }
 /* la pista que se propone: la primera sin descubrir que ya puede hacer; si no, la primera sin descubrir */

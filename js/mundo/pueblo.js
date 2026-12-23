@@ -33,7 +33,7 @@ window.addEventListener('resize',()=>{ if(curScreen==='village') resizeVillage()
 function startLoop(){ setupNPCs(); lastT=performance.now(); pzRefresca(); CAL.l.length=0; if(!rafId) rafId=requestAnimationFrame(loop); }
 function stopLoop(){ if(rafId) cancelAnimationFrame(rafId); rafId=null; }
 function loop(t){
-  const dt=Math.min(0.05,(t-lastT)/1000); calMide(t-lastT); lastT=t; tGlobal+=dt;
+  const dt=Math.max(0,Math.min(0.05,(t-lastT)/1000)); /* el reloj de la pantalla puede ir por detrás de lastT tras un parón: nunca hacia atrás */ calMide(t-lastT); lastT=t; tGlobal+=dt;
   rafId=requestAnimationFrame(loop); // primero: si algo falla, el pueblo sigue moviéndose
   try{ update(dt); }catch(e){ apuntaFallo(e,'pueblo:mover'); }
   try{ drawVillage(); }catch(e){ apuntaFallo(e,'pueblo:dibujar'); }
