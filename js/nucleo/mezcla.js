@@ -55,7 +55,7 @@ function mezclaPueblo(pu){
   const rb=new Set(DB.recBorradas);
   DB.recTasks=unePorId(DB.recTasks,pu.recTasks,'rid',a=>a).filter(r=>!rb.has(r.rid));
   // ajustes del pueblo: gana el cambio más reciente
-  if((+pu.ajT||0)>(+DB.ajT||0)){ if(pu.dayMode) DB.dayMode=pu.dayMode; DB.paqForce=pu.paqForce||{}; DB.ajT=+pu.ajT; try{ nightCache.t=0; }catch(e){} }
+  if((+pu.ajT||0)>(+DB.ajT||0)){ if(pu.dayMode) DB.dayMode=pu.dayMode; if(pu.hondo) DB.hondo=pu.hondo; DB.paqForce=pu.paqForce||{}; DB.ajT=+pu.ajT; try{ nightCache.t=0; }catch(e){} }
   DB.errores=unePorId(DB.errores,pu.errores,'k',(a,b)=>(b.ult||0)>(a.ult||0)?b:a).sort((a,b)=>(a.ult||0)-(b.ult||0)).slice(-20);
   // órdenes ya aplicadas en otra tablet
   DB.ordHechas=unePorId(DB.ordHechas,pu.ordHechas,'id',a=>a).sort((a,b)=>String(a.fecha||'').localeCompare(String(b.fecha||''))).slice(-150);

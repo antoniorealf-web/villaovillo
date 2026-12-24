@@ -25,6 +25,7 @@ async function swInit(){
     const vigilar=w=>{ if(w) w.addEventListener('statechange',()=>{ if(w.state==='installed') swTick(); }); };
     SW.reg.addEventListener('updatefound',()=>vigilar(SW.reg.installing));
     vigilar(SW.reg.installing); // por si la descarga empezó antes de llegar aquí
+    if(SW.reg.active&&SW.hadCtrl) setTimeout(()=>{ try{ SW.reg.active.postMessage('imagenes'); }catch(e){} },20000); // las imágenes del pueblo que falten por descargar
     swTick();
     setInterval(swTick,20000);
     const buscar=()=>{ try{ SW.reg.update(); }catch(e){} };

@@ -11,7 +11,7 @@
    Las órdenes se pueden aplicar dos veces sin cambiar nada (por si se corta la conexión a mitad).
    ========================================================= */
 const ORD_SET_NINA=/^(mathFocus|panLv|code|tlv\.[a-z]+)$/;
-const ORD_SET_PUEBLO=/^(dayMode|paqForce\.[\w-]+)$/;
+const ORD_SET_PUEBLO=/^(dayMode|hondo|paqForce\.[\w-]+)$/;
 const ORD_TAREAS=['carta','casa','deberes','reto'];
 function ordTexto(v,n){ return String(v==null?'':v).slice(0,n); }
 function ordNum(v,a,b,def){ v=Math.round(+v); return isFinite(v)?Math.max(a,Math.min(b,v)):def; }
@@ -35,6 +35,7 @@ function aplicaOrden(o){
       }
       if(o.para!=='pueblo'||!ORD_SET_PUEBLO.test(c)) return false;
       if(c==='dayMode'){ if(!['auto','dia','noche'].includes(v)) return false; DB.dayMode=v; try{ nightCache.t=0; }catch(e){} return true; }
+      if(c==='hondo'){ if(!['no','suave','media','fuerte'].includes(v)) return false; DB.hondo=v; return true; }
       const id=c.slice(9); if(v!==true&&v!==false&&v!==null) return false;
       DB.paqForce=DB.paqForce||{}; if(v===null) delete DB.paqForce[id]; else DB.paqForce[id]=v; return true;
     }
@@ -145,7 +146,7 @@ async function remCargar(){
   DB.msgs=j.msgs||[];
   const pu=j.pueblo||{};
   ['news','boardMsgs','notasHist','recTasks','localMsgs','paq','sugs','creas','errores'].forEach(k=>{ DB[k]=pu[k]||(k==='paq'?{}:[]); });
-  DB.dayMode=pu.dayMode||'auto'; DB.paqForce=pu.paqForce||{};
+  DB.dayMode=pu.dayMode||'auto'; DB.hondo=pu.hondo||'suave'; DB.paqForce=pu.paqForce||{};
   REM.puebloEn=pu.en||0; REM.sinPueblo=!j.pueblo; REM.version=j.version||1;
   // las órdenes que la tablet aún no ha recogido se vuelven a aplicar a lo que se ve
   const pend=j.ordenes||[];

@@ -1,7 +1,7 @@
 "use strict";
 /* =========================================================
    PUEBLO EN MAQUETA · motor (cargar imágenes, colocarlas y dar profundidad)
-   En preparación: solo lo usa la página escondida c/. Ficha: guia/maqueta.md.
+   Es el aspecto del juego desde el 24 dic 2026. Ficha: guia/maqueta.md. Si las imágenes no cargan, sale el dibujo de siempre.
    Las imágenes (maqueta/img) salen de herramientas/maqueta/. Las posiciones son las del juego: aquí no cambia ni un camino.
    ========================================================= */
 const MQ={dir:'maqueta/img/', J:null, im:new Map(), pide:new Map(), tin:new Map(), bal:new Map(), lista:false, falla:'', av:0, k:1, cx:0, cy:0, W:1, H:1, kx:0, n:0, luces:[], ms:16, nieve:false, N:new Set()}; // nieve: en Navidad se usan las imágenes nevadas (img/nieve, los mismos nombres); N = cuáles hay
@@ -21,15 +21,17 @@ function mqPide(n){ // pide una imagen una sola vez; si falla la wifi, se vuelve
 function mqIm(n){ const b=MQ.im.get(n); if(!b) mqPide(n).catch(()=>{}); return b; } // la imagen, o la pide y ya saldrá
 const MQ_LUEGO=/^(f_|o_|h_|a_|an_|gn_|pe_|pa_|vg_|g_|jv_|j_|bancal|paja$|nina_|comedero|bebedero|estanque|establo|casetaPerro|cuenco|nidal|nido|espantaN|cartelN|veleta|campana|pedestal|gallineroG|m_|most_|esc_|pared_|piso_|punto|vt_|bl_|aq_|pz_|chispin|jy_|jn_|ct)/; // no se cargan al empezar: cada partida usa solo unas pocas
 function mqEstilo(p){ const s=lookOf(p).style; return ['coletas','melena','mono','corto'].includes(s)?s:'coletas'; }
+addEventListener('pagehide',()=>{ MQ.adios=true; }); addEventListener('pageshow',()=>{ MQ.adios=false; }); // si se cierra o se recarga a media descarga, no es un fallo
 async function mqCarga(){
   try{
-    MQ.J=await (await fetch(MQ.dir+'mapa.json?v='+Date.now())).json(); const J=MQ.J, l=['suelo-mini']; mqTemporada();
+    MQ.J=await (await fetch(MQ.dir+'mapa.json?v='+VILLA_VERSION)).json(); const J=MQ.J, l=['suelo-mini']; mqTemporada();
     for(const n in J.img){ if(MQ_LUEGO.test(n)) continue; if(n.startsWith('almendro_')&&n!=='almendro_'+almEstacion()) continue; l.push(n); if(J.img[n].m) l.push(n+'.m'); if(J.img[n].s) l.push(n+'.s'); }
     for(const n in J.hoja) if(!MQ_LUEGO.test(n)) l.push(n);
     DB.profiles.filter(Boolean).forEach(p=>{ const n='nina_'+mqEstilo(p); if(!l.includes(n)) l.push(n,n+'.m'); });
-    let k=0; await Promise.all(l.map(n=>mqPide(n).then(()=>{ MQ.av=++k/l.length; }))); await document.fonts.load("700 30px 'Baloo 2'");
+    let k=0; const trae=async(n,v)=>{ try{ return await mqPide(n); }catch(e){ if(v>=4||MQ.adios) throw e; await new Promise(r=>setTimeout(r,4200)); return trae(n,v+1); } }; // con la wifi floja se insiste unas cuantas veces
+    await Promise.all(l.map(n=>trae(n,1).then(()=>{ MQ.av=++k/l.length; }))); await document.fonts.load("700 30px 'Baloo 2'");
     MQ.lista=true; mdAdelanta();
-  }catch(e){ MQ.falla=String(e&&e.message||e); apuntaFallo(e,'maqueta:carga'); }
+  }catch(e){ if(MQ.adios) return; MQ.falla=String(e&&e.message||e); apuntaFallo(e,'maqueta:carga'); }
 }
 /* en Navidad manda lo nevado; el resto del año, lo de siempre */
 function mqTemporada(){ const J=MQ.J; J.b=J.b||{img:J.img,hoja:J.hoja,suelo:J.suelo}; const v=J.nieve, si=!!v&&plNieve(); MQ.nieve=si; MQ.N=new Set(si?[...Object.keys(v.img),...Object.keys(v.hoja),...v.otras]:[]); J.img=si?{...J.b.img,...v.img}:J.b.img; J.hoja=si?{...J.b.hoja,...v.hoja}:J.b.hoja; J.suelo=si?v.suelo:J.b.suelo; }

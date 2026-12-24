@@ -1,8 +1,8 @@
 # El joyero
 
-Ficha de Villaovillo para Claude. Léela al tocar la pulsera, las cuentas, las joyas o los encargos de pulseras. Decidido con Antonio el 23 dic 2026; se estrena con el estilo nuevo. De momento solo se carga en la página escondida.
+Ficha de Villaovillo para Claude. Léela al tocar la pulsera, las cuentas, las joyas o los encargos de pulseras. Decidido con Antonio el 23 dic 2026; estrenado el 24 dic 2026.
 
-- Archivo: `maqueta/joyero.js` (paquete `joyero`; el día del estreno pasa a `paquetes/`, y con él `renderBracelet`, que ahora se reasigna ahí). Pantalla `scr-joyero`, `openJoyero(tab)`, pestañas `mesa`, `libro`, `pul` y `joyas` (estado en `JYU`, no se guarda). Se abre tocando la pulsera (pueblo y casa) y desde el buzón.
+- Archivo: `maqueta/joyero.js` (paquete `joyero`; se carga con `maqueta/`; ahí está también `renderBracelet`, que ahora se reasigna ahí). Pantalla `scr-joyero`, `openJoyero(tab)`, pestañas `mesa`, `libro`, `pul` y `joyas` (estado en `JYU`, no se guarda). Se abre tocando la pulsera (pueblo y casa) y desde el buzón.
 - **Escalera:** 3 cuentas → gema (`JY_GEMAS`, 14); 3 gemas → joya (`JY_JOYAS`, 12); 3 joyas + 1 dije → legendaria (`JY_LEG`, 6). El orden no importa (`jyBusca`). Una mezcla mala no gasta nada y dice qué falla (`jyFallo`); una mezcla que es otra receta sin descubrir, la descubre. Una pista acertada a la primera da 1 de maestría de Panadería. Las legendarias no dan botones ni ventajas: solo se lucen (vecinos y noticias).
 - **Las cuentas no se pierden nunca:** `p.beads` no se toca (solo crece); lo gastado va en `J.us` y lo libre sale de `jyTiene`. Las pulseras cerradas (cada 24 cuentas) salen de `p.beads` y se ven siempre. El libro (`J.lib`) no se borra aunque la joya se gaste.
 - Cuentas naranjas: solo de las tareas del alcalde (`#f29b38`); hacen falta para el ámbar y la abeja (y con ella, el Medallón del Sol).

@@ -7,7 +7,7 @@ const MA_E=40/120, MA_ADORNO={alga:[95,-52],concha:[300,-46],estrella:[620,-42],
 function maListas(){ if(!MQ.lista||!MQ.J.img.aq_alga) return false; const A=aquaOf(AQ.p), l=['aq_fondo','aq_tapa',...A.deco.map(k=>'aq_'+k).filter(n=>MQ.J.img[n])]; return l.map(n=>!!mqIm(n)).every(Boolean); }
 function maPon(c,n,x,y,s,rot){ const a=MQ.J.img[n].a, e=MA_E*(s||1), im=mqIm(n); if(!im) return; c.save(); c.translate(x,y); if(rot) c.rotate(rot); c.drawImage(im,-a[0]*e,-a[1]*e,a[2]*e,a[3]*e); c.restore(); }
 MD.antes.aqDeco=aqDeco;
-aqDeco=function(c,k,t){ const p=MA_ADORNO[k], n='aq_'+k; if(!p||!MQ.J.img[n]||!MQ.im.has(n)) return MD.antes.aqDeco(c,k,t); const [x,d]=p, y=AQH+d;
+aqDeco=function(c,k,t){ const p=MA_ADORNO[k], n='aq_'+k; if(!p||!MQ.J||!MQ.J.img[n]||!MQ.im.has(n)) return MD.antes.aqDeco(c,k,t); const [x,d]=p, y=AQH+d;
   if(k==='alga'){ for(const [X,s,f] of [[92,1,0],[826,0.88,2]]){ c.save(); c.translate(X,y); c.transform(1,0,Math.sin(t*0.9+f)*0.09,1,0,0); maPon(c,n,0,0,s); c.restore(); } return; }
   c.fillStyle='rgba(110,85,40,.22)'; c.beginPath(); c.ellipse(x+4,y+1,MQ.J.img[n].a[2]*MA_E*0.5,7,0,0,7); c.fill();
   if(k==='cofre'){ maPon(c,n,x,y); const op=(Math.sin(t*0.7)+1)/2; if(op>0.3){ const g=c.createRadialGradient(x,y-30,2,x,y-30,46); g.addColorStop(0,`rgba(255,226,120,${0.5*op})`); g.addColorStop(1,'rgba(255,226,120,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y-30,46,0,7); c.fill(); } maPon(c,'aq_tapa',x-32,y-29,1,-op*0.55); return; }

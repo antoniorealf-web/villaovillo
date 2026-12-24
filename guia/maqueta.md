@@ -8,7 +8,7 @@ Decidido por Antonio (22 dic 2026): profundidad «Suave» de serie y un ajuste e
 - Los modelos 3D se hacen aquí y a la tablet solo llegan imágenes. Sin giros de cámara. La tablet no carga three.js.
 - **`herramientas/maqueta/`** (fábrica): `modelos.js` (base: casa, árboles), `edificios.js`, `vecinos.js` (vecinos y niñas), `pueblo.js` (catálogo `PIEZAS`: nombre → modelo), `animales.js` (granja y perros; `GRANJA`), `dentro.js` (instalaciones del corral, vallas del jardín, casillas del robot; `DENTRO` y los fondos enteros `FONDOS`), `interiores.js` (muebles `m_*`, paredes, suelos, escenas de los locales y mostradores), `plantas.js` (cultivos, flores, objetos del jardín y árboles según el mes; `PLANTAS`), `suelo.js` (el suelo por trozos; todo sale de la posición para que casen), `pueblo.json` (posiciones sacadas del juego), `fabrica.html/.py` (sacan las imágenes), `junta.py` (las pone en `maqueta/img/`), `pagina.py` + `muestra.js` (hacen `c/index.html`).
 - **`maqueta/`** (lo que usará el juego): `motor.js` (cargar, teñir, colocar, profundidad, suelo por baldosas, andares), `escena.js` (qué se dibuja: réplica de `drawVillage()`, `drawNight()` y del mapa), `campo.js` (huerto, jardines y granja vistos desde el pueblo), `dentro.js` y `casa.js` (las pantallas por dentro: ver abajo), `enchufa.js` (se carga la última y reasigna `resizeVillage`, `drawVillage`, `handleWorldTap`, `openMap` y `renderAlcalde`), `img/` (imágenes y `mapa.json`).
-- **`c/`**: página escondida = el `index.html` de verdad + `maqueta/`, con guardado aparte (todas las claves llevan `maqueta:` delante), siempre en modo prueba, 10 feb 2027 y sin service worker. No se edita a mano: `python3 herramientas/maqueta/pagina.py` (repetir si cambia `index.html` o algo de `maqueta/`). No hace falta `version.py`.
+- **`c/`**: página de muestra = el `index.html` de verdad con una partida inventada, con guardado aparte (todas las claves llevan `maqueta:` delante), siempre en modo prueba, 10 feb 2027 y sin service worker. No se edita a mano: `python3 herramientas/maqueta/pagina.py` (repetir si cambia `index.html` o algo de `maqueta/`). No hace falta `version.py`.
 
 ## Medidas
 - 1 unidad = 68 píxeles del mundo del juego = 100 píxeles de imagen. Punto (x, y) del juego → `x/68`, `y/(68·SE)` (`SE = sen 36°`). Las posiciones, caminos y toques son los del juego: no cambian.
@@ -60,17 +60,13 @@ Peces en hojas `pz_<forma>` (6 pasos, colores `c` y `c2` por ranuras 0 y 1), ado
 - `rqMapa(D,X)`: mundo entero y, a los 1,5 s, se acerca al país corrigiendo la forma según la latitud; las Canarias se dibujan aparte (`RQ_CANARIAS`).
 - Prueba: `python3 pruebas/roque_cuentos.py [carpeta]`.
 
-## Falta para el estreno
-1. Lo que se construya nuevo (laboratorio, solares) necesita su pieza. El puente a medio hacer no hace falta: ya está construido.
-2. Ensayo con copias de las partidas reales: hecho el 23 dic 2026, sin pérdidas (`pruebas/ensayo.py`; las partidas no se guardan en el repositorio). Repetirlo con copias nuevas justo antes del estreno. Ojo: las telas de los cuadros mágicos no llevan `w` (son cuadradas); `p.name` de Berta es «Pitu».
-3. El día del estreno: integrar `enchufa.js` en `js/mundo/`, `DB.hondo` en `ORD_SET_PUEBLO`, `puebloDatos()` y `mezclaPueblo()`, `maqueta/img` (y `maqueta/img/nieve`) en la lista de `version.py`, y pasar todas las pruebas.
-
-## Cambios que se estrenan con el estilo nuevo (decididos por Antonio el 23 dic 2026)
-Se hacen solo en la página escondida; las niñas no los ven hasta el estreno.
-1. Granja más grande: hecho.
-2. Casa: paredes libres, objetos que hacen algo y visitas de vecinos: hecho (`guia/casa-viva.md`).
-3. Pulsera: joyero con patrones, jerarquía de joyas y libro: hecho (`guia/joyero.md`). El día del estreno, `maqueta/joyero.js` pasa a `paquetes/`.
-4. Roque: textos más largos, en páginas, con ilustraciones: hecho.
+## Estreno
+Estrenado el 24 dic 2026, todo junto: aspecto nuevo, granja más grande, casa viva, joyero y cuentos de Roque. Ensayado con copias de las partidas reales (`pruebas/ensayo.py`, que compara dos versiones; las partidas nunca se guardan en el repositorio). Las telas de los cuadros mágicos no llevan `w` (son cuadradas); `p.name` de Berta es «Pitu».
+- `index.html` carga `maqueta/*.js` después de `js/inicio.js`. Las imágenes: `sw.js` (copia `maqueta-imagenes`, huellas que escribe `version.py`) trae las que falten al instalar una versión, 100 s como mucho; el resto, al usarlas. Sin imágenes sale el dibujo de antes.
+- Profundidad: `DB.hondo`, orden del alcalde (`campo: 'hondo'`) y dato del pueblo. El móvil del alcalde solo descarga las imágenes si pasea por el pueblo.
+- `c/` sigue siendo la página de muestra (partida inventada con todo hecho); se rehace con `pagina.py` después de cada `version.py`.
+- Lo que se construya nuevo (laboratorio, solares) necesita su pieza.
+- Volver al aspecto de antes: quitar de `index.html` las líneas de `maqueta/`; lo guardado se conserva.
 
 ## Avisos
 - three.js: ver la cabecera de `fabrica.py` (`lib/` no se sube). Cerca de hora y media para sacarlo todo (los accesorios del perro, unos 20 minutos). Si el suelo sale en negro, repite con `fabrica.py <carpeta> suelo`.

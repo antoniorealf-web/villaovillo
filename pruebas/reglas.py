@@ -33,14 +33,17 @@ def diferencias(viejo, nuevo, ruta=''):
         out.append(f'{ruta}: {json.dumps(viejo, ensure_ascii=False)[:60]} → {json.dumps(nuevo, ensure_ascii=False)[:60]}')
     return out
 
+from servidor import sirve
+URLS = {}
 async def pagina(b, path, partida=None):
-    ctx = await b.new_context(viewport={'width': 1180, 'height': 820})
+    ctx = await b.new_context(viewport={'width': 1180, 'height': 820}, service_workers='block')
     pg = await ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
     await pg.route('**/*googleapis*/**', lambda r: r.abort()); await pg.route('**/*gstatic*/**', lambda r: r.abort())
-    url = 'file://' + os.path.abspath(path) + '?prueba'
+    if path not in URLS: URLS[path] = sirve(path)
+    url = URLS[path] + '?prueba'
     if partida is not None:  # se abre una vez, se mete la partida en la tablet y se vuelve a abrir
-        await pg.goto(url + '&carga'); await pg.wait_for_timeout(300)
+        await pg.goto(URLS[path].rsplit('/', 1)[0] + '/README.md')
         await pg.evaluate(f"()=>{{ localStorage.clear(); localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(partida))}); }}")
     await pg.goto(url); await pg.wait_for_timeout(700)
     return ctx, pg, errs

@@ -1,6 +1,6 @@
 # La casa viva
 
-Ficha de Villaovillo para Claude. Léela al tocar las paredes de la casa, lo que hacen los muebles o las visitas de los vecinos. Decidido con Antonio el 23 dic 2026; se estrena con el estilo nuevo. De momento solo se carga en la página escondida. El suelo, los muebles y la pecera siguen en `guia/casa-y-jardin.md`.
+Ficha de Villaovillo para Claude. Léela al tocar las paredes de la casa, lo que hacen los muebles o las visitas de los vecinos. Decidido con Antonio el 23 dic 2026; estrenado el 24 dic 2026. De momento solo se carga en la página escondida. El suelo, los muebles y la pecera siguen en `guia/casa-y-jardin.md`.
 
 - Archivo: `maqueta/casa2.js` (paquete `casaViva`). Reasigna `roomClick`, `roomGente`, `roomAndar`, `roomMover`, `drawGenteRoom`, `renderRoomPanel`, `openHouse`, `casaTiene`, `casaCuenta` y `drawWallItem`; el cuarto se dibuja en `drawRoom` de `maqueta/casa.js`. El día del estreno se integra en `js/zonas/casa/`.
 - **Sala larga (sin flechas):** la sala mide 2420 (x de -760 a 1660): tres tramos seguidos `q` = -1, 0 y 1, y el de siempre es el 0. La vista sigue a la niña (`GD.camX`, en `roomMover`); también se arrastra con el dedo (`GD.pan`) y solo salen flechas mientras se colocan o se mueven cosas (`cvColoca`). Fondos `pared_<papel>` y `piso_<suelo>` de 2420×600.

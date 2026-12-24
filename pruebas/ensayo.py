@@ -1,6 +1,5 @@
-"""Ensayo del estreno con copias de las partidas de verdad (que nunca se guardan en el repositorio): las abre con el juego actual y con el de la página
-escondida (sin la muestra), da el mismo paseo por todo con las dos niñas y dice en qué se diferencia lo guardado.
-Uso: python3 pruebas/ensayo.py <partida Berta.json> <partida Cintia.json> <pueblo.json> [fecha…]   Lo que sale al azar (el encargo del ramo) puede variar."""
+"""Ensayo del estreno con copias de las partidas de verdad (que nunca se guardan en el repositorio): las abre con el juego publicado y con el nuevo (la de esta carpeta), da el mismo paseo por todo con las dos niñas y dice en qué se diferencia lo guardado.
+Uso: VIEJA=<git worktree de la versión publicada> python3 pruebas/ensayo.py <partida Berta.json> <partida Cintia.json> <pueblo.json> [fecha…]   Lo que sale al azar (el encargo del ramo) puede variar."""
 import asyncio, functools, http.server, json, os, re, sys, threading
 from playwright.async_api import async_playwright
 SIN_DIALOGOS = "()=>{ window.__auto=setInterval(()=>{ const b=document.querySelectorAll('#dlg.on .dlgbtns button'); if(b.length) b[b.length-1].click(); },25); }"
@@ -20,27 +19,20 @@ def diferencias(viejo, nuevo, ruta=''):
     return out
 
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-class H(http.server.SimpleHTTPRequestHandler):
-    def log_message(self,*a): pass
-class S(http.server.ThreadingHTTPServer):
-    def handle_error(self,*a): pass
-srv=S(('127.0.0.1',0),functools.partial(H,directory=R)); threading.Thread(target=srv.serve_forever,daemon=True).start()
 B0,C0,P0=[json.load(open(f)) for f in sys.argv[1:4]]; DB={'v':1,'cur':0,'profiles':[B0,C0],**P0}
-html=open(R+'/c/index.html',encoding='utf-8').read(); i=html.rindex('<script>\n/* Pueblo de muestra'); SIN=html[:i]+html[html.index('</script>',i)+9:]
+VIEJA=os.environ['VIEJA'] # carpeta con la versión publicada (git worktree)
+sys.path.insert(0,os.path.join(R,'pruebas')); from servidor import sirve
+U={'actual':sirve(VIEJA+'/index.html'),'nuevo':sirve(R+'/index.html')}
 PASEO="""async()=>{ const W=ms=>new Promise(r=>setTimeout(r,ms)), F=[], T=async(n,f)=>{ try{ const r=f(); await W(350); }catch(e){ F.push(n+': '+e.message); } $('#dlg').classList.remove('on'); const c=$('#cuento'); if(c) c.remove(); };
  for(const i of [0,1]){ await enterGame(i); await W(900); for(const f of ['openWorkshop','openBakery','openLibrary','openShop','openBoard','openNews','openHuerto']) await T(f,()=>eval(f+'()')); 
   for(const v of ['garden','room']) await T(v,()=>{ houseView=v; openHouse(DB.cur); }); await T('hermana',()=>{ houseView='room'; openHouse(1-DB.cur); }); await T('taller',()=>openVTaller&&openVTaller());
   await T('pueblo',()=>show('village')); await W(600); show('profiles'); await W(150); } saveQuiet(); return F; }"""
 async def abre(b,cual,fecha,db,tam=(1280,800)):
-    c=await b.new_context(viewport={'width':tam[0],'height':tam[1]}); pg=await c.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); 
+    c=await b.new_context(viewport={'width':tam[0],'height':tam[1]},service_workers='block'); pg=await c.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
     pg.on('console',lambda m:errs.append(m.text[:200]) if m.type=='error' and 'Villaovillo' in m.text else None)
-    await pg.route('**/*google*/**',lambda r:r.abort()); base=f'http://127.0.0.1:{srv.server_port}/'
-    async def cc(r): await r.fulfill(body=SIN,content_type='text/html; charset=utf-8')
-    await pg.route(lambda u:u.split('?')[0].endswith('/c/'),cc)
-    nuevo=cual=='nuevo'; pre='maqueta:' if nuevo else ''
-    await pg.goto(base+'guia/pueblo.md'); await pg.evaluate("([p,d,f])=>{ localStorage.clear(); localStorage.setItem(p+'villaovillo.prueba',d); if(p) localStorage.setItem(p+'fecha',f); }",[pre,json.dumps(db),fecha])
-    await pg.goto(base+('c/' if nuevo else f'index.html?prueba&fecha={fecha}'))
-    if nuevo: await pg.wait_for_function('MQ.lista||MQ.falla',timeout=60000)
+    await pg.route('**/*google*/**',lambda r:r.abort()); u=U[cual]
+    await pg.goto(u.rsplit('/',1)[0]+'/README.md'); await pg.evaluate("d=>{ localStorage.clear(); localStorage.setItem('villaovillo.prueba',d); }",json.dumps(db)); await pg.goto(f'{u}?prueba&fecha={fecha}')
+    if cual=='nuevo': await pg.wait_for_function('MQ.lista||MQ.falla',timeout=60000)
     await pg.wait_for_timeout(800); return c,pg,errs
 async def main():
   async with async_playwright() as pw:
