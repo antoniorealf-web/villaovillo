@@ -243,6 +243,7 @@ async function cvLibro(p){ const L=(cvLee(p).lib||[]).slice().reverse(), T=typeo
 
 /* ---------- panel de la casa y tienda ---------- */
 { const f=renderRoomPanel; renderRoomPanel=function(inv,p){ const v=cvVisita(p), V=cvLee(p).vis; if(v){ const n=NPCS[v].n.split(' ')[0]; const b=el('button','btn'+(V&&V.f===today()&&V.ok?'':' primary'),`${NPCS[v].e} ${n} ha venido a verte`); b.onclick=()=>cvHabla(p); inv.append(b); } f(inv,p);
+  if(roomTab==='deco') return;
   const lb=el('button','btn','📖 Libro de visitas'); lb.onclick=()=>cvLibro(p); inv.append(lb); const h=[...inv.querySelectorAll('.help')].pop(); if(h) h.innerHTML='<div>💡 Toca las cosas para usarlas: el sofá, la cama, el piano, el reloj, la lámpara… Para poner algo, elígelo en tu cesta y toca dónde lo quieres. Tu casa es larga: anda hacia los lados y verás el resto. También puedes arrastrar con el dedo. Para cambiar algo de sitio, pulsa «Mover o quitar cosas» y tócalo.</div>'; }; }
 { const f=openHouse; openHouse=function(i){ GD.pan=null; GD.cogido=null; GD.lleva=null; return f(i); }; }
 { const f=drawWallItem; drawWallItem=function(c,g,x,y,t){ if(curScreen==='shop'||x===45&&y===40){ const [w,h]=cvTam(g.k), e=Math.min(1,84/w,74/h); c.save(); c.translate(x,y); c.scale(e,e); f(c,g,0,0,t); c.restore(); return; } f(c,g,x,y,t); }; }
