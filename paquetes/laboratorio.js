@@ -5,8 +5,8 @@
    Para verlo: ?prueba&lab (solo en el modo prueba). Ficha: guia/laboratorio.md.
    - Aquí: el edificio (labVivo, en AMP.zonas.lab) y el equipo, que también son vecinos: Teo la tortuga, Mina la ratona
      y Nela la ajolota. Cada día pasea uno por el pueblo; dentro están siempre los tres.
-   - Por dentro: paquetes/laboratorio-sala.js. Los casos (gravedad, Arquímedes, Nightingale, Mary Anning), todavía no.
-   Datos de cada niña: paqDatosNina(p,'laboratorio') = {vista (ya conoce al equipo), vit: {manzana, barco, farol, fosil} (objetos de la vitrina)}.
+   - Por dentro: paquetes/laboratorio-sala.js. Casos: laboratorio-casos.js (motor) y laboratorio-gravedad.js; Arquímedes, Nightingale y Mary Anning, todavía no.
+   Datos de cada niña: paqDatosNina(p,'laboratorio') = {vista (ya conoce al equipo), vit: {manzana, barco, farol, fosil} (objetos de la vitrina), casos:{…} (ver laboratorio-casos.js)}.
    ========================================================= */
 const LAB_ID='laboratorio', LAB_EQ=['teo','mina','nela'];
 const LAB_PRUEBA=TEST&&new URLSearchParams(location.search).has('lab');
@@ -47,4 +47,6 @@ edificio({ id:'labVivo', x:2300, y:1110, w:380, h:140, door:[2541,1284], otroLad
 /* en el modo prueba (?prueba&lab), un botón para ir directamente a la puerta */
 if(LAB_PRUEBA) addEventListener('load',()=>setTimeout(()=>{ const box=$('#tb-btns'); if(!box) return; const b=el('button','','🔭 Ir al laboratorio');
   b.onclick=()=>{ const p=P(); if(!p||curScreen==='profiles'){ toast('Entra con una jugadora primero'); return; } if(!bridgeDone()) p.bridge=BRIDGE_GOAL; p.met=true; saveQuiet(); show('village'); player.x=player.tx=2700; player.y=player.ty=1330; player.path=[]; player.moving=false; cam.ok=false; setupNPCs(); };
-  box.prepend(b); $('#testbar').classList.remove('min'); },60));
+  const sal=(t,f)=>{ const x=el('button','',t); x.onclick=()=>{ const p=P(); if(!p||curScreen==='profiles'){ toast('Entra con una jugadora primero'); return; } f(p); }; return x; };
+  const pon=v=>p=>{ const D=labD(p); D.vista=D.vista||today(); D.casos=D.casos||{}; D.casos.gravedad={v,i:0,h:[],cu:[],bo:[],pr:{v1:0},retos:{}}; if(v===1&&D.vit) delete D.vit.manzana; saveQuiet(); $('#dlg').classList.remove('on'); void openLab(); };
+  box.prepend(b,sal('Gravedad: visita 1',pon(1)),sal('visita 2',pon(2)),sal('visita 3',pon(3)),sal('🎩 Validar experimento',p=>{ void labValida(p).then(ok=>{ if(!ok) toast('Antes tiene que contarle a Nela el experimento de casa'); else labPie(); }); })); $('#testbar').classList.remove('min'); },60));

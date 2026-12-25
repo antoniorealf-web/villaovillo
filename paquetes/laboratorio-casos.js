@@ -1,0 +1,95 @@
+"use strict";
+/* =========================================================
+   LOS CASOS DEL LABORATORIO 🔎 (motor; ficha: guia/laboratorio.md)
+   labCaso({id, nombre, notas, bolsa, v6:[visitas], v9:[visitas], retos, casa}). Una visita es {pasos:[…]} y un paso:
+     {auto:1, run}                      pasa solo al llegar
+     {k:'mina', q:'pregunta del momento', run, otros:{teo:'…',nela:'…'}}   hay que hablar con k; los otros dan una pista
+     {todos:['mina','nela','teo'], q, runs:{…}, ya:{…}}     hay que hablar con todos, en el orden que quiera
+   run(L) recibe las ayudas de abajo; si devuelve false, el paso no cuenta y se repite. Solo se avanza al terminar el paso.
+   Datos: paqDatosNina(p,'laboratorio').casos[id] = {v (visita: 1-3, 4 = experimento en casa, 5 = cerrado), i (paso), h (hechos de «todos»),
+     d (día en que acabó la última visita), cu [notas], bo [bolsillo], pr {predicciones}, retos {}, pq [preguntas hechas], sello, casa {…}, p1, p2 (premios ya dados)}.
+   Con VISIT (papá) se juega con una copia en memoria (LAB_TMP) y no se guarda nada.
+   ========================================================= */
+const LAB_CASOS={}; let LAB_TMP=null; const LAB_FUERA={fuera:1};
+function labCaso(C){ LAB_CASOS[C.id]=C; }
+const LAB_ACTUAL='gravedad';
+function labE(p,id=LAB_ACTUAL){ const D=VISIT?(LAB_TMP=LAB_TMP||{}):labD(p); D.casos=D.casos||{}; return D.casos[id]=D.casos[id]||{v:1,i:0,h:[],cu:[],bo:[],pr:{},retos:{}}; }
+function labPeque(p){ return p.age<=7; }
+function labVisita(p,C,E){ return (labPeque(p)?C.v6:C.v9)[E.v-1]||null; }
+function labEspera(E){ return E.v<=3&&E.i===0&&E.d===today()&&!LAB_PRUEBA&&!VISIT; } // una visita al día (en el modo prueba, seguidas)
+function labPaso(p){ const C=LAB_CASOS[LAB_ACTUAL], E=labE(p), V=labVisita(p,C,E); return V&&!labEspera(E)?V.pasos[E.i]||null:null; }
+function labGuarda(ev){ if(!VISIT) save(ev); }
+
+/* ---------- ayudas para los guiones ---------- */
+function labL2(p,E,C){ const turno=LS.turno, vivo=()=>{ if(turno!==LS.turno||curScreen!=='lab') throw LAB_FUERA; };
+  const N=k=>({face:NPCS[k].e,name:NPCS[k].n});
+  const di=async(k,text,o)=>{ vivo(); if(k) npcVoice(k); const pr=say(Object.assign(k?N(k):{face:'📓',name:'Tu cuaderno'},{text},o)); if((o.buttons||[]).some(b=>b.t.length>20)) $('#dlgbox .dlgbtns').classList.add('labops'); if(o.monta) o.monta($('#dlgbox')); const r=await pr; vivo(); return r; };
+  const L={ p, E, C, n:p.name, peque:labPeque(p),
+    di:(k,t,b='Sigue',html)=>di(k,t,{html,buttons:[{t:b,cls:'primary'}]}),
+    /* opinión o predicción: todas valen */
+    opina:(k,t,ops,html)=>di(k,t,{html,buttons:ops.map(t=>({t}))}),
+    /* pregunta con respuesta: ops=[[texto, null si es buena | por qué no]]; la que falla desaparece */
+    async pregunta(k,t,ops,html){ let Q=ops.slice(), T=t, f=0; for(;;){ const r=await di(k,T,{html,buttons:Q.map(o=>({t:o[0]}))}), o=Q[r]; if(!o[1]){ beep(880,0.08); return f; } f++; beep(260,0.08); Q=Q.filter(x=>x!==o); T=o[1]; } },
+    /* elegir varias: ops=[[texto, buena]]; a la tercera se enseñan las buenas */
+    async elige(k,t,ops,pista){ const n=ops.filter(o=>o[1]).length; let T=t, f=0, S=new Set(); for(;;){ const r=await di(k,T,{html:'<div class="labsel">'+ops.map((o,i)=>`<button class="btn${S.has(i)?' blue':''}" data-i="${i}">${esc(o[0])}</button>`).join('')+'</div>',buttons:[{t:`Comprobar (${n})`,cls:'primary'}],
+        monta:b=>b.querySelectorAll('.labsel .btn').forEach(x=>x.onclick=()=>{ const i=+x.dataset.i; S.has(i)?S.delete(i):S.add(i); x.classList.toggle('blue',S.has(i)); beep(520,0.03); })});
+        if(ops.every((o,i)=>!!o[1]===S.has(i))){ beep(880,0.08); return f; } f++; beep(260,0.08); if(f>=3){ await L.di(k,'Eran estas: '+ops.filter(o=>o[1]).map(o=>'«'+o[0].replace(/\.$/,'')+'»').join(' y ')+'.','Entendido'); return f; } T=S.size!==n?`Elige ${n}, ni más ni menos.`:pista; } },
+    /* escribir un número con teclado propio; null si lo deja para luego */
+    async numero(k,t,ok,pistas,html=''){ let T=t, f=0; for(;;){ let v=''; const r=await di(k,T,{html:html+`<div class="labnum"><output>?</output>${[1,2,3,4,5,6,7,8,9,'⌫',0].map(d=>`<button class="btn" data-d="${d}">${d}</button>`).join('')}</div>`,buttons:[{t:'Otro día'},{t:'Comprobar',cls:'primary'}],
+        monta:b=>b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{ const d=x.dataset.d; v=d==='⌫'?v.slice(0,-1):(v+d).slice(0,4); b.querySelector('output').textContent=v||'?'; beep(520,0.03); })});
+        if(r===0) return null; if(+v===ok&&v){ beep(880,0.08); return f; } beep(260,0.08); T=pistas[Math.min(f,pistas.length-1)]; f++; } },
+    nota(id){ if(!E.cu.includes(id)){ E.cu.push(id); toast('📓 Apuntado en tu cuaderno'); } }, da(id){ if(!E.bo.includes(id)) E.bo.push(id); toast('🎒 '+C.bolsa[id]); labPie(); }, quita(id){ E.bo=E.bo.filter(x=>x!==id); labPie(); },
+    async maquina(f,o){ vivo(); const r=await f(o); vivo(); return r; },
+    /* predicción que se guarda (la primera vez que contesta) */
+    guarda(k,v){ if(E.pr[k]===undefined) E.pr[k]=v; } };
+  return L; }
+
+/* ---------- avanzar ---------- */
+async function labCorre(fn){ if(LS.ocup) return; const turno=LS.turno; LS.ocup=true; try{ await fn(); }catch(e){ if(e!==LAB_FUERA) throw e; } finally{ if(turno===LS.turno){ LS.ocup=false; labPie(); } } }
+async function labSigue(p){ // pasos que van solos
+  for(;;){ const E=labE(p), C=LAB_CASOS[LAB_ACTUAL], V=labVisita(p,C,E); if(!V||labEspera(E)) return;
+    if(E.i>=V.pasos.length){ await labFinVisita(p,C,E); return; }
+    const s=V.pasos[E.i]; if(!s.auto) return; const r=await s.run(labL2(p,E,C)); if(r===false) return; E.i++; E.h=[]; labGuarda(); labPie(); } }
+async function labAvanza(p,s,k){ const E=labE(p), C=LAB_CASOS[LAB_ACTUAL], L=labL2(p,E,C), antes=E.cu.slice();
+  const ofrece=async()=>{ const N=labPregs(p,k).filter(q=>!antes.includes(q.tras)).map(q=>q.id); if(N.length) await labCharla(p,k,L.peque?'¿Quieres preguntarme algo?':'Antes de irte, ¿quieres preguntarme algo?','¡Ahora no!',N); }; // solo lo que ha abierto esta parada
+  if(s.todos){ if(E.h.includes(k)){ await L.di(k,(s.ya||{})[k]||'Yo ya te he ayudado. ¿Has hablado con los demás?','¡Voy!'); return; } if(await s.runs[k](L)===false) return; E.h.push(k); if(E.h.length<s.todos.length){ labGuarda(); return; } }
+  else if(await s.run(L)===false) return;
+  E.i++; E.h=[]; labGuarda('Investigó en el laboratorio'); labPie(); await ofrece(); await labSigue(p); }
+async function labFinVisita(p,C,E){ const n=E.v; E.v++; E.i=0; E.h=[]; E.d=today(); let b=0; if(n===3&&!E.p1){ E.p1=1; b=15; }
+  if(b) labPaga(p,b); labGuarda(n===3?'Resolvió un caso del laboratorio':'Terminó una visita al laboratorio'); const L=labL2(p,E,C);
+  if(b) await say({center:true,face:'🔘',name:'¡Caso resuelto!',text:`Has ganado ${b} botones. Falta la última prueba, y esa se hace en casa.`,buttons:[{t:'¡Bien!',cls:'primary'}]});
+  if(!L.peque&&C.retos[n]) await labReto(p,n);
+  if(n<3) await say({face:'🔭',name:'Fin de la visita',text:LAB_PRUEBA||VISIT?'En la partida de verdad se sigue otro día. En esta prueba puedes seguir ya: habla con cualquiera del equipo.':'Hoy has investigado mucho. ¡Mañana seguimos con el caso!',buttons:[{t:'¡Hasta luego!',cls:'primary'}]});
+  else await L.di('nela',C.casa.aviso); }
+function labPaga(p,b){ if(VISIT) return; p.coins+=b; p.counters.earned+=b; }
+async function labReto(p,n,pedido){ const C=LAB_CASOS[LAB_ACTUAL], E=labE(p), R=C.retos[n], L=labL2(p,E,C);
+  if(!pedido){ const r=await say({face:NPCS[R.k].e,name:NPCS[R.k].n,text:`${p.name}, tengo un reto difícil para ti: «${R.t}». ¿Te atreves ahora o lo guardas en el cuaderno?`,buttons:[{t:'Otro día'},{t:'¡Ahora!',cls:'primary'}]}); if(r===0) return; }
+  if(await R.run(L)===false) return; const nuevo=!E.retos[n]; E.retos[n]=1; labGuarda('Superó un reto difícil del laboratorio'); if(nuevo) await say({center:true,face:'🏅',name:'Reto difícil superado',text:`Sello nuevo en tu cuaderno: «${R.t}».`,buttons:[{t:'¡Toma ya!',cls:'primary'}]}); }
+
+/* ---------- el experimento en casa ---------- */
+async function labCasa(p,k){ const C=LAB_CASOS[LAB_ACTUAL], E=labE(p), L=labL2(p,E,C), H=C.casa;
+  if(E.casa&&k!=='nela') return labCharla(p,k,'Papá, el alcalde, tiene que mirar tu experimento. ¡Seguro que le gusta!','¡Vale!');
+  if(k!=='nela') return labCharla(p,k,H.otros[k]||'Bip. Estoy repasando todas mis reglas. Por si acaso.','¡Voy!');
+  const duda=labPregs(p,k).length?['💬 Tengo una pregunta']:[], r=await L.opina('nela',E.casa?'Tu experimento está esperando al alcalde. ¿Quieres verlo o cambiarlo?':'¿Has hecho ya el experimento en casa?',E.casa?['Ver qué había que hacer','Cambiar lo que apunté','Está bien así'].concat(duda):['Dime qué hay que hacer','¡Sí, ya lo he hecho!','Todavía no'].concat(duda));
+  if(r===3) return labCharla(p,k,'¡Dispara!');
+  if(r===0) return L.di('nela',H.pasos.map((t,i)=>(i+1)+'. '+t).join(' '),'¡Entendido!'); if(r===2) return;
+  const R={}; for(const q of H.preguntas) R[q.id]=q.ops[await L.opina('nela',q.t,q.ops)];
+  if(!L.peque){ let v=''; await say(Object.assign({face:'🦎',name:NPCS.nela.n,text:'¿Por qué crees que ha pasado eso? Escríbelo con tus palabras.',html:'<textarea id="lab-porque" maxlength="300" rows="3"></textarea>',buttons:[{t:'Listo',cls:'primary'}]})); v=($('#lab-porque')||{}).value||''; R.porque=v.trim(); }
+  E.casa=Object.assign(R,{t:now(),est:'hecha'}); labGuarda('Hizo un experimento en casa'); await L.di('nela',`${H.sorpresa} Ahora el alcalde lo mira y cierra el caso.`,'¡Genial!'); }
+/* lo valida el alcalde (de momento solo desde la barra de prueba; en la partida real llegará como orden del alcalde) */
+async function labValida(p){ const C=LAB_CASOS[LAB_ACTUAL], E=labE(p); if(!E.casa||E.v!==4) return false; E.casa.est='validada'; E.v=5; if(!E.p2){ E.p2=1; labPaga(p,15); } if(!VISIT){ const D=labD(p); D.vit=D.vit||{}; D.vit[C.objeto]=1; } labGuarda('Cerró un caso del laboratorio');
+  await say({center:true,face:C.emoji,name:'¡Caso cerrado!',text:`El alcalde ha validado tu experimento. Has ganado 15 botones y ${C.premio} para la vitrina.`,buttons:[{t:'¡Bien!',cls:'primary'}]}); return true; }
+
+/* ---------- el cuaderno ---------- */
+async function labCuaderno(p){ const C=LAB_CASOS[LAB_ACTUAL], E=labE(p), g=labPeque(p)?0:1, s=labPaso(p);
+  const notas=E.cu.map(id=>`<li>${esc([].concat(C.notas[id])[g]||[].concat(C.notas[id])[0])}</li>`).join(''), sellos=[]; if(E.sello) sellos.push(E.sello); if((E.pq||[]).length>=(labPeque(p)?5:8)) sellos.push('🙋 «Hago buenas preguntas»'); for(const n in E.retos) sellos.push('🏅 '+C.retos[n].t);
+  const html=`<div class="labcu"><b>${esc(C.nombre)}</b>${s&&s.q?`<p class="ahora">🔎 ${esc(s.q)}</p>`:''}${notas?`<ol>${notas}</ol>`:'<p>Todavía no has apuntado nada. Habla con el equipo.</p>'}${(E.pq||[]).length?`<p>💬 Has hecho ${E.pq.length} ${E.pq.length===1?'pregunta':'preguntas'} al equipo.</p>`:''}${E.bo.length?`<p>🎒 En el bolsillo: ${E.bo.map(b=>esc(C.bolsa[b])).join(', ')}</p>`:''}${sellos.length?`<p class="sellos">${sellos.map(esc).join('<br>')}</p>`:''}</div>`;
+  const pend=labPeque(p)?[]:Object.keys(C.retos).filter(n=>n<E.v&&!E.retos[n]);
+  const r=await say({face:'📓',name:'Cuaderno de científica',html,buttons:pend.map(n=>({t:'🏅 Reto: '+C.retos[n].t})).concat({t:'Cerrar',cls:'primary'})}); if(pend[r]) await labReto(p,+pend[r],true); }
+
+/* ---------- el pie: pregunta del momento, bolsillo y cuaderno, o los botones de la máquina ---------- */
+function labPie(){ const pie=$('#lab-pie'); if(!pie) return; const M=LS.maq, p=P(); pie.innerHTML=''; const tx=el('div','tx'), bs=el('div','bs');
+  if(M){ tx.textContent=M.texto||''; for(const b of M.botones()){ const x=el('button','btn '+(b.cls||''),b.t); x.disabled=!!b.no; x.onclick=b.f; bs.append(x); } }
+  else if(p){ const E=labE(p), C=LAB_CASOS[LAB_ACTUAL], s=labPaso(p); tx.textContent=s&&s.q?'🔎 '+s.q:E.v<=3&&!LS.ocup?(s?'💬 Habla con el equipo para seguir':'🌙 Mañana seguimos con el caso'):E.v===4?(E.casa?'🎩 El alcalde está mirando tu experimento':'🏠 Te falta el experimento en casa. Habla con Nela'):E.v===5?'🏆 Caso cerrado. La torre de Nela es tuya: ¡prueba lo que quieras!':'';
+    if(E.bo.length) bs.append(el('div','bol','🎒 '+E.bo.map(b=>C.bolsa[b]).join(' · '))); const x=el('button','btn','📓 Cuaderno'); x.onclick=()=>void labCorre(()=>labCuaderno(p)); bs.append(x); }
+  pie.append(tx,bs); }
