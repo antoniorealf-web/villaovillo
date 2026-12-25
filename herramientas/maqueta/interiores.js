@@ -118,3 +118,4 @@ INTERIOR.punto = [() => { const G = new T.Group(); for (const q of [-1, 1]) { ad
 export const ESCENAS = {}; for (const k in LUGAR) ESCENAS['esc_' + k] = [() => { const G = new T.Group(); LUGAR[k](G); return px(G); }, k === 'telar' ? 900 : 600, k === 'telar' ? 270 : 380, { ppu: 150, alfa: k === 'biblioteca' || k === 'taller' }];
 for (const k of ['liso', 'rayas', 'lunares', 'flores', 'estrellas', 'nav_papel']) ESCENAS['pared_' + k] = [() => { const G = paredes(k), v = new T.Group(); ventana(v); v.position.x = 760; G.add(v); return px(G); }, SW, 600, { ran: 1, alfa: 1, ppu: 110, ext: 20 }];
 for (const k in PISO) ESCENAS['piso_' + k] = [() => { const G = new T.Group(); PISO[k](G, SW, Y0 - 8, 600); G.add(paredes('liso')); return px(G); }, SW, 600, { ran: k === 'moqueta', ppu: 110, ext: 20 }];
+export { b, PISO, estrella, S, H }; // para laboratorio.js

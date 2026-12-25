@@ -19,7 +19,7 @@ function mqPide(n){ // pide una imagen una sola vez; si falla la wifi, se vuelve
   MQ.pide.set(n,p); p.catch(()=>setTimeout(()=>MQ.pide.delete(n),4000)); return p;
 }
 function mqIm(n){ const b=MQ.im.get(n); if(!b) mqPide(n).catch(()=>{}); return b; } // la imagen, o la pide y ya saldrá
-const MQ_LUEGO=/^(f_|o_|h_|a_|an_|gn_|pe_|pa_|vg_|g_|jv_|j_|bancal|paja$|nina_|comedero|bebedero|estanque|establo|casetaPerro|cuenco|nidal|nido|espantaN|cartelN|veleta|campana|pedestal|gallineroG|m_|most_|esc_|pared_|piso_|punto|vt_|bl_|aq_|pz_|chispin|jy_|jn_|ct)/; // no se cargan al empezar: cada partida usa solo unas pocas
+const MQ_LUEGO=/^(f_|o_|h_|a_|an_|gn_|pe_|pa_|vg_|g_|jv_|j_|bancal|paja$|nina_|comedero|bebedero|estanque|establo|casetaPerro|cuenco|nidal|nido|espantaN|cartelN|veleta|campana|pedestal|gallineroG|m_|most_|esc_|pared_|piso_|punto|vt_|bl_|aq_|pz_|chispin|jy_|jn_|ct|lb_|labVivo$|teo$|mina$|nela$)/; // no se cargan al empezar: cada partida usa solo unas pocas
 function mqEstilo(p){ const s=lookOf(p).style; return ['coletas','melena','mono','corto'].includes(s)?s:'coletas'; }
 addEventListener('pagehide',()=>{ MQ.adios=true; }); addEventListener('pageshow',()=>{ MQ.adios=false; }); // si se cierra o se recarga a media descarga, no es un fallo
 async function mqCarga(){

@@ -4,7 +4,7 @@
    Mismos datos que drawVillage() (js/mundo/mundo.js): si allí cambia algo, aquí también.
    Huerto, jardines y granja: campo.js. Todavía con el dibujo de siempre: lo de los paquetes de temporada.
    ========================================================= */
-const MQ_ED=new Set(['taller','tienda','ayto','panaderia','biblio','obras','casa_bellota','casa_roque']); // edificio → una imagen con su nombre
+const MQ_ED=new Set(['taller','tienda','ayto','panaderia','biblio','obras','casa_bellota','casa_roque','labVivo']); // edificio → una imagen con su nombre
 const MQ_ANIM={huerto:0};
 let MQ_FIJO=null, MQ_VES={};
 function mqFijo(){ // lo que no cambia nunca: bosque, rocas, arbustos y bancos
@@ -50,6 +50,7 @@ function mqPueblo(){
   const c=vctx, p=P(); if(!p) return; const st=progressStats(p); NIGHTN=nightLevel(); NIGHTWINS.length=0; if(fijaMundo()){ cam.ok=false; MQ_FIJO=null; } DECO=decoPueblo({p,st}); BG_KEY=bgClave();
   if(!cam.ok){ const t=camTarget(); cam.x=t.x; cam.y=t.y; cam.ok=true; } pzInicio(vDpr*vScale); mqInicio(c); MQ.som=[]; if(!MQ_FIJO) MQ_FIJO=mqFijo(); c.setTransform(1,0,0,1,0,0); if(!mqSueloListo()) c.clearRect(0,0,MQ.W,MQ.H); mqSuelo(c);
   const hecho=bridgeDone(); if(!hecho&&vis(1916,828,200)){ const s=MQ.J.suelo.sin, im=s&&MQ.im.get('suelo-sin'); if(!s); else if(im) c.drawImage(im,s[0]*0.68,s[1]*0.68,s[2]*0.68,s[3]*0.68); else mqPide('suelo-sin').catch(()=>{}); drawBridgeX(c); }
+  if(zonaAbierta('lab')&&vis(2600,1290,240)){ const a=MQ.J.img.lb_camino, im=a&&mqIm('lb_camino'), e=MQ_U/100; if(im) c.drawImage(im,-a.a[0]*e,-a.a[1]*e,a.a[2]*e,a.a[3]*e); } // el camino que llega al laboratorio (el suelo se hizo antes)
   // agua viva
   c.lineCap='round'; c.lineWidth=2.4; for(let i=0;i<34;i++){ const yy=WY0+(i*94+tGlobal*32)%(WH-WY0), q=(i%5-2)*11; if(!vis(1915,yy,20)||yy>795&&yy<862||yy>1915&&yy<2085) continue; const x=1919+Math.sin(yy/80)*10+q; c.strokeStyle=`rgba(255,255,255,${0.28+0.2*Math.sin(tGlobal*2+i)})`; c.beginPath(); c.moveTo(x-6,yy); c.quadraticCurveTo(x,yy-3,x+6,yy); c.stroke(); } c.lineCap='butt';
   if(vis(POND.x,POND.y,260)) for(let k=0;k<3;k++){ const f=(tGlobal*0.3+k/3)%1; c.strokeStyle=`rgba(255,255,255,${0.45*(1-f)})`; c.lineWidth=2; c.beginPath(); c.ellipse(POND.x-30+k*30,POND.y+10,8+f*40,4+f*20,0,0,7); c.stroke(); }

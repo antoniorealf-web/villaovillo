@@ -55,6 +55,10 @@ async def main(sal, rapido, solo, nv=0):
             if not q(n): continue
             r = await pg.evaluate('([n,p,l,v])=>fondo(n,p,l,v)', [n, PPU, max(4, N // 2), nv]); im = img(r['u']); (im if r['o'].get('alfa') else im.convert('RGB')).save(f'{sal}/{n}.webp', quality=82, method=6); print(n, im.size, flush=True)
             if r['m']: img(r['m']).save(f'{sal}/{n}.m.webp', quality=86, method=6)
+        if q('lb_camino'):  # el camino que llega al laboratorio (edificio que se abre después de hecho el suelo): un parche con los bordes difuminados
+            from PIL import ImageDraw, ImageFilter
+            x, y, w, h = 3560, 1770, 540, 260; im = img(await pg.evaluate('([x,y,w,h,p,n,v,c])=>sueloMas(x,y,w,h,p,n,v,c)', [x, y, w, h, PPU, max(3, N // 2), nv, [[[2780, 1290], [2541, 1290]], [[2541, 1290], [2541, 1262]]]]))
+            m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rectangle((30, 30, w - 31, h - 31), fill=255); im.putalpha(m.filter(ImageFilter.GaussianBlur(12))); im.save(f'{sal}/lb_camino.webp', quality=80, method=6); J['img']['lb_camino'] = {'a': [-x, -y, w, h]}; guarda(); print('lb_camino', flush=True)
         if nv: I.update(I['nieve'])
         y0, W, A = round(I['y0'] * PPU), round(I['x1'] * PPU), round((I['y1'] - I['y0']) * PPU); J['suelo'] = {'y0': y0, 'w': W, 'h': A, 't': T}; guarda(); c = 0
         for j in range(0, A, T):

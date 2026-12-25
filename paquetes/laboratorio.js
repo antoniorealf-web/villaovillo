@@ -1,0 +1,50 @@
+"use strict";
+/* =========================================================
+   PAQUETE: EL LABORATORIO 🔭 (en preparación desde el 25 dic 2026; reglas en «Laboratorio» de las Instrucciones vivas)
+   Apagado para las niñas hasta que Antonio lo encienda: mientras tanto sigue saliendo el solar de «muy pronto».
+   Para verlo: ?prueba&lab (solo en el modo prueba). Ficha: guia/laboratorio.md.
+   - Aquí: el edificio (labVivo, en AMP.zonas.lab) y el equipo, que también son vecinos: Teo la tortuga, Mina la ratona
+     y Nela la ajolota. Cada día pasea uno por el pueblo; dentro están siempre los tres.
+   - Por dentro: paquetes/laboratorio-sala.js. Los casos (gravedad, Arquímedes, Nightingale, Mary Anning), todavía no.
+   Datos de cada niña: paqDatosNina(p,'laboratorio') = {vista (ya conoce al equipo), vit: {manzana, barco, farol, fosil} (objetos de la vitrina)}.
+   ========================================================= */
+const LAB_ID='laboratorio', LAB_EQ=['teo','mina','nela'];
+const LAB_PRUEBA=TEST&&new URLSearchParams(location.search).has('lab');
+paquete({ id:LAB_ID, nombre:'El laboratorio', emoji:'🔭', cuando:{logro:()=>LAB_PRUEBA, texto:'Cuando lo enciendas'},
+  info(){ return '⚠️ En preparación: todavía no lo enciendas. Míralo en «Probar lo nuevo»'; },
+  enchufes:{ vecinos(){ return ampActivo()?[{k:labPasea(),home:[2610,1345]}]:[]; } },
+  pruebas:[{t:'🔭 El laboratorio (en preparación)', q:'&fecha=2027-02-10&lab'}] });
+function labActivo(){ const d=PAQUETES.find(x=>x.id===LAB_ID); return ampActivo()&&!!d&&paqActivo(d); }
+function labD(p){ return paqDatosNina(p,LAB_ID); }
+function labL(p){ return (p&&p.paq&&p.paq[LAB_ID])||{}; } // solo leer
+function labPasea(){ return LAB_EQ[dayNum(today())%LAB_EQ.length]; } // quién pasea hoy por el pueblo (igual en las dos tablets)
+
+/* ---------- el equipo ---------- */
+Object.assign(NPCS,{
+  teo:{e:'🐢',n:'Teo, la tortuga',hi:['Hace más de dos mil años ya se hacían las mismas preguntas que tú. ¡Y yo casi estaba allí!','Voy despacio porque así me da tiempo a pensar.','A mis años todavía cambio de opinión. Eso sí: solo si me lo demuestran.']},
+  mina:{e:'🐭',n:'Mina, la ratona',hi:['¿Has mirado bien? Mira otra vez, que siempre hay algo más.','Hoy he contado las tablas del puente. Dos veces, por si acaso.','Una sola prueba no basta. ¡Hay que repetir!']},
+  nela:{e:'🦎',n:'Nela, la ajolota',hi:['¡Hoy me han salido mal tres experimentos! Ya sé tres cosas más.','¿Y si…? Es mi pregunta favorita.','Soy una ajolota. No es que esté despeinada, ¡son mis branquias!']}
+});
+Object.assign(EMO2NPC,{'🐢':'teo','🐭':'mina','🦎':'nela'});
+Object.assign(NPC_SCALE,{teo:1.15,mina:1.1,nela:1.15});
+Object.assign(NPC_VOICE,{teo:210,mina:760,nela:560});
+/* dibujos sencillos, por si faltan las imágenes de maqueta/ */
+Object.assign(NPC_DRAW,{
+  teo(c,t,mv,b){ ell(c,0,-14,14,14,'#a9743f'); feetN(c,t,mv,'#7cb26a',5.5,4,2.6); ell(c,0,-13,10,12,'#8cc27a'); ell(c,0,-11,6.5,8,'#f1e2ae',2); ell(c,0,-30,11,10,'#9ed08a');
+    for(const s of [-1,1]) ell(c,s*11,-30,3,4,'#f8f5ee',1.4); eyesN(c,-31,4.4,b,1.7,0); c.strokeStyle='#5a4030'; c.lineWidth=1.5; for(const s of [-1,1]){ c.beginPath(); c.arc(s*4.4,-31,3.8,0,Math.PI*2); c.stroke(); } blushN(c,-26,7.5,0); smile(c,0,-26,1.8); },
+  mina(c,t,mv,b){ feetN(c,t,mv,'#eab0a8',5.5,4,2.6); ell(c,0,-13,11,12,'#fdfdf9'); ell(c,0,-11,5.5,8,'#f4c430',2); for(const s of [-1,1]){ ell(c,s*10,-39,7,7,'#b9a6a0'); ell(c,s*10,-39,4,4,'#f3bdb8',1); } ell(c,0,-29,11,10,'#b9a6a0');
+    eyesN(c,-30,4.4,b,1.7,0); c.fillStyle='#ee8b96'; c.beginPath(); c.arc(0,-26.4,1.8,0,Math.PI*2); c.fill(); blushN(c,-25,7.5,0); smile(c,0,-24.4,1.5); },
+  nela(c,t,mv,b){ c.strokeStyle='#f0607f'; c.lineWidth=3.4; c.lineCap='round'; for(const s of [-1,1]) for(let i=0;i<3;i++){ c.beginPath(); c.moveTo(s*9,-33+i*4); c.lineTo(s*19,-40+i*7+Math.sin(t*2+i)); c.stroke(); } c.lineCap='butt';
+    feetN(c,t,mv,'#ffb0be',5.5,4,2.6); ell(c,0,-13,11,12,'#fdfdf9'); ell(c,0,-11,5.5,8,'#6cc0ea',2); ell(c,0,-30,13,10,'#ffc0cb'); eyesN(c,-30,6.5,b,1.7,0); blushN(c,-26,9,0); smile(c,0,-26,2); }
+});
+
+/* ---------- el edificio ---------- */
+edificio({ id:'labVivo', x:2300, y:1110, w:380, h:140, door:[2541,1284], otroLado:true, luz:true, ritmo:1200, activo:()=>labActivo(),
+  caja:b=>[b.x-20,b.y-190,b.x+b.w+30,b.y+b.h+20], ve:b=>vis(b.x+b.w/2,b.y,360),
+  dibuja:(c,b)=>{ const r={x:b.x+130,y:b.y-20,w:220,h:b.h+20}; roundRect(c,b.x+10,b.y-90,110,b.h+90,14); c.fillStyle='#f4ecdc'; c.fill(); ol(c,3); c.beginPath(); c.arc(b.x+65,b.y-88,60,Math.PI,0); c.closePath(); c.fillStyle='#48b3a4'; c.fill(); ol(c,3); c.fillStyle='#27304f'; c.fillRect(b.x+56,b.y-146,18,56); bldgX(c,r,{wall:'#f4ecdc',roof:'#4c5aa8',label:'🔭 Laboratorio',acc:'#f4c430'}); },
+  abre:()=>openLab(), alcalde:()=>openLab(), mapa:{color:'#4c5aa8',etiqueta:'🔭 Laboratorio'} });
+
+/* en el modo prueba (?prueba&lab), un botón para ir directamente a la puerta */
+if(LAB_PRUEBA) addEventListener('load',()=>setTimeout(()=>{ const box=$('#tb-btns'); if(!box) return; const b=el('button','','🔭 Ir al laboratorio');
+  b.onclick=()=>{ const p=P(); if(!p||curScreen==='profiles'){ toast('Entra con una jugadora primero'); return; } if(!bridgeDone()) p.bridge=BRIDGE_GOAL; p.met=true; saveQuiet(); show('village'); player.x=player.tx=2700; player.y=player.ty=1330; player.path=[]; player.moving=false; cam.ok=false; setupNPCs(); };
+  box.prepend(b); $('#testbar').classList.remove('min'); },60));

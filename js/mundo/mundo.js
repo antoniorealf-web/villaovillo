@@ -307,6 +307,7 @@ function setupNPCs(){
   const list=(VISIT?[]:['alcalde']).concat(['rosa','tomas','coco','lia','rufo']); if(lv>=2) list.push('bruno'); if(lv>=3) list.push('nube','hilo'); // Lía está desde el principio: construye el puente
   if(typeof ampActivo==='function'&&ampActivo()) list.push('bellota','roque'); // vecinos del bulevar (js/mundo/bulevar.js)
   const homes={alcalde:[1300,660],rosa:[760,880],tomas:[1520,640],coco:[1470,520],bruno:[1000,1390],lia:[1815,808],rufo:[1655,808],nube:[1620,1420],hilo:[1540,760],bellota:[300,1930],roque:[2700,1930]}; // Lía y Rufo, en la puerta del Taller de obras (desde el 9 dic 2026)
+  enchufe('vecinos').forEach(v=>{ if(v&&NPCS[v.k]&&!homes[v.k]){ list.push(v.k); homes[v.k]=v.home; } }); // vecinos de los paquetes (p. ej. el equipo del laboratorio)
   npcs=list.map(k=>{ const old=npcs.find(n=>n.k===k&&n.home===homes[k]); return old||{k,x:homes[k][0],y:homes[k][1],tx:homes[k][0],ty:homes[k][1],home:homes[k],wait:Math.random()*3}; });
   butterflies=[]; const nb=lv>=2?lv*3:2; for(let i=0;i<nb;i++) butterflies.push({x:400+Math.random()*1400,y:300+Math.random()*1200,a:Math.random()*6,sp:0.5+Math.random()});
   if(!player.placed){ player.x=player.tx=1200; player.y=player.ty=920; player.path=[]; player.placed=true; }

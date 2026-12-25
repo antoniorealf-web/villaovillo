@@ -68,6 +68,7 @@ Cada parte del juego tiene su ficha con los nombres de funciones, datos guardado
 | `guia/taller-obras.md` | Taller de obras, planos y maquetas |
 | `guia/otra-orilla-huerto.md` | Pueblo ampliado, almendro, robot del huerto, huerto vivo y el bulevar (árboles, glorieta, Bellota y Roque) |
 | `guia/granja.md` | La granja entera (corral, cuidados, álbum, encargos, familias, retos, niveles, exóticos, perro, montar, logros) |
+| `guia/laboratorio.md` | El laboratorio (en preparación, apagado para las niñas): edificio, sala, equipo Teo, Mina y Nela |
 | `guia/navidad.md` | Paquete de Navidad (árbol, tienda, Belén, Adviento, Reyes, Chispín, progreso) |
 | `guia/maqueta.md` | El aspecto del juego (pueblo en maqueta): modelos 3D, fábrica de imágenes, `maqueta/` (motor y escena), cuentos de Roque y página de muestra `c/` |
 | `guia/joyero.md` | El joyero (cuentas, gemas, joyas, legendarias, libro, encargos de pulseras y regalos) |
