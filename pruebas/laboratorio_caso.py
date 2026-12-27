@@ -83,4 +83,4 @@ async def main():
             fallos += [f'{quien}: {e}' for e in errs]; await pg.close()
         await b.close()
     print('\n'.join('❌ ' + f for f in fallos) or '✅ Los casos se juegan enteros'); sys.exit(1 if fallos else 0)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
