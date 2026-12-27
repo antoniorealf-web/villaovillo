@@ -59,10 +59,10 @@ async def partidas_antiguas(b, path):
         cargada = json.loads(await pg.evaluate("()=>JSON.stringify(DB)"))
         d = diferencias(vieja, cargada)
         if d: fallos.append(f'{nombre}: al abrirla cambia lo guardado: ' + '; '.join(d[:6]))
-        # jugar un poco con cada niña, guardar y volver a abrir
+        # jugar un poco con cada niña, guardar y volver a abrir (con tope: en partidas muy antiguas un aviso puede tapar a otro y el tapado no termina nunca)
         await pg.evaluate(SIN_DIALOGOS)
         await pg.evaluate("""async()=>{ const W=ms=>new Promise(r=>setTimeout(r,ms));
-          for(const i of [0,1]){ await enterGame(i); await W(250); for(const f of ['openWorkshop','openBakery','openLibrary','openShop','openBoard','openNews']){ try{ window[f]?window[f]():eval(f+'()'); }catch(e){} await W(60); show('village'); }
+          for(const i of [0,1]){ await Promise.race([enterGame(i),W(9000)]); await W(250); for(const f of ['openWorkshop','openBakery','openLibrary','openShop','openBoard','openNews']){ try{ window[f]?window[f]():eval(f+'()'); }catch(e){} await W(60); show('village'); }
             try{ openHouse(DB.cur); }catch(e){} await W(60); show('profiles'); await W(80); } saveQuiet(); }""")
         antes = await guardado(pg)
         await pg.reload(); await pg.wait_for_timeout(700)
