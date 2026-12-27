@@ -13,13 +13,14 @@ const LAB_COSA={ // zona que se toca [x0,y0,x1,y1], dónde se pone y lo que cuen
   tubo:{z:[446,166,542,326],ve:[494,404],e:'🧪',n:'El tubo de Nela',t:'Dos tubos de cristal, uno al lado del otro. Sirven para soltar dos cosas a la vez y ver cuál llega antes.'},
   cubeta:{z:[298,262,366,354],ve:[332,408],e:'💧',n:'La cubeta',t:'Está llena de agua. Nela ya ha mojado el suelo tres veces.'},
   jofaina:{z:[298,262,366,354],ve:[332,408],e:'🧼',n:'La jofaina',t:'Agua, jabón y una toalla. Nela ha dejado huellas verdes en el borde.'},
+  cajon:{z:[298,262,366,354],ve:[332,408],e:'🦴',n:'El cajón de excavar',t:'Arena, un cepillo y un hueso que asoma. Nela dice que es de Paquito.'},
   pantalla:{z:[324,60,518,166],ve:[420,404],e:'📽️',n:'La pantalla',t:'Está apagada. Aquí se verán las pruebas de verdad: vídeos, fotos y documentos.'},
   cuaderno:{z:[574,284,650,384],ve:[606,410],e:'📖',n:'Tu cuaderno de científica',t:''},
   vitrina:{z:[586,64,752,264],ve:[668,412],e:'🏆',n:'La vitrina',t:'Seis peanas esperando. Cada vez que cierres un caso, ganarás un objeto para ponerlo aquí.'} };
 const LAB_VIT=[[629.5,140.5],[705.5,140.5],[629.5,195.5],[705.5,195.5],[629.5,248.5],[705.5,248.5]]; // las seis peanas: los seis últimos trofeos
 const LS={x:380,y:412,tx:380,ty:412,dir:1,act:null,t0:0,ult:0,anda:false,turno:0,ocup:false,maq:null};
 
-const LAB_ATREZO={arquimedes:'cubeta',nightingale:'jofaina'}; // lo que solo está en la sala mientras dura su caso (imagen lb_<nombre> y LAB_COSA.<nombre>)
+const LAB_ATREZO={arquimedes:'cubeta',nightingale:'jofaina',anning:'cajon'}; // lo que solo está en la sala mientras dura su caso (imagen lb_<nombre> y LAB_COSA.<nombre>)
 function labAtrezo(p){ if(!p) return null; const id=labId(p); return !labHecho(p,id)&&LAB_ATREZO[id]||null; }
 function labListo(){ return typeof mdHay==='function'&&mdHay()&&mcListas(['esc_lab']); }
 function labQuien(){ const p=P(), s=p&&labPaso(p); return s&&s.hilo||p&&labE(p).v===4?LAB_EQ.concat('hilo'):LAB_EQ; } // Hilo solo viene de visita en algunos pasos; siempre los tres: los casos necesitan a todo el equipo (el que pasea hoy ha vuelto al verla entrar)
