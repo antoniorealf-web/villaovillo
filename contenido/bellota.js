@@ -5,7 +5,7 @@
    Para ampliar: añade al final con id nuevo (b41, b42…). Nunca cambies ni borres un id (están en las partidas).
    BELLOTA_RESP: respuestas a las preguntas que escriben las niñas (llegan en el informe). Clave = id de la pregunta
    (lo da el informe), valor = {e, tit, pags:[{im: ilustración ct_<im>.webp, z:[x,y,aumento] para acercarse, t: texto}], fin, p:[pregunta, buena, mala, mala] sin premio, adios};
-   una sola sesión, 6-8 páginas para Cintia. Ilustraciones: escenas ESC.b_… en herramientas/maqueta/cuentos.js. El alcalde las revisa antes de publicarlas.
+   una sola sesión y 8 páginas. Largo (pedido por Antonio el 27 dic, para que lean más): Cintia, unas 45 palabras por página, como «¿Cómo se creó Harry Potter?»; Berta, el doble. Ilustraciones: escenas ESC.b_… en herramientas/maqueta/cuentos.js. El alcalde las revisa antes de publicarlas.
    ========================================================= */
 window.BELLOTA=[
 {id:'b01',e:'🌤️',q:'¿Por qué el cielo es azul?',
@@ -171,14 +171,14 @@ window.BELLOTA=[
 ];
 window.BELLOTA_RESP={
 'pmwl5hg3d5rxwo-mxyetxau':{e:'🪄',tit:'¿Cómo se creó Harry Potter?',pags:[
- {im:'b_potter_0',t:'Harry Potter es un niño mago que solo existe en los cuentos. Alguien tuvo que inventárselo. ¿Quién? Una escritora inglesa que se llama Joanne Rowling.'},
- {im:'b_potter_0',z:[.49,.4,1.5],t:'Un día, Joanne viajaba en un tren que iba con mucho retraso. Miraba por la ventana y pensaba en sus cosas. Y de pronto, ¡plin! Se imaginó a un niño que iba a un colegio de magia.'},
- {im:'b_potter_1',t:'Tardó unos cinco años en terminar el primer libro. Escribía a mano, en hojas y en papelitos sueltos. ¡Tenía montones y montones!'},
- {im:'b_potter_1',z:[.72,.58,1.5],t:'Muchas veces escribía en las cafeterías. Iba con su hija, que era un bebé. Cuando la niña se dormía en el carrito… ¡a escribir deprisa, antes de que se despertara!'},
- {im:'b_potter_2',t:'Después buscó a alguien que hiciera el libro. Muchos le dijeron que no. ¡Qué pena! Pero Joanne no se rindió y siguió preguntando.'},
- {im:'b_potter_2',z:[.44,.55,1.55],t:'Un señor que hacía libros le dio el principio del cuento a su hija Alice, que tenía ocho años. A Alice le encantó. ¡Quería saber cómo seguía! Y entonces su padre dijo que sí.'},
- {im:'b_potter_3',t:'Hoy leen a Harry Potter niños de todo el mundo, en más de 80 idiomas. ¡Y todo empezó mirando por la ventana de un tren!'},
- {im:'b_potter_3',z:[.62,.55,1.5],t:'Te cuento un secreto: Joanne escribió su primer cuento con seis años, como tú. ¿Sabes de qué iba? ¡De un conejo! Nube está muy orgullosa.'}],
+ {im:'b_potter_0',t:'Harry Potter es un niño mago con gafas que solo existe en los cuentos. Entonces, alguien tuvo que inventárselo. ¿Quién fue? Una escritora inglesa que se llama Joanne Rowling. En aquella época era joven y casi nadie la conocía.'},
+ {im:'b_potter_0',z:[.49,.4,1.5],t:'Un día, Joanne viajaba en un tren que llevaba cuatro horas de retraso. Miraba por la ventana y pensaba en sus cosas. Y de pronto, ¡plin! Se imaginó a un niño que iba a un colegio de magia. ¡Quería apuntarlo, pero no tenía boli! Le dio vergüenza pedir uno y lo guardó todo en su cabeza.'},
+ {im:'b_potter_1',t:'Esa misma noche empezó a escribir. Tardó unos cinco años en terminar el primer libro. Escribía a mano, en hojas y en papelitos sueltos. Inventaba los nombres, los profesores y hasta las asignaturas del colegio. ¡Juntó montones y montones de papeles!'},
+ {im:'b_potter_1',z:[.72,.58,1.5],t:'Muchas veces escribía en las cafeterías. Iba con su hija Jessica, que era un bebé, y la paseaba en el carrito. Cuando la niña se dormía… ¡a escribir deprisa, antes de que se despertara! Una taza de café le duraba muchísimo rato.'},
+ {im:'b_potter_2',t:'Cuando acabó el libro, buscó a alguien que quisiera hacerlo y venderlo en las tiendas. Muchos le dijeron que no: ¡era demasiado largo! Qué pena. Pero Joanne no se rindió. Lo intentó otra vez, y otra, y otra más.'},
+ {im:'b_potter_2',z:[.44,.55,1.55],t:'Un señor que hacía libros le dio el principio del cuento a su hija Alice, que tenía ocho años. Alice se puso a leer y le encantó. ¡Quería saber cómo seguía! Le pidió más páginas a su padre. Y entonces él dijo que sí: harían el libro. ¡Gracias, Alice!'},
+ {im:'b_potter_3',t:'Del primer libro hicieron muy poquitos, por si no gustaba. ¡Y gustó muchísimo! Joanne escribió seis más. Hoy leen a Harry Potter niños de todo el mundo, en más de 80 idiomas. ¡Y todo empezó mirando por la ventana de un tren!'},
+ {im:'b_potter_3',z:[.62,.55,1.5],t:'Te cuento un secreto: Joanne escribió su primer cuento con seis años, como tú. ¿Sabes de qué iba? ¡De un conejo que se llamaba Conejo! Nube está muy orgullosa. Y tú, si te inventaras un cuento, ¿de quién sería? Escríbelo o dibújalo, y enséñaselo a papá.'}],
  fin:'¡Una pregunta! ▶',
  p:['¿Dónde estaba Joanne cuando se imaginó a Harry Potter?','En un tren','En una playa','En un castillo'],
  adios:'¡Eso es, en un tren! Así que, cuando te aburras en un viaje, mira por la ventana. A lo mejor se te ocurre un cuento a ti también.'}

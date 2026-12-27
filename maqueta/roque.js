@@ -22,7 +22,7 @@
 #cuento .rqmapa svg.rqmini{position:absolute;left:10px;bottom:10px;width:25%;height:auto;border-radius:10px;border:3px solid #fffaf1;box-shadow:0 2px 6px rgba(40,60,80,.35);background:#bfe3f5;opacity:0;transition:opacity .6s;overflow:hidden}#cuento .rqmapa svg.rqmini.on{opacity:1}
 @media (max-width:700px),(max-height:560px){#cuento{padding:6px}#cuento .rqtx,#cuento.g6 .rqtx{font-size:20px;padding:10px 16px 2px;min-height:0}}
 /* pantalla de pie: el dibujo a todo lo ancho y el texto ocupa lo demás */
-@media (max-aspect-ratio:1/1){#cuento .rqim{flex:0 0 auto}#cuento .rqtx{flex:1 1 0;max-height:none}}
+@media (max-aspect-ratio:1/1){#cuento .rqhoja{max-height:980px}#cuento .rqim{flex:0 0 auto}#cuento .rqtx{flex:1 1 0;max-height:none}}
 /* móvil tumbado: dibujo a un lado y texto al otro */
 @media (max-height:560px) and (min-aspect-ratio:1/1){#cuento .rqhoja{display:grid;grid-template-columns:54% 1fr;grid-template-rows:auto 1fr auto;border-radius:18px}#cuento .rqim{grid-row:1/4;grid-column:1;margin:8px 0 8px 8px}#cuento .rqcab{grid-column:2;padding:4px 10px;font-size:16px}#cuento .rqtx,#cuento.g6 .rqtx{grid-column:2;max-height:none;font-size:18px}#cuento .rqpie{grid-column:2;padding:4px 10px 8px}#cuento .rqpun{gap:4px}#cuento .rqpun i{width:8px;height:8px}}
 .rqpost{display:inline-block;margin:5px;border-radius:6px;background:#fffdf7;box-shadow:0 2px 6px rgba(70,40,10,.35);vertical-align:top;position:relative;box-sizing:border-box;text-align:center}
