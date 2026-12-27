@@ -7,7 +7,7 @@
      {todos:['mina','nela','teo'], q, runs:{…}, ya:{…}}     hay que hablar con todos, en el orden que quiera
    run(L) recibe las ayudas de abajo; si devuelve false, el paso no cuenta y se repite. Solo se avanza al terminar el paso.
    Datos: paqDatosNina(p,'laboratorio').casos[id] = {v (visita: 1-3, 4 = experimento en casa, 5 = cerrado), i (paso), h (hechos de «todos»),
-     d (día en que acabó la última visita), cu [notas], bo [bolsillo], pr {predicciones}, retos {}, pq [preguntas hechas], sello, casa {…, dia}, p1, p2 (premios ya dados)}.
+     d (día en que acabó la última visita), cu [notas], bo [bolsillo], pr {predicciones}, retos {}, fin (día en que se cerró), pq [preguntas hechas], sello, casa {…, dia}, p1, p2 (premios ya dados)}.
    Con VISIT (papá) se juega con una copia en memoria (LAB_TMP) y no se guarda nada.
    ========================================================= */
 const LAB_CASOS={}; let LAB_TMP=null; const LAB_FUERA={fuera:1};
@@ -81,8 +81,8 @@ async function labCasa(p,k){ const C=labC(p), E=labE(p), L=labL2(p,E,C), H=C.cas
   if(!L.peque){ let v=''; await say(Object.assign({face:'🦎',name:NPCS.nela.n,text:'¿Por qué crees que ha pasado eso? Escríbelo con tus palabras.',html:'<textarea id="lab-porque" maxlength="300" rows="3"></textarea>',buttons:[{t:'Listo',cls:'primary'}]})); v=($('#lab-porque')||{}).value||''; R.porque=v.trim(); }
   E.casa=Object.assign(R,{t:now(),dia:today(),est:'hecha'}); labGuarda('Hizo un experimento en casa'); await L.di('nela',`${H.sorpresa} Ahora el alcalde lo mira y cierra el caso.`,'¡Genial!'); }
 /* lo valida el alcalde (de momento solo desde la barra de prueba; en la partida real llegará como orden del alcalde) */
-async function labValida(p){ const id=LAB_ORDEN.find(id=>{ const e=labCasos(p)[id]; return e&&e.casa&&e.v===4; }); if(!id) return false; const C=LAB_CASOS[id], E=labE(p,id); E.casa.est='validada'; E.v=5; if(!E.p2){ E.p2=1; labPaga(p,15); } if(!VISIT){ const D=labD(p); D.vit=D.vit||{}; D.vit[C.objeto]=1; } labGuarda('Cerró un caso del laboratorio');
-  await say({center:true,face:C.emoji,name:'¡Caso cerrado!',text:`El alcalde ha validado tu experimento. Has ganado 15 botones y ${C.premio} para la vitrina.`,buttons:[{t:'¡Bien!',cls:'primary'}]}); return true; }
+async function labValida(p){ const id=LAB_ORDEN.find(id=>{ const e=labCasos(p)[id]; return e&&e.casa&&e.v===4; }); if(!id) return false; const C=LAB_CASOS[id], E=labE(p,id); E.casa.est='validada'; E.v=5; E.fin=today(); if(!E.p2){ E.p2=1; labPaga(p,15); } if(!VISIT){ const D=labD(p); D.vit=D.vit||{}; D.vit[C.objeto]=1; } labGuarda('Cerró un caso del laboratorio');
+  await say({center:true,face:C.emoji,name:'¡Caso cerrado!',text:`El alcalde ha validado tu experimento. Has ganado 15 botones y ${C.premio} para la vitrina.`,html:labTrofeo(C,170),buttons:[{t:'¡Bien!',cls:'primary'}]}); return true; }
 
 /* ---------- el cuaderno ---------- */
 async function labCuaderno(p,id=labId(p)){ const C=LAB_CASOS[id], E=labE(p,id), g=labPeque(p)?0:1, s=id===labId(p)?labPaso(p):null, otros=LAB_ORDEN.filter(x=>x!==id&&(labCasos(p)[x]||{}).cu);
@@ -90,6 +90,18 @@ async function labCuaderno(p,id=labId(p)){ const C=LAB_CASOS[id], E=labE(p,id), 
   const html=`<div class="labcu"><b>${esc(C.nombre)}</b>${s&&s.q?`<p class="ahora">🔎 ${esc(s.q)}</p>`:''}${notas?`<ol>${notas}</ol>`:'<p>Todavía no has apuntado nada. Habla con el equipo.</p>'}${(E.pq||[]).length?`<p>💬 Has hecho ${E.pq.length} ${E.pq.length===1?'pregunta':'preguntas'} al equipo.</p>`:''}${E.bo.length?`<p>🎒 En el bolsillo: ${E.bo.map(b=>esc(C.bolsa[b])).join(', ')}</p>`:''}${sellos.length?`<p class="sellos">${sellos.map(esc).join('<br>')}</p>`:''}</div>`;
   const pend=labPeque(p)?[]:Object.keys(C.retos).filter(n=>n<E.v&&!E.retos[n]);
   const r=await say({face:'📓',name:'Cuaderno de científica',html,buttons:pend.map(n=>({t:'🏅 Reto: '+C.retos[n].t})).concat(otros.map(x=>({t:LAB_CASOS[x].emoji+' '+LAB_CASOS[x].nombre})),{t:'Cerrar',cls:'primary'})}); if(pend[r]) await labReto(p,+pend[r],true,id); else if(otros[r-pend.length]) await labCuaderno(p,otros[r-pend.length]); }
+
+/* ---------- la vitrina en grande: un trofeo por caso, y al tocarlo, el resumen (idea de Antonio, 27 dic) ----------
+   Cada caso trae resumen:{6:[…],9:[…]} y quien:'…' (el personaje). Caben todos los casos que haya; en la sala se ven los seis últimos. */
+function labGanados(p){ return LAB_ORDEN.filter(id=>VISIT?(labCasos(p)[id]||{}).v===5:(labL(p).vit||{})[LAB_CASOS[id].objeto]); }
+function labTrofeo(C,w,st=''){ return `<div style="text-align:center"><img src="maqueta/img/lbg_${C.objeto}.webp?v=${(MQ.J&&MQ.J.v)||1}" alt="${esc(C.premio)}" draggable="false" style="width:${w}px;height:${w}px;object-fit:contain;${st}" onerror="this.outerHTML='<span style=&quot;font-size:${Math.round(w*0.6)}px&quot;>${C.emoji}</span>'"></div>`; }
+async function labVitrina(p){ for(;;){ const G=labGanados(p), id0=labId(p); let toca=null;
+    const html='<div class="labvit">'+LAB_ORDEN.map(id=>{ const C=LAB_CASOS[id], s=G.includes(id), ya=s||id===id0||(labCasos(p)[id]||{}).v>1; return `<button class="${s?'ya':'no'}" data-id="${id}">${labTrofeo(C,112,s?'':'filter:brightness(0);opacity:.3')}<i></i><b>${s?esc(C.corto):ya?'🔎 En ello':'¿…?'}</b></button>`; }).join('')+'</div>';
+    const pr=say({center:true,face:'🏆',name:`Mi vitrina · ${G.length} de ${LAB_ORDEN.length}`,text:G.length?'Toca un trofeo para recordar el caso.':'Cada caso que cierres dejará aquí su trofeo.',html,buttons:[{t:'Cerrar',cls:'primary'}]});
+    $('#dlgbox').querySelectorAll('.labvit button').forEach(b=>b.onclick=()=>{ toca=b.dataset.id; beep(620,0.05); $('#dlgbox .dlgbtns .btn').click(); }); await pr; if(!toca) return;
+    if(G.includes(toca)) await labFicha(p,toca); else await say({center:true,face:'🔎',name:'Caso por resolver',text:toca===id0||(labCasos(p)[toca]||{}).v>1?'Todavía lo estás investigando. Cuando lo cierres, aquí podrás leer qué descubriste.':'Este caso todavía no ha empezado. ¡Qué intriga!',buttons:[{t:'Volver',cls:'primary'}]}); } }
+async function labFicha(p,id){ const C=LAB_CASOS[id], E=labE(p,id), L=C.resumen[labPeque(p)?6:9], f=E.fin&&E.fin.split('-').reverse().join('/');
+  const r=await say({center:true,face:C.emoji,name:C.nombre,text:L.join(' '),html:`${labTrofeo(C,190)}<div class="labfi"><p>👤 ${esc(C.quien)}</p>${E.sello?`<p>${esc(E.sello)}</p>`:''}${f?`<p>📅 Caso cerrado el ${f}</p>`:''}</div>`,buttons:[{t:'📓 Leer mis notas'},{t:'Volver',cls:'primary'}]}); if(r===0) await labCuaderno(p,id); }
 
 /* ---------- el pie: pregunta del momento, bolsillo y cuaderno, o los botones de la máquina ---------- */
 function labPie(){ const pie=$('#lab-pie'); if(!pie) return; const M=LS.maq, p=P(); pie.innerHTML=''; const tx=el('div','tx'), bs=el('div','bs');

@@ -15,7 +15,7 @@ const LAB_COSA={ // zona que se toca [x0,y0,x1,y1], dónde se pone y lo que cuen
   pantalla:{z:[324,60,518,166],ve:[420,404],e:'📽️',n:'La pantalla',t:'Está apagada. Aquí se verán las pruebas de verdad: vídeos, fotos y documentos.'},
   cuaderno:{z:[574,284,650,384],ve:[606,410],e:'📖',n:'Tu cuaderno de científica',t:''},
   vitrina:{z:[586,64,752,264],ve:[668,412],e:'🏆',n:'La vitrina',t:'Seis peanas esperando. Cada vez que cierres un caso, ganarás un objeto para ponerlo aquí.'} };
-const LAB_VIT=[['manzana',629.5,140.5],['barco',705.5,140.5],['farol',629.5,195.5],['fosil',705.5,195.5]];
+const LAB_VIT=[[629.5,140.5],[705.5,140.5],[629.5,195.5],[705.5,195.5],[629.5,248.5],[705.5,248.5]]; // las seis peanas: los seis últimos trofeos
 const LS={x:380,y:412,tx:380,ty:412,dir:1,act:null,t0:0,ult:0,anda:false,turno:0,ocup:false,maq:null};
 
 function labConAgua(p){ return !!p&&labId(p)==='arquimedes'&&!labHecho(p,'arquimedes'); } // la cubeta solo está mientras dura su caso
@@ -40,10 +40,10 @@ function labVe(x,y,act){ LS.tx=clamp(x,30,LAB_W-30); LS.ty=clamp(y,...LAB_SUELO)
 
 function labDibuja(c,t){
   const im=labListo(); c.imageSmoothingQuality='high'; if(im) c.drawImage(MQ.im.get('esc_lab'),0,0,LAB_W,LAB_H); else labSencillo(c);
-  const p=P(), vit=(!VISIT&&labL(p).vit)||{};
+  const p=P();
   // pantalla apagada: una estrellita que respira
   c.globalAlpha=0.35+0.2*Math.sin(t*1.6); c.fillStyle='#ffe9a8'; c.font="700 30px 'Baloo 2',sans-serif"; c.textAlign='center'; c.textBaseline='middle'; c.fillText('✦',420,113); c.globalAlpha=1;
-  LAB_VIT.forEach(([k,x,y])=>{ if(vit[k]&&im) mcSitio(c,'lb_'+k,x,y); else { c.fillStyle='rgba(255,240,190,.85)'; c.font="700 20px 'Baloo 2',sans-serif"; c.fillText('?',x,y-14); } });
+  const gan=p?labGanados(p).slice(-6).map(id=>LAB_CASOS[id].objeto):[]; LAB_VIT.forEach(([x,y],i)=>{ const k=gan[i]; if(k&&im) mcSitio(c,'lb_'+k,x,y); else { c.fillStyle='rgba(255,240,190,.85)'; c.font="700 20px 'Baloo 2',sans-serif"; c.fillText('?',x,y-14); } });
   if(im){ mcSitio(c,'lb_martillo',473.5,232); mcSitio(c,'lb_pluma',514.5,232); } // colgados arriba del tubo, listos para soltarlos: son de la torre (en la vitrina, un solo trofeo por caso)
   const E=labQuien().map((k,i)=>{ const s=LAB_SITIO[k], cerca=Math.abs(LS.x-s.x)<150&&!LS.anda; return {y:s.y,d:()=>drawNPCFig(c,k,s.x,s.y,{t:t+i*1.3,sc:1.46,dir:cerca?(LS.x>s.x?1:-1):s.dir})}; });
   E.push({y:LS.y,d:()=>{ if(VISIT||!p) drawNPCFig(c,'alcalde',LS.x,LS.y,{t,sc:1.5,moving:LS.anda,dir:LS.dir}); else drawHero(c,LS.x,LS.y,{look:lookOf(p),t:t+0.01,sc:1.68,moving:LS.anda,dir:LS.dir,blink:blinkFor('nina',t)}); }});
@@ -81,7 +81,7 @@ async function labHabla(k){ const p=P(), E=labE(p), s=labPaso(p), I=NPCS[k];
   if(labPregs(p,k).length) return labCharla(p,k,pick(I.hi));
   npcVoice(k); const r=await say({face:I.e,name:I.n,text:pick(I.hi),buttons:[{t:'¿Tú qué haces aquí?'},{t:'¡Hasta luego!',cls:'primary'}]}); if(r===0) await say({face:I.e,name:I.n,text:labTxt(p,LAB_QUIEN[k])}); }
 /* las cosas de la sala: el cuaderno se abre y, con el caso cerrado, la torre sirve para probar lo que se quiera */
-async function labMira(o){ const p=P(); if(o===LAB_COSA.cuaderno) return labCuaderno(p); if(o===LAB_COSA.tubo&&labHecho(p,'gravedad')) return maqTubo({a:'martillo',b:'pluma',libre:true,texto:'Elige qué sueltas y si hay aire.'});
+async function labMira(o){ const p=P(); if(o===LAB_COSA.cuaderno) return labCuaderno(p); if(o===LAB_COSA.vitrina) return labVitrina(p); if(o===LAB_COSA.tubo&&labHecho(p,'gravedad')) return maqTubo({a:'martillo',b:'pluma',libre:true,texto:'Elige qué sueltas y si hay aire.'});
   if(o===LAB_COSA.pantalla){ const v=(id,n)=>((labCasos(p)[id]||{}).cu||[]).includes(n), A=v('gravedad','scott'), B=v('arquimedes','marcas'); // lo que ya se ha visto se puede repetir
     if(A&&B){ const r=await say({face:o.e,name:o.n,text:'¿Qué quieres ver otra vez?',buttons:[{t:'El vídeo de la Luna'},{t:'Las marcas de los barcos'},{t:'Nada'}]}); return r===0?maqLuna():r===1?maqMarcas({texto:'Elige dónde está el barco.'}):null; }
     if(A) return maqLuna(); }

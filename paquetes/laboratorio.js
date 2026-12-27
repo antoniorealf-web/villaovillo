@@ -6,7 +6,7 @@
    - Aquí: el edificio (labVivo, en AMP.zonas.lab) y el equipo, que también son vecinos: Teo la tortuga, Mina la ratona
      y Nela la ajolota. Cada día pasea uno por el pueblo; dentro están siempre los tres.
    - Por dentro: paquetes/laboratorio-sala.js. Casos: laboratorio-casos.js (motor) y laboratorio-gravedad.js; Arquímedes, Nightingale y Mary Anning, todavía no.
-   Datos de cada niña: paqDatosNina(p,'laboratorio') = {vista (ya conoce al equipo), vit: {manzana, barco, farol, fosil} (objetos de la vitrina), casos:{…} (ver laboratorio-casos.js)}.
+   Datos de cada niña: paqDatosNina(p,'laboratorio') = {vista (ya conoce al equipo), vit: {manzana, barco, farol, fosil} (trofeos ganados), casos:{…} (ver laboratorio-casos.js)}.
    ========================================================= */
 const LAB_ID='laboratorio', LAB_EQ=['teo','mina','nela'];
 const LAB_PRUEBA=TEST&&new URLSearchParams(location.search).has('lab');

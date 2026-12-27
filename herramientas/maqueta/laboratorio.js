@@ -73,6 +73,6 @@ const LB = {
   pluma: G => { add(G, sph(1, 20), '#fff1d2', 0, 26, 0, { s: [6, 20, 2.2] }); add(G, cap(1, 42), '#c08a58', 0, 21, 1.6); }
 };
 /* La fachada queda en y = pie del edificio; la torre, a la izquierda (el conjunto, centrado) */
-export const LAB = { labVivo: [() => { const G = observatorio(), O = new T.Group(); G.position.set(.75, 0, -1.05); O.add(G); return O; }, { sombra: 1 }] }; for (const k in LB) LAB['lb_' + k] = [z0(LB[k])];
+export const LAB = { labVivo: [() => { const G = observatorio(), O = new T.Group(); G.position.set(.75, 0, -1.05); O.add(G); return O; }, { sombra: 1 }] }; for (const k in LB) LAB['lb_' + k] = [z0(LB[k])]; for (const k of ['manzana', 'barco', 'farol', 'fosil']) LAB['lbg_' + k] = [z0(LB[k])]; // lbg_: los mismos trofeos con más puntos, para la vitrina en grande
 export const LAB_FONDO = { esc_lab: [() => { const G = new T.Group(); taller(G); return px(G); }, AW, 440, { ppu: 130, reb: 1.75, ext: 9 }] };
 export const LAB_GENTE = ['teo', 'mina', 'nela'];
