@@ -24,6 +24,7 @@ function labObj(c,k,x,y,s=1,rot=0){ c.save(); c.translate(x,y); c.rotate(rot); c
   else if(k==='goma'){ R(-15,-9,30,18,5,'#ffb0be'); c.fillStyle='#4a8fdc'; c.fillRect(1,-8,13,16); }
   else if(k==='metal') labBola(c,17,'#f1f5fa','#7d8896');
   else if(k==='madera'){ labBola(c,17,'#e8bd86','#a8713c'); c.strokeStyle='rgba(120,75,35,.5)'; c.lineWidth=1.5; for(const r of [6,11]){ c.beginPath(); c.ellipse(2,1,r,r*0.6,0.5,0,7); c.stroke(); } }
+  else if(LAB_DIB[k]) LAB_DIB[k](c); // las cosas del agua: laboratorio-agua.js
   c.restore(); }
 
 /* ---------- abrir y cerrar ---------- */
@@ -59,7 +60,7 @@ function maqTubo({a,b,texto,fases=['aire'],min=1,libre}){ // fases: 'aire', 'sin
   const txt=()=>{ if(T.cae) return 'Mira bien cuál llega…'; if(sin()&&T.aire>0) return 'Gira la manivela roja con el dedo hasta sacar todo el aire.';
     if(T.res){ const q=T.res==='igual'?'¡Han llegado a la vez!':`Ha llegado antes: ${LAB_OBJ[T.res].n.toLowerCase()}.`; return q+(!libre&&T.n<min?' Una vez no basta: suéltalos otra vez.':''); } return T.f&&sin()?'Ya no queda aire. ¿Qué pasará ahora?':texto; };
   const suelta=()=>{ rep(); T.cae=true; beep(700,0.05); labPie(); };
-  const cambia=i=>{ const K=Object.keys(LAB_OBJ).filter(k=>k!=='folio2'); T.o[i]=K[(K.indexOf(T.o[i])+1)%K.length]; rep(); beep(520,0.04); labPie(); };
+  const cambia=i=>{ const K=Object.keys(LAB_OBJ).filter(k=>LAB_OBJ[k].vt&&k!=='folio2'); T.o[i]=K[(K.indexOf(T.o[i])+1)%K.length]; rep(); beep(520,0.04); labPie(); };
   return labMaquina({ T, get texto(){ return txt(); }, set texto(v){},
     botones:()=>{ const L=[]; if(libre){ L.push({t:'Volver',f:()=>labCierraMaq(true)},{t:T.aire>0?'💨 Quitar el aire':'💨 Poner aire',no:T.cae,f:()=>{ T.aire=T.aire>0?0:1; rep(); labPie(); }}); } else L.push({t:'Volver',no:T.cae,f:()=>labCierraMaq(false)});
       const bas=T.n>=min; L.push({t:T.res?'Otra vez':'¡Soltar!',cls:bas&&!libre?'':'primary',no:T.cae||(sin()&&T.aire>0),f:suelta});

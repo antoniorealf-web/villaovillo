@@ -11,16 +11,20 @@ const LAB_SITIO={ // dónde está cada uno y dónde se pone la niña para hablar
 const LAB_COSA={ // zona que se toca [x0,y0,x1,y1], dónde se pone y lo que cuenta
   mesa:{z:[64,170,364,300],ve:[262,402],e:'⚖️',n:'La mesa de Mina',t:'Una balanza, matraces y tubos de colores. Mina lo pesa todo dos veces.'},
   tubo:{z:[446,166,542,326],ve:[494,404],e:'🧪',n:'El tubo de Nela',t:'Dos tubos de cristal, uno al lado del otro. Sirven para soltar dos cosas a la vez y ver cuál llega antes.'},
+  cubeta:{z:[298,262,366,354],ve:[332,408],e:'💧',n:'La cubeta',t:'Está llena de agua. Nela ya ha mojado el suelo tres veces.'},
   pantalla:{z:[324,60,518,166],ve:[420,404],e:'📽️',n:'La pantalla',t:'Está apagada. Aquí se verán las pruebas de verdad: vídeos, fotos y documentos.'},
   cuaderno:{z:[574,284,650,384],ve:[606,410],e:'📖',n:'Tu cuaderno de científica',t:''},
   vitrina:{z:[586,64,752,264],ve:[668,412],e:'🏆',n:'La vitrina',t:'Seis peanas esperando. Cada vez que cierres un caso, ganarás un objeto para ponerlo aquí.'} };
 const LAB_VIT=[['manzana',629.5,140.5],['barco',705.5,140.5],['farol',629.5,195.5],['fosil',705.5,195.5]];
 const LS={x:380,y:412,tx:380,ty:412,dir:1,act:null,t0:0,ult:0,anda:false,turno:0,ocup:false,maq:null};
 
+function labConAgua(p){ return !!p&&labId(p)==='arquimedes'&&!labHecho(p,'arquimedes'); } // la cubeta solo está mientras dura su caso
 function labListo(){ return typeof mdHay==='function'&&mdHay()&&mcListas(['esc_lab']); }
 function labQuien(){ const p=P(), s=p&&labPaso(p); return s&&s.hilo||p&&labE(p).v===4?LAB_EQ.concat('hilo'):LAB_EQ; } // Hilo solo viene de visita en algunos pasos; siempre los tres: los casos necesitan a todo el equipo (el que pasea hoy ha vuelto al verla entrar)
+/* una partida con los n primeros casos ya cerrados (papá de paseo y barra de prueba) */
+function labHasta(n){ const casos={}; LAB_ORDEN.slice(0,n).forEach(id=>casos[id]={v:5,i:0,h:[],cu:Object.keys(LAB_CASOS[id].notas),bo:[],pr:{v1:0},retos:{},p1:1,p2:1,casa:{est:'validada'}}); return {casos}; }
 async function openLab(){
-  if(VISIT&&!REMOTO){ const i=await elegirNina('¿La versión de quién?'); if(i==null) return; DB.cur=i; LAB_TMP=null; }
+  if(VISIT&&!REMOTO){ const i=await elegirNina('¿La versión de quién?'); if(i==null) return; DB.cur=i; const n=await say({center:true,face:'🎩',name:'¿Qué caso?',speak:false,buttons:LAB_ORDEN.map(id=>({t:LAB_CASOS[id].emoji+' '+LAB_CASOS[id].nombre}))}); LAB_TMP=labHasta(n); }
   const p=P(); if(!p) return; Object.assign(LS,{x:380,y:424,tx:380,ty:424,act:null,anda:false,ocup:false,maq:null,t0:performance.now(),ult:performance.now()}); LS.turno++;
   if(LAB_PRUEBA) $('#testbar').classList.add('min');
   show('lab'); labPie(); labBucle(); void labVideo(); // se va descargando para la visita 3
@@ -39,11 +43,12 @@ function labDibuja(c,t){
   const p=P(), vit=(!VISIT&&labL(p).vit)||{};
   // pantalla apagada: una estrellita que respira
   c.globalAlpha=0.35+0.2*Math.sin(t*1.6); c.fillStyle='#ffe9a8'; c.font="700 30px 'Baloo 2',sans-serif"; c.textAlign='center'; c.textBaseline='middle'; c.fillText('✦',420,113); c.globalAlpha=1;
-  LAB_VIT.forEach(([k,x,y])=>{ if(vit[k]&&im){ if(k==='manzana'){ mcSitio(c,'lb_martillo',x-17,y-3); mcSitio(c,'lb_pluma',x+18,y-3); } mcSitio(c,'lb_'+k,x,y); } else { c.fillStyle='rgba(255,240,190,.85)'; c.font="700 20px 'Baloo 2',sans-serif"; c.fillText('?',x,y-14); } });
-  if(im&&!vit.manzana){ mcSitio(c,'lb_martillo',473.5,232); mcSitio(c,'lb_pluma',514.5,232); } // colgados arriba del tubo, listos para soltarlos; al cerrar el caso pasan a la vitrina
+  LAB_VIT.forEach(([k,x,y])=>{ if(vit[k]&&im) mcSitio(c,'lb_'+k,x,y); else { c.fillStyle='rgba(255,240,190,.85)'; c.font="700 20px 'Baloo 2',sans-serif"; c.fillText('?',x,y-14); } });
+  if(im){ mcSitio(c,'lb_martillo',473.5,232); mcSitio(c,'lb_pluma',514.5,232); } // colgados arriba del tubo, listos para soltarlos: son de la torre (en la vitrina, un solo trofeo por caso)
   const E=labQuien().map((k,i)=>{ const s=LAB_SITIO[k], cerca=Math.abs(LS.x-s.x)<150&&!LS.anda; return {y:s.y,d:()=>drawNPCFig(c,k,s.x,s.y,{t:t+i*1.3,sc:1.46,dir:cerca?(LS.x>s.x?1:-1):s.dir})}; });
   E.push({y:LS.y,d:()=>{ if(VISIT||!p) drawNPCFig(c,'alcalde',LS.x,LS.y,{t,sc:1.5,moving:LS.anda,dir:LS.dir}); else drawHero(c,LS.x,LS.y,{look:lookOf(p),t:t+0.01,sc:1.68,moving:LS.anda,dir:LS.dir,blink:blinkFor('nina',t)}); }});
   const duda=p&&!LS.ocup?labPregs(p).map(q=>q.k):[], s=p&&!LS.ocup&&labPeque(p)?labPaso(p):null, van=s?(s.todos?s.todos.filter(k=>!labE(p).h.includes(k)):[s.k]):[]; // a la pequeña la saludan con la mano
+  if(p&&labConAgua(p)&&im&&mqIm('lb_cubeta')) E.push({y:352,d:()=>mcSitio(c,'lb_cubeta',332,352)});
   E.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
   c.font='30px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; for(const k of van) if(LAB_SITIO[k]){ const S=LAB_SITIO[k]; c.save(); c.translate(S.x+(k==='teo'?-34:34),S.y-104+Math.sin(t*3)*3); c.fillStyle='#fffaf1'; c.beginPath(); c.arc(0,0,25,0,7); c.fill(); ol(c,2.6); c.fillStyle='#4a3b2c'; c.rotate(Math.sin(t*7)*0.35); c.fillText('👋',0,2); c.restore(); }
   for(const k of labQuien()) if(duda.includes(k)&&!van.includes(k)){ const S=LAB_SITIO[k]; c.beginPath(); c.arc(S.x+(k==='teo'?-34:34),S.y-104+Math.sin(t*2+S.x)*2,14,0,7); c.fillStyle='#f2b632'; c.fill(); ol(c,2.2); c.fillStyle='#fff'; c.font="800 20px 'Baloo 2',sans-serif"; c.fillText('?',S.x+(k==='teo'?-34:34),S.y-102+Math.sin(t*2+S.x)*2); } // tiene preguntas nuevas que hacerle
@@ -61,7 +66,7 @@ function labToca(x,y){ if(LS.maq) return LS.maq.toca(x,y); if(LS.ocup) return;
   const k=labQuien().find(k=>{ const s=LAB_SITIO[k]; return Math.abs(x-s.x)<46&&y>s.y-104&&y<s.y+14; });
   if(k){ beep(520,0.04); return labVe(...LAB_SITIO[k].ve,()=>void labCorre(()=>labHabla(k))); }
   const o=Object.values(LAB_COSA).find(o=>x>=o.z[0]&&x<=o.z[2]&&y>=o.z[1]&&y<=o.z[3]);
-  if(o){ beep(520,0.04); return labVe(...o.ve,()=>void labCorre(()=>labMira(o))); }
+  if(o===LAB_COSA.cubeta&&!labConAgua(P())) return; if(o){ beep(520,0.04); return labVe(...o.ve,()=>void labCorre(()=>labMira(o))); }
   if(y>LAB_SUELO[0]-40) labVe(x,y); }
 
 /* ---------- lo que dicen fuera de los casos ---------- */
@@ -76,8 +81,10 @@ async function labHabla(k){ const p=P(), E=labE(p), s=labPaso(p), I=NPCS[k];
   if(labPregs(p,k).length) return labCharla(p,k,pick(I.hi));
   npcVoice(k); const r=await say({face:I.e,name:I.n,text:pick(I.hi),buttons:[{t:'¿Tú qué haces aquí?'},{t:'¡Hasta luego!',cls:'primary'}]}); if(r===0) await say({face:I.e,name:I.n,text:labTxt(p,LAB_QUIEN[k])}); }
 /* las cosas de la sala: el cuaderno se abre y, con el caso cerrado, la torre sirve para probar lo que se quiera */
-async function labMira(o){ const p=P(); if(o===LAB_COSA.cuaderno) return labCuaderno(p); if(o===LAB_COSA.tubo&&labE(p).v===5) return maqTubo({a:'martillo',b:'pluma',libre:true,texto:'Elige qué sueltas y si hay aire.'});
-  if(o===LAB_COSA.pantalla&&labE(p).cu.includes('scott')) return maqLuna(); // el vídeo se puede volver a ver
+async function labMira(o){ const p=P(); if(o===LAB_COSA.cuaderno) return labCuaderno(p); if(o===LAB_COSA.tubo&&labHecho(p,'gravedad')) return maqTubo({a:'martillo',b:'pluma',libre:true,texto:'Elige qué sueltas y si hay aire.'});
+  if(o===LAB_COSA.pantalla){ const v=(id,n)=>((labCasos(p)[id]||{}).cu||[]).includes(n), A=v('gravedad','scott'), B=v('arquimedes','marcas'); // lo que ya se ha visto se puede repetir
+    if(A&&B){ const r=await say({face:o.e,name:o.n,text:'¿Qué quieres ver otra vez?',buttons:[{t:'El vídeo de la Luna'},{t:'Las marcas de los barcos'},{t:'Nada'}]}); return r===0?maqLuna():r===1?maqMarcas({texto:'Elige dónde está el barco.'}):null; }
+    if(A) return maqLuna(); }
   return say({face:o.e,name:o.n,text:o.t}); }
 /* la primera vez: el equipo se presenta discutiendo (una vez por niña) */
 const LAB_INTRO=[

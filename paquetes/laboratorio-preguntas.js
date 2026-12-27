@@ -50,9 +50,9 @@ LAB_CASOS.gravedad.preguntas={
   {id:'enfado',k:'hilo',tras:'hilo',q:'¿Te enfadas si te corrijo?',r:[['hilo','¡No! Así aprendo. Corrígeme siempre.']]} ]
 };
 
-function labPregs(p,k){ const C=LAB_CASOS[LAB_ACTUAL], E=labE(p), hechas=E.pq||[]; return ((C.preguntas||{})[labPeque(p)?6:9]||[]).filter(q=>(!k||q.k===k)&&E.cu.includes(q.tras)&&!hechas.includes(q.id)); }
+function labPregs(p,k){ const C=labC(p), E=labE(p), hechas=E.pq||[]; return ((C.preguntas||{})[labPeque(p)?6:9]||[]).filter(q=>(!k||q.k===k)&&E.cu.includes(q.tras)&&!hechas.includes(q.id)); }
 /* charla con k: primero dice `texto` y debajo salen hasta tres preguntas; se sigue hasta que la niña quiera */
-async function labCharla(p,k,texto,adios='¡Hasta luego!',solo){ const E=labE(p), L=labL2(p,E,LAB_CASOS[LAB_ACTUAL]); let t=texto;
+async function labCharla(p,k,texto,adios='¡Hasta luego!',solo){ const E=labE(p), L=labL2(p,E,labC(p)); let t=texto;
   for(;;){ const Q=labPregs(p,k).filter(q=>!solo||solo.includes(q.id)).slice(0,3); if(!Q.length&&t!==texto) return; // no quedan: no se alarga
     const r=await L.opina(k,t,Q.map(q=>'💬 '+q.q).concat(adios)); if(r>=Q.length) return; const q=Q[r];
     const cuenta=async R=>{ for(let i=0;i<R.length-1;i++) await L.di(R[i][0],R[i][1]); return R[R.length-1]; };
