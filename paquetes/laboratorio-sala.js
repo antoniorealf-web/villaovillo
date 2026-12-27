@@ -12,13 +12,15 @@ const LAB_COSA={ // zona que se toca [x0,y0,x1,y1], dónde se pone y lo que cuen
   mesa:{z:[64,170,364,300],ve:[262,402],e:'⚖️',n:'La mesa de Mina',t:'Una balanza, matraces y tubos de colores. Mina lo pesa todo dos veces.'},
   tubo:{z:[446,166,542,326],ve:[494,404],e:'🧪',n:'El tubo de Nela',t:'Dos tubos de cristal, uno al lado del otro. Sirven para soltar dos cosas a la vez y ver cuál llega antes.'},
   cubeta:{z:[298,262,366,354],ve:[332,408],e:'💧',n:'La cubeta',t:'Está llena de agua. Nela ya ha mojado el suelo tres veces.'},
+  jofaina:{z:[298,262,366,354],ve:[332,408],e:'🧼',n:'La jofaina',t:'Agua, jabón y una toalla. Nela ha dejado huellas verdes en el borde.'},
   pantalla:{z:[324,60,518,166],ve:[420,404],e:'📽️',n:'La pantalla',t:'Está apagada. Aquí se verán las pruebas de verdad: vídeos, fotos y documentos.'},
   cuaderno:{z:[574,284,650,384],ve:[606,410],e:'📖',n:'Tu cuaderno de científica',t:''},
   vitrina:{z:[586,64,752,264],ve:[668,412],e:'🏆',n:'La vitrina',t:'Seis peanas esperando. Cada vez que cierres un caso, ganarás un objeto para ponerlo aquí.'} };
 const LAB_VIT=[[629.5,140.5],[705.5,140.5],[629.5,195.5],[705.5,195.5],[629.5,248.5],[705.5,248.5]]; // las seis peanas: los seis últimos trofeos
 const LS={x:380,y:412,tx:380,ty:412,dir:1,act:null,t0:0,ult:0,anda:false,turno:0,ocup:false,maq:null};
 
-function labConAgua(p){ return !!p&&labId(p)==='arquimedes'&&!labHecho(p,'arquimedes'); } // la cubeta solo está mientras dura su caso
+const LAB_ATREZO={arquimedes:'cubeta',nightingale:'jofaina'}; // lo que solo está en la sala mientras dura su caso (imagen lb_<nombre> y LAB_COSA.<nombre>)
+function labAtrezo(p){ if(!p) return null; const id=labId(p); return !labHecho(p,id)&&LAB_ATREZO[id]||null; }
 function labListo(){ return typeof mdHay==='function'&&mdHay()&&mcListas(['esc_lab']); }
 function labQuien(){ const p=P(), s=p&&labPaso(p); return s&&s.hilo||p&&labE(p).v===4?LAB_EQ.concat('hilo'):LAB_EQ; } // Hilo solo viene de visita en algunos pasos; siempre los tres: los casos necesitan a todo el equipo (el que pasea hoy ha vuelto al verla entrar)
 /* una partida con los n primeros casos ya cerrados (papá de paseo y barra de prueba) */
@@ -48,7 +50,7 @@ function labDibuja(c,t){
   const E=labQuien().map((k,i)=>{ const s=LAB_SITIO[k], cerca=Math.abs(LS.x-s.x)<150&&!LS.anda; return {y:s.y,d:()=>drawNPCFig(c,k,s.x,s.y,{t:t+i*1.3,sc:1.46,dir:cerca?(LS.x>s.x?1:-1):s.dir})}; });
   E.push({y:LS.y,d:()=>{ if(VISIT||!p) drawNPCFig(c,'alcalde',LS.x,LS.y,{t,sc:1.5,moving:LS.anda,dir:LS.dir}); else drawHero(c,LS.x,LS.y,{look:lookOf(p),t:t+0.01,sc:1.68,moving:LS.anda,dir:LS.dir,blink:blinkFor('nina',t)}); }});
   const duda=p&&!LS.ocup?labPregs(p).map(q=>q.k):[], s=p&&!LS.ocup&&labPeque(p)?labPaso(p):null, van=s?(s.todos?s.todos.filter(k=>!labE(p).h.includes(k)):[s.k]):[]; // a la pequeña la saludan con la mano
-  if(p&&labConAgua(p)&&im&&mqIm('lb_cubeta')) E.push({y:352,d:()=>mcSitio(c,'lb_cubeta',332,352)});
+  const at=labAtrezo(p); if(at&&im&&mqIm('lb_'+at)) E.push({y:352,d:()=>mcSitio(c,'lb_'+at,332,352)});
   E.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
   c.font='30px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; for(const k of van) if(LAB_SITIO[k]){ const S=LAB_SITIO[k]; c.save(); c.translate(S.x+(k==='teo'?-34:34),S.y-104+Math.sin(t*3)*3); c.fillStyle='#fffaf1'; c.beginPath(); c.arc(0,0,25,0,7); c.fill(); ol(c,2.6); c.fillStyle='#4a3b2c'; c.rotate(Math.sin(t*7)*0.35); c.fillText('👋',0,2); c.restore(); }
   for(const k of labQuien()) if(duda.includes(k)&&!van.includes(k)){ const S=LAB_SITIO[k]; c.beginPath(); c.arc(S.x+(k==='teo'?-34:34),S.y-104+Math.sin(t*2+S.x)*2,14,0,7); c.fillStyle='#f2b632'; c.fill(); ol(c,2.2); c.fillStyle='#fff'; c.font="800 20px 'Baloo 2',sans-serif"; c.fillText('?',S.x+(k==='teo'?-34:34),S.y-102+Math.sin(t*2+S.x)*2); } // tiene preguntas nuevas que hacerle
@@ -65,8 +67,8 @@ $('#lab-cv').addEventListener('pointermove',ev=>{ if(LS.maq&&LS.maq.mueve) LS.ma
 function labToca(x,y){ if(LS.maq) return LS.maq.toca(x,y); if(LS.ocup) return;
   const k=labQuien().find(k=>{ const s=LAB_SITIO[k]; return Math.abs(x-s.x)<46&&y>s.y-104&&y<s.y+14; });
   if(k){ beep(520,0.04); return labVe(...LAB_SITIO[k].ve,()=>void labCorre(()=>labHabla(k))); }
-  const o=Object.values(LAB_COSA).find(o=>x>=o.z[0]&&x<=o.z[2]&&y>=o.z[1]&&y<=o.z[3]);
-  if(o===LAB_COSA.cubeta&&!labConAgua(P())) return; if(o){ beep(520,0.04); return labVe(...o.ve,()=>void labCorre(()=>labMira(o))); }
+  const o=Object.entries(LAB_COSA).filter(([k])=>!Object.values(LAB_ATREZO).includes(k)||k===labAtrezo(P())).map(([,o])=>o).find(o=>x>=o.z[0]&&x<=o.z[2]&&y>=o.z[1]&&y<=o.z[3]);
+  if(o){ beep(520,0.04); return labVe(...o.ve,()=>void labCorre(()=>labMira(o))); }
   if(y>LAB_SUELO[0]-40) labVe(x,y); }
 
 /* ---------- lo que dicen fuera de los casos ---------- */
