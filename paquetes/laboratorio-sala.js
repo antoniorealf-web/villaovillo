@@ -28,7 +28,7 @@ async function openLab(){
   const p=P(); if(!p) return; Object.assign(LS,{x:380,y:424,tx:380,ty:424,act:null,anda:false,ocup:false,maq:null,t0:performance.now(),ult:performance.now()}); LS.turno++;
   if(LAB_PRUEBA) $('#testbar').classList.add('min');
   show('lab'); labPie(); labBucle(); void labVideo(); // se va descargando para la visita 3
-  void labCorre(async()=>{ if(!VISIT&&!labL(p).vista) await labPresenta(p); await labSigue(p); }); }
+  void labCorre(async()=>{ if(!VISIT&&!labL(p).vista) await labPresenta(p); await labAvisos(p); await labSigue(p); }); }
 function labBucle(){ const cv=$('#lab-cv'), c=cv.getContext('2d');
   const f=()=>{ if(curScreen!=='lab'||!cv.isConnected){ if(LAB_LUNA.v) LAB_LUNA.v.pause(); return; } const n=performance.now(), dt=Math.min(0.05,(n-LS.ult)/1000); LS.ult=n;
     const caja=cv.parentElement.getBoundingClientRect(), w=Math.max(200,Math.floor(Math.min(caja.width-12,(caja.height-12)*LAB_W/LAB_H))), d=dprJuego(2), W=Math.round(w*d), H=Math.round(w*LAB_H/LAB_W*d);

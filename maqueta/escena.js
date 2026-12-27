@@ -63,7 +63,8 @@ function mqPueblo(){
   if(AMPLIO){ const R=AMP.zonas.reservado; let l=mqLetrero('letrero','Pradera libre'); if(l) mqPieza(E,'letrero',R.x+R.w/2,R.y+R.h-20,{im:l}); l=mqLetrero('letreroG','Bulevar de Villaovillo'); if(l) mqPieza(E,'letreroG',BV.glorieta.x-215,BV.y-88,{im:l});
   BV.solares.forEach(z=>{ if(typeof bvSolarOcupado==='function'&&bvSolarOcupado(z.id)) return; const im=mqLetrero('letrero','Solar libre'); if(im) mqPieza(E,'letrero',z.x+z.w/2,z.y+z.h-40,{im,s:0.85}); }); }
   edificiosActivos().forEach(e=>{ const b=edRect(e), id=e.id, x=b.x+b.w/2, y=b.y+b.h;
-    if(MQ_ED.has(id)){ mqPieza(E,id,x,y); if(id==='obras'&&vis(x,y,340)){ const h=MQ.J.hoja.rueda, im=MQ.im.get('rueda'); E.push({y:y-5,d:c=>mqPon(c,im,h.a,b.x+b.w+30,y-6,null,(Math.floor(tGlobal*7)%6)*h.a[2],0)}); }
+    if(id==='labVivo'&&!labLista()){ mqPieza(E,'labObra'+labObraPaso(),x,y); const im=mqLetrero('letreroG','Laboratorio '+obraTotal(LAB_ID)+' de '+LAB_OBRA.precio); if(im) mqPieza(E,'letreroG',x+70,y+62,{im}); }
+    else if(MQ_ED.has(id)){ mqPieza(E,id,x,y); if(id==='obras'&&vis(x,y,340)){ const h=MQ.J.hoja.rueda, im=MQ.im.get('rueda'); E.push({y:y-5,d:c=>mqPon(c,im,h.a,b.x+b.w+30,y-6,null,(Math.floor(tGlobal*7)%6)*h.a[2],0)}); }
       if(id==='ayto'&&vis(x,y,480)){ const r=(MQ.J.img.ayto.luz||[]).find(q=>q[2]===34&&q[1]>2); if(r) E.push({y:y+0.1,d:c=>{ mqNormal(c); const Y=y*MQ.k-MQ.cy, X=x*MQ.k-MQ.cx, al=r[1]*MQ_U, hx=x+(X-MQ.W/2)*MQ.kp*al, hy=y-al*(1-(Y-MQ.H/2)*MQ.kp), d=new Date(now()), m=(a,L,w)=>{ c.strokeStyle='#5a3d22'; c.lineCap='round'; c.lineWidth=w; c.beginPath(); c.moveTo(hx,hy); c.lineTo(hx+Math.sin(a)*L,hy-Math.cos(a)*L*0.81); c.stroke(); }; m((d.getHours()%12+d.getMinutes()/60)/12*6.2832,10,3); m(d.getMinutes()/60*6.2832,15,2.2); c.lineCap='butt'; }}); } }
     else if(id==='houseA'||id==='houseB') mqCasa(E,b,id==='houseA'?pA:pB);
     else if(id==='tablon'){ mqPieza(E,'tablon',x,y); const n=Math.min(4,taskCount()); if(n&&vis(x,y)) E.push({y:y+0.1,d:c=>{ mqNormal(c); mqAviso(c,x+62,y-128,String(n)); }}); }
@@ -108,7 +109,7 @@ function mqMapa(){
   const cv=$('#mapcv'), c=cv.getContext('2d'), k=cv.width/WW, p=P(), L=[], e=MQ_U/100; c.setTransform(k,0,0,k,0,-WY0*k); c.imageSmoothingQuality='high'; c.drawImage(MQ.im.get('suelo-mini'),0,WY0,WW,WH-WY0);
   const pon=(n,x,y,s,im)=>{ const a=MQ.J.img[n]; im=im||MQ.im.get(n); if(a&&im) L.push({y,d:()=>c.drawImage(im,x-a.a[0]*e*s,y-a.a[1]*e*s,a.a[2]*e*s,a.a[3]*e*s)}); };
   (MQ_FIJO||mqFijo()).forEach(([n,x,y,s])=>pon(n,x,y,s)); const eds=edificiosActivos();
-  eds.forEach(d=>{ const b=edRect(d), x=b.x+b.w/2, y=b.y+b.h; if(MQ_ED.has(d.id)) pon(d.id,x,y,1); else if(d.id==='houseA'||d.id==='houseB'){ const q=DB.profiles[d.id==='houseA'?0:1], col=q?q.color:'#a89a86'; pon('casaNina',x,y,1,mqTinte('casaNina',[shade(col,-0.05),shade(col,-0.18),shade(col,0.72)],q?'Casa de '+q.name:'Casa vacía')); }
+  eds.forEach(d=>{ const b=edRect(d), x=b.x+b.w/2, y=b.y+b.h; if(MQ_ED.has(d.id)) pon(d.id==='labVivo'&&!labLista()?'labObra'+labObraPaso():d.id,x,y,1); else if(d.id==='houseA'||d.id==='houseB'){ const q=DB.profiles[d.id==='houseA'?0:1], col=q?q.color:'#a89a86'; pon('casaNina',x,y,1,mqTinte('casaNina',[shade(col,-0.05),shade(col,-0.18),shade(col,0.72)],q?'Casa de '+q.name:'Casa vacía')); }
     else if(d.id==='arbolNav') pon('nv_arbol',NAV_TX,NAV_TY,1); else if(d.id==='belenPlaza') pon(obraHecha(BPZ_OBRA)?'nv_belen':'nv_belenObra',x,y,1); else if(d.id==='buzonReal') pon('nv_buzonReal',BREY.x,BREY.y,1);
     else if(d.id==='almendro') pon('almendro_'+almEstacion(),x,y,1); else if(d.id==='granja'&&obraHecha(GJ_OBRA)) pon('granero',x-28,b.y+286,0.94); else if(d.id==='huertoVivo') pon('caseta',x,b.y+190,1.6); });
   L.sort((a,b)=>a.y-b.y).forEach(o=>o.d());

@@ -37,7 +37,7 @@ Lo que cambia a menudo vive en los docs, no aquí: las reglas y decisiones en la
 | `contenido/cuadernos.js` | Cuadernos de repaso antiguos de la Biblioteca (`window.CUADERNOS`) |
 | `contenido/temas/` | Temas de la Biblioteca con libro y lecciones (`window.TEMAS`, uno por archivo) |
 | `herramientas/version.py` | Pone el número de versión en todo lo que carga `index.html` y comprueba que no falta ni sobra ningún archivo |
-| `pruebas/` | Pruebas automáticas: `reglas.py` (las reglas que nunca se rompen; también llama a `temas.js`, el revisor de los temas de la Biblioteca), `recorrido.py`, `equivalencia.py`, `pueblo_equiv.py`, `pueblo_ligero.py`, `revision.py`, `huerto_partes.py` (el trabajo del huerto por partes), `laboratorio_caso.py` (los casos del laboratorio enteros), `joyero.py`, `casa_viva.py` y `roque_cuentos.py` (el joyero, la casa viva y los cuentos de Roque, en la página de muestra `c/`), `sin_conexion.py` y `ensayo.py` (copias de las partidas reales en el juego actual y en el nuevo); `partidas/` guarda partidas de versiones antiguas (`hacer_partida.py`) |
+| `pruebas/` | Pruebas automáticas: `reglas.py` (las reglas que nunca se rompen; también llama a `temas.js`, el revisor de los temas de la Biblioteca), `recorrido.py`, `equivalencia.py`, `pueblo_equiv.py`, `pueblo_ligero.py`, `revision.py`, `huerto_partes.py` (el trabajo del huerto por partes), `laboratorio_caso.py` (los casos del laboratorio enteros), `laboratorio_obra.py` (su plano, su obra y la validación de papá), `joyero.py`, `casa_viva.py` y `roque_cuentos.py` (el joyero, la casa viva y los cuentos de Roque, en la página de muestra `c/`), `sin_conexion.py` y `ensayo.py` (copias de las partidas reales en el juego actual y en el nuevo); `partidas/` guarda partidas de versiones antiguas (`hacer_partida.py`) |
 | `videos/` | Vídeos de verdad para el laboratorio (se guardan en la tablet aparte, ver `guia/laboratorio.md`) |
 | `config.js` | URL del Apps Script de la nube |
 | `guia/` | Fichas para Claude: cómo está hecha cada parte del juego (no las carga el juego) |
@@ -69,7 +69,7 @@ Cada parte del juego tiene su ficha con los nombres de funciones, datos guardado
 | `guia/taller-obras.md` | Taller de obras, planos y maquetas |
 | `guia/otra-orilla-huerto.md` | Pueblo ampliado, almendro, robot del huerto, huerto vivo y el bulevar (árboles, glorieta, Bellota y Roque) |
 | `guia/granja.md` | La granja entera (corral, cuidados, álbum, encargos, familias, retos, niveles, exóticos, perro, montar, logros) |
-| `guia/laboratorio.md` | El laboratorio (en preparación, apagado para las niñas): edificio, sala, equipo Teo, Mina y Nela |
+| `guia/laboratorio.md` | El laboratorio (apagado hasta que Antonio lo encienda): plano y obra, sala, equipo Teo, Mina y Nela, casos, preguntas, vitrina y validación |
 | `guia/navidad.md` | Paquete de Navidad (árbol, tienda, Belén, Adviento, Reyes, Chispín, progreso) |
 | `guia/maqueta.md` | El aspecto del juego (pueblo en maqueta): modelos 3D, fábrica de imágenes, `maqueta/` (motor y escena), cuentos de Roque y página de muestra `c/` |
 | `guia/joyero.md` | El joyero (cuentas, gemas, joyas, legendarias, libro, encargos de pulseras y regalos) |

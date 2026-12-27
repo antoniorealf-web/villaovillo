@@ -57,6 +57,6 @@ async function labCharla(p,k,texto,adios='¡Hasta luego!',solo){ const E=labE(p)
     const r=await L.opina(k,t,Q.map(q=>'💬 '+q.q).concat(adios)); if(r>=Q.length) return; const q=Q[r];
     const cuenta=async R=>{ for(let i=0;i<R.length-1;i++) await L.di(R[i][0],R[i][1]); return R[R.length-1]; };
     let u=await cuenta(q.r); if(q.y){ const s=await L.opina(u[0],u[1],['💬 '+q.y[0],'¡Gracias!']); if(s===0){ u=await cuenta(q.y[1]); await L.di(u[0],u[1],'¡Gracias!'); } } else await L.di(u[0],u[1],'¡Gracias!');
-    E.pq=E.pq||[]; if(!E.pq.includes(q.id)) E.pq.push(q.id); const meta=labPeque(p)?5:8, sello=E.pq.length===meta; labGuarda('Hizo una pregunta en el laboratorio');
+    E.pq=E.pq||[]; if(!E.pq.includes(q.id)){ E.pq.push(q.id); if(!VISIT) logAct(p,'lb',0,1); } const meta=labPeque(p)?5:8, sello=E.pq.length===meta; labGuarda('Hizo una pregunta en el laboratorio');
     if(sello) await say({center:true,face:'🙋',name:'¡Cuántas preguntas!',text:'Sello nuevo en tu cuaderno: «Hago buenas preguntas».',buttons:[{t:'¡Bien!',cls:'primary'}]});
     t=labPeque(p)?'¿Me preguntas algo más?':pick(['¿Te queda alguna otra duda?','¿Algo más? Me encanta que preguntes.','¿Otra pregunta?']); } }

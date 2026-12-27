@@ -10,6 +10,7 @@
    - Lo que aporta cada niña se guarda en SU partida: p.obras.a[id] = botones (como p.bridge).
      Una obra está hecha cuando lo aportado entre las dos llega al precio. No caduca: si una obra de
      temporada no se termina, lo aportado se guarda para la temporada siguiente.
+   - secreta() → true mientras la obra no deba ni insinuarse (paquete apagado): no sale en maestrías ni en las noticias.
    - solo:true → obra de una sola niña (instalaciones de su corral): la paga ella sola y es solo suya (obraTotal/obraHecha con p).
    - Los ids no se cambian nunca (están en las partidas).
    ========================================================= */
@@ -25,12 +26,13 @@ function obraGrupo(p){ return p.age<=7?'6':'9'; }
 function obraPlano(o){ const r=o.req; if(!r) return true; return DB.profiles.some(p=>p&&(!r.grupo||obraGrupo(p)===r.grupo)&&mLevel(p,r.area)>=r.nivel); }
 function obraAhora(o){ try{ return !o.cuando||!!o.cuando(); }catch(e){ return false; } }
 function obrasVisibles(){ return OBRAS.filter(o=>obraAhora(o)&&obraPlano(o)); }
-function obraPlanoEn(a,l,p){ return OBRAS.find(o=>o.req&&o.req.area===a&&o.req.nivel===l&&(!p||!o.req.grupo||obraGrupo(p)===o.req.grupo)); }
-function obrasNiveles(a){ return OBRAS.filter(o=>o.req&&o.req.area===a).map(o=>o.req.nivel); } // para la pantalla de maestría (sorpresa)
+function obraSecreta(o){ return !!o.secreta&&!!o.secreta(); }
+function obraPlanoEn(a,l,p){ return OBRAS.find(o=>o.req&&!obraSecreta(o)&&o.req.area===a&&o.req.nivel===l&&(!p||!o.req.grupo||obraGrupo(p)===o.req.grupo)); }
+function obrasNiveles(a){ return OBRAS.filter(o=>o.req&&!obraSecreta(o)&&o.req.area===a).map(o=>o.req.nivel); } // para la pantalla de maestría (sorpresa)
 
 /* ---------- planos nuevos (los llama addMastery al subir de nivel) ---------- */
 function obrasPlanoNuevo(p,a,l){
-  OBRAS.filter(o=>o.req&&o.req.area===a&&o.req.nivel===l&&(!o.req.grupo||obraGrupo(p)===o.req.grupo)).forEach(o=>{
+  OBRAS.filter(o=>o.req&&!obraSecreta(o)&&o.req.area===a&&o.req.nivel===l&&(!o.req.grupo||obraGrupo(p)===o.req.grupo)).forEach(o=>{
     addNews(p,'📐','ha conseguido un plano nuevo para el Taller de obras: '+o.n); });
 }
 

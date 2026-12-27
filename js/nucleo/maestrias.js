@@ -14,7 +14,7 @@ const MAST_UNLOCK={
   pan:{2:'🐝 Colmena en la tienda · problemas nuevos',3:'🧺 Cesta de picnic en la tienda',4:'Problemas más difíciles',5:'🎠 Tiovivo en la tienda',11:'✏️ Inventar problemas · retos 🔥 con decimales (euros y céntimos)',12:'Retos 🔥 con fracciones de una cantidad'},
   bib:{2:'🎐 Campanilla en la tienda',3:'⛲ Fuente en la tienda',11:'✏️ Inventar preguntas para tu hermana'}
 };
-const ZONE_REQ={huerto:['telar',6],lab:['bib',6]};
+const ZONE_REQ={huerto:['telar',6],lab:['bib',9]};
 // Grupo 6 (Cintia): su parcela del huerto se abre con Telar 4 (decidido el 13 dic 2026). Se usa siempre zonaNivel.
 const ZONE_REQ6={huerto:4};
 function zonaNivel(z,p){ p=p||P(); return (p&&p.age<=7&&ZONE_REQ6[z])||ZONE_REQ[z][1]; }
@@ -22,6 +22,7 @@ const ZONE_TXT={huerto:'🤖 Huerto del robot (al otro lado del río)',lab:'🔭
 const ZONE_CUANDO={huerto:'se abre el 8 de enero',lab:'llegará más adelante'}; // mientras la zona no esté en el pueblo
 function mUnlockTxt(a,l,p){ p=p||P(); const t=[]; if(MAST_UNLOCK[a]&&MAST_UNLOCK[a][l]) t.push(MAST_UNLOCK[a][l]);
   Object.keys(ZONE_REQ).filter(z=>ZONE_REQ[z][0]===a&&zonaNivel(z,p)===+l).forEach(z=>{
+    if(z==='lab'&&labActivo()) return; // encendido, es un plano del Taller: sorpresa
     const ya=z==='huerto'?typeof huActivo==='function'&&huActivo():typeof zonaAbierta==='function'&&zonaAbierta(z);
     t.push(ya?ZONE_TXT[z]:ZONE_TXT[z]+' · '+ZONE_CUANDO[z]); });
   return t.join(' · '); }
@@ -79,6 +80,8 @@ function drawBridgeX(c){
 function zoneMsg(z){
   const a=ZONE_REQ[z][0], p=P(), l=zonaNivel(z,p), M=MAST[a];
   if(!bridgeDone()) return say({face:'🦦',name:NPCS.lia.n,text:'Primero hay que terminar el puente. ¡Tócame junto al río para ayudarme!'});
+  if(z==='lab'){ const hay=obraPlano(LAB_OBRA), f=M.th[l-1]-((p.mastery&&p.mastery[a])||0); // se abre con una obra del Taller: basta con que llegue una de las dos
+    return say({face:'🦦',name:NPCS.lia.n,text:hay?'¡Ya sé cómo será el laboratorio! Me falta afilar el lápiz. ¡Muy pronto tendréis el plano!':`Aquí irá un laboratorio. Dibujaré el plano cuando una de las dos llegue a Biblioteca ${l}.${f>0?` A ti te ${f===1?'falta 1 pregunta':'faltan '+f+' preguntas'} de repaso.`:''}`}); }
   if(mLevel(p,a)<l) return say({face:z==='huerto'?'🤖':'🦉',name:z==='huerto'?'Hilo':'Sabina',text:`Para entrar aquí necesitas ${M.n} nivel ${l} (${M.t[l-1]}). Ahora tienes nivel ${mLevel(p,a)}. ¡Sigue practicando!`});
   return say({face:z==='huerto'?'🤖':'🦉',name:z==='huerto'?'Hilo':'Sabina',text:'¡Ya tienes el nivel! Estamos terminando de prepararlo. ¡Muy pronto podrás entrar!'});
 }
@@ -97,5 +100,5 @@ function renderMasteryTab(body,p){
   body.append(g);
 }
 
-function zoneReqText(z){ const a=ZONE_REQ[z][0], p=P(), l=zonaNivel(z,p); if(!bridgeDone()) return '🌉 Falta terminar el puente'; return mLevel(p,a)>=l?'¡Muy pronto!':`${MAST[a].e} ${MAST[a].n} nivel ${l}`; }
+function zoneReqText(z){ const a=ZONE_REQ[z][0], p=P(), l=zonaNivel(z,p); if(!bridgeDone()) return '🌉 Falta terminar el puente'; if(z==='lab') return obraPlano(LAB_OBRA)?'¡Muy pronto!':'📐 Plano: Biblioteca '+l; return mLevel(p,a)>=l?'¡Muy pronto!':`${MAST[a].e} ${MAST[a].n} nivel ${l}`; }
 $('#hud-name').style.cursor='pointer'; $('#hud-name').onclick=()=>openBook('maestrias');
