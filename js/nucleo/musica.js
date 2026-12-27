@@ -84,17 +84,18 @@ function buildSong(i){
   ev.sort((a,b)=>a.t-b.t);
   return {ev,len:Math.max(bars*S.bar,m.len)*spb};
 }
-function playNote(e,t){ const S=SND; const o=AC.createOscillator(), o2=AC.createOscillator(), g=AC.createGain();
+function playNote(e,t,bus){ const S=SND; const o=AC.createOscillator(), o2=AC.createOscillator(), g=AC.createGain();
   o.type=e.k==='bass'?'sine':'triangle'; o2.type='sine'; o.frequency.value=e.f; o2.frequency.value=e.f*2;
   const g2=AC.createGain(); g2.gain.value=e.k==='mel'?0.18:0.08;
   const rel=Math.min(2.4,e.d*1.3+0.3);
   g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(e.v,t+(e.k==='mel'?0.02:0.04)); g.gain.exponentialRampToValueAtTime(e.v*0.45,t+Math.min(0.4,e.d)); g.gain.exponentialRampToValueAtTime(0.0001,t+rel);
-  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(S.mus); o.start(t); o2.start(t); o.stop(t+rel+0.05); o2.stop(t+rel+0.05); }
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus||S.mus); o.start(t); o2.start(t); o.stop(t+rel+0.05); o2.stop(t+rel+0.05); }
 function musicTick(){
   const S=SND; if(!S||!S.on) return;
   const ahead=AC.currentTime+0.5;
-  if(!S.cur||S.idx>=S.cur.ev.length&&AC.currentTime>S.t0+S.cur.len+3){
-    S.rep=(S.rep||0)+1; if(!S.cur||S.rep>2){ const vale=i=>!SONGS[i].solo||SONGS[i].solo(), pool=nightLevel()>0.5?SONGS.map((_,i)=>i).filter(i=>(i===0||i===2||SONGS[i].noche)&&vale(i)):SONGS.map((_,i)=>i).filter(vale); S.song=pool[(pool.indexOf(S.song)+1)%pool.length]; S.rep=1; S.cur=buildSong(S.song); }
+  if(!S.cur||S.idx>=S.cur.ev.length&&AC.currentTime>S.t0+S.cur.len+(S.esp?1:3)){
+    if(S.esp) S.cur=S.esp.sig(); // concierto del domingo (paquetes/canciones.js): mientras dure, no suena la música del pueblo
+    else { S.rep=(S.rep||0)+1; if(!S.cur||S.rep>2){ const vale=i=>!SONGS[i].solo||SONGS[i].solo(), pool=nightLevel()>0.5?SONGS.map((_,i)=>i).filter(i=>(i===0||i===2||SONGS[i].noche)&&vale(i)):SONGS.map((_,i)=>i).filter(vale); S.song=pool[(pool.indexOf(S.song)+1)%pool.length]; S.rep=1; S.cur=buildSong(S.song); } }
     S.idx=0; S.t0=AC.currentTime+0.3; }
   while(S.idx<S.cur.ev.length&&S.t0+S.cur.ev[S.idx].t<ahead){ const e=S.cur.ev[S.idx++]; if(e.f) playNote(e,S.t0+e.t); }
 }
@@ -107,7 +108,7 @@ function musicStart(){
 }
 function musicStop(){ const S=SND; if(!S||!S.on) return; S.mus.gain.setTargetAtTime(0,AC.currentTime,0.3); setTimeout(()=>{ if(!sndCfg().music){ clearInterval(S.timer); S.on=false; } },1500); }
 const DUCK_SCREENS=['puzzle','bakery','library'];
-function musicScreen(id){ if(!sndCfg().music||id==='profiles') return; const S=sndInit(); if(!S) return; S.duck=DUCK_SCREENS.includes(id)?0.35:1; musicStart(); }
+function musicScreen(id){ if(!sndCfg().music||id==='profiles') return; const S=sndInit(); if(!S) return; S.duck=id==='quiosco'?0:DUCK_SCREENS.includes(id)?0.35:1; /* en el quiosco, silencio: suena lo que compone ella */ musicStart(); }
 document.addEventListener('visibilitychange',()=>{ try{ if(!AC) return; if(document.hidden) AC.suspend(); else AC.resume(); }catch(e){} });
 function soundLabel(){ const c=sndCfg(); return c.music?'🎵':c.sfx?'🔔':'🔕'; }
 function cycleSound(){ const c=sndCfg(); if(c.music){ c.music=false; c.sfx=true; musicStop(); toast('🔔 Solo sonidos'); } else if(c.sfx){ c.sfx=false; toast('🔕 Silencio'); } else { c.music=true; c.sfx=true; musicStart(); toast('🎵 Música y sonidos'); } saveQuiet(); const b=$('#hb-music'); if(b) b.textContent=soundLabel(); }

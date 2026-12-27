@@ -162,7 +162,7 @@ edificio({ id:'glorieta', x:BV.glorieta.x-90, y:BV.glorieta.y-40, w:180, h:70, d
 async function glToca(){ const e=bvElegida(), p=bvYo();
   if(!e) { const r=await say({face:'🦦',name:'Lía',text:'Esta glorieta está esperando algo bonito. Votad entre las dos en el Taller de obras qué queréis: una fuente de los peces, un reloj de flores o un quiosco de música.',buttons:p?[{t:'Luego'},{t:'🗳️ Ir a votar',cls:'primary'}]:[{t:'¡Vale!',cls:'primary'}]}); if(p&&r===1) void openTaller(); return; }
   const o=GL_OPC[e]; if(!obraHecha(o.obra)){ const r=await say({face:'🦫',name:'Rufo',text:`Aquí estamos construyendo ${o.n.toLowerCase()}. Llevamos ${Math.min(o.precio,obraTotal(o.obra.id))} de ${o.precio} botones. ¡Cada botón cuenta!`,buttons:p?[{t:'Luego'},{t:'🪵 Ir al Taller',cls:'primary'}]:[{t:'¡Vale!',cls:'primary'}]}); if(p&&r===1) void openTaller(GL_IDS[e]); return; }
-  if(e==='fuente') return glDeseo(p); if(e==='reloj') return glRetoHora(p); return glElegirCancion(p); }
+  if(e==='fuente') return glDeseo(p); if(e==='reloj') return glRetoHora(p); return typeof cqListo==='function'&&cqListo()?openQuiosco():glElegirCancion(p); }
 /* fuente: un deseo al día (1 botón; a veces un pez te devuelve 3) */
 const GL_DESEOS=['¡Plof! Los peces de piedra te guiñan un ojo. Dicen que los deseos se cumplen más si trabajas un poquito para conseguirlos.','¡Plof! El agua hace burbujas de colores. Tu deseo está guardado en el fondo de la fuente.','¡Plof! Un pececito de piedra ha sonreído. ¡Qué buena señal!','¡Plof! El botón brilla en el fondo junto a los de los vecinos. Hoy es un buen día para un deseo.'];
 async function glDeseo(p){ if(!p) return say({face:'⛲',name:'Fuente de los peces',text:'Las niñas echan aquí un botón al día para pedir un deseo.'}); const d=bvD(p);
