@@ -4,7 +4,8 @@
    Cada pregunta: {id, e (dibujo), q, t6 (grupo 6: corto y sencillo), t9 (grupo 9: más detalle), p:[pregunta, buena, mala, mala]}.
    Para ampliar: añade al final con id nuevo (b41, b42…). Nunca cambies ni borres un id (están en las partidas).
    BELLOTA_RESP: respuestas a las preguntas que escriben las niñas (llegan en el informe). Clave = id de la pregunta
-   (lo da el informe), valor = {r6 o r9: la respuesta, e: dibujo}. El alcalde las revisa antes de publicarlas.
+   (lo da el informe), valor = {e, tit, pags:[{im: ilustración ct_<im>.webp, z:[x,y,aumento] para acercarse, t: texto}], fin, p:[pregunta, buena, mala, mala] sin premio, adios};
+   una sola sesión, 6-8 páginas para Cintia. Ilustraciones: escenas ESC.b_… en herramientas/maqueta/cuentos.js. El alcalde las revisa antes de publicarlas.
    ========================================================= */
 window.BELLOTA=[
 {id:'b01',e:'🌤️',q:'¿Por qué el cielo es azul?',
@@ -168,4 +169,17 @@ window.BELLOTA=[
  t9:'Casi todo encoge al enfriarse, pero el agua es especial: al congelarse ocupa un poco más de sitio, así que el hielo es más ligero que el agua y flota. Gracias a eso, en invierno los lagos se hielan por arriba y los peces siguen nadando debajo.',
  p:['Cuando el agua se congela, ocupa…','Un poco más de sitio','Menos sitio','Lo mismo']}
 ];
-window.BELLOTA_RESP={};
+window.BELLOTA_RESP={
+'pmwl5hg3d5rxwo-mxyetxau':{e:'🪄',tit:'¿Cómo se creó Harry Potter?',pags:[
+ {im:'b_potter_0',t:'Harry Potter es un niño mago que solo existe en los cuentos. Alguien tuvo que inventárselo. ¿Quién? Una escritora inglesa que se llama Joanne Rowling.'},
+ {im:'b_potter_0',z:[.49,.4,1.5],t:'Un día, Joanne viajaba en un tren que iba con mucho retraso. Miraba por la ventana y pensaba en sus cosas. Y de pronto, ¡plin! Se imaginó a un niño que iba a un colegio de magia.'},
+ {im:'b_potter_1',t:'Tardó unos cinco años en terminar el primer libro. Escribía a mano, en hojas y en papelitos sueltos. ¡Tenía montones y montones!'},
+ {im:'b_potter_1',z:[.72,.58,1.5],t:'Muchas veces escribía en las cafeterías. Iba con su hija, que era un bebé. Cuando la niña se dormía en el carrito… ¡a escribir deprisa, antes de que se despertara!'},
+ {im:'b_potter_2',t:'Después buscó a alguien que hiciera el libro. Muchos le dijeron que no. ¡Qué pena! Pero Joanne no se rindió y siguió preguntando.'},
+ {im:'b_potter_2',z:[.44,.55,1.55],t:'Un señor que hacía libros le dio el principio del cuento a su hija Alice, que tenía ocho años. A Alice le encantó. ¡Quería saber cómo seguía! Y entonces su padre dijo que sí.'},
+ {im:'b_potter_3',t:'Hoy leen a Harry Potter niños de todo el mundo, en más de 80 idiomas. ¡Y todo empezó mirando por la ventana de un tren!'},
+ {im:'b_potter_3',z:[.62,.55,1.5],t:'Te cuento un secreto: Joanne escribió su primer cuento con seis años, como tú. ¿Sabes de qué iba? ¡De un conejo! Nube está muy orgullosa.'}],
+ fin:'¡Una pregunta! ▶',
+ p:['¿Dónde estaba Joanne cuando se imaginó a Harry Potter?','En un tren','En una playa','En un castillo'],
+ adios:'¡Eso es, en un tren! Así que, cuando te aburras en un viaje, mira por la ventana. A lo mejor se te ocurre un cuento a ti también.'}
+};

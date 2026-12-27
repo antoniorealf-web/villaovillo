@@ -5,7 +5,8 @@
    - Bellota, «la del porqué»: cada día ofrece tres preguntas curiosas sin ver; la niña elige una, Bellota la contesta
      (texto del grupo 6 o 9) y hace una pregunta. A la primera: 1 botón y 1 de maestría de Biblioteca (una al día).
      «Preguntarle algo»: la niña escribe su pregunta (como mucho 3 sin contestar); sale en el informe con su id.
-     Claude prepara la respuesta en BELLOTA_RESP[id] = {e, r}, el alcalde la revisa y se publica; Bellota la cuenta al hablar con ella.
+     Claude prepara la respuesta como un cuento corto con dibujos en BELLOTA_RESP[id] = {e, tit, pags:[{t, im, z}], p, fin, adios} (o {e, r}, solo texto),
+     el alcalde la revisa y se publica; Bellota la cuenta al hablar con ella y se puede releer en «Mis preguntas».
    - Roque, «el viajero»: está todos los días. Cada país es un viaje de tres días (capítulos de ROQUE_PAISES; el primero
      con el mapa del mundo y la ficha del país). Cada día, una pregunta: a la primera, 1 botón y 1 de Biblioteca. La postal
      llega al acertar a la primera las tres; las falladas se repasan otro día. Tras cada postal, un día de «¿verdad o trola?»
@@ -50,16 +51,28 @@ async function belPregunta(p){ const d=bvVec(p), pend=d.preg.filter(x=>!x.vista)
   if(txt.length<4) return say({face:'🐿️',name:'Bellota la ardilla',text:'¡Uy, no me ha llegado ninguna pregunta! Escríbela otra vez cuando quieras.'});
   d.preg.push({id:p.id+'-'+Date.now().toString(36),f:today(),txt:txt.slice(0,200)}); addNews(p,'✏️','le ha hecho una pregunta a Bellota'); save('Pregunta para Bellota');
   await say({face:'🐿️',name:'Bellota la ardilla',text:'¡Qué pregunta tan buena! Me la apunto en mi libreta. Voy a investigar y dentro de unos días te cuento lo que averigüe.'}); }
+/* La respuesta es un cuento corto con dibujos (BELLOTA_RESP[id] = {e, tit, pags:[{t, im, z}], p}); si faltan las imágenes, lo cuenta con diálogos */
+async function belCuento(p,R){ const g6=bvG6(p), tit=R.tit||'¡Ya lo he averiguado!';
+  if(typeof rqLibro==='function'&&typeof MQ!=='undefined'&&MQ.lista){ const v=MQ.J&&MQ.J.v||1; return rqLibro(tit,R.pags.map(x=>({t:x.t,im:`${MQ.dir}ct_${x.im}.webp?v=${v}`,z:x.z||null})),g6,R.fin||'¡Vale!','🐿️'); }
+  for(const x of R.pags) await say({face:'🐿️',name:tit,text:x.t,html:R.e?bvDibujoGrande(R.e):''}); return true; }
 async function belRespuestas(p){ const d=bvVec(p);
   for(const q of d.preg.filter(x=>!x.vista&&(window.BELLOTA_RESP||{})[x.id])){ const R=BELLOTA_RESP[q.id];
-    await say({face:'🐿️',name:'¡Ya lo he averiguado!',text:`Me preguntaste: «${q.txt}». ${R.r}`,html:R.e?bvDibujoGrande(R.e):''});
-    q.vista=today(); addNews(p,'🐿️','ha recibido la respuesta de Bellota a su pregunta'); save('Respuesta de Bellota'); } }
+    if(R.pags){ const r=await say({face:'🐿️',name:'¡Ya lo he averiguado!',text:`¡${p.name}, tengo tu respuesta! Me preguntaste: «${R.tit||q.txt}». He investigado un montón y te lo voy a contar como un cuento.`,html:R.e?bvDibujoGrande(R.e):'',buttons:[{t:'Luego'},{t:'📖 ¡Cuéntamelo!',cls:'primary'}]}); if(r!==1) return;
+      while(!await belCuento(p,R)){ const s=await say({face:'🐿️',name:'Bellota la ardilla',text:'¡Espera, que falta un trozo! ¿Seguimos?',buttons:[{t:'Luego'},{t:'📖 Seguir con el cuento',cls:'primary'}]}); if(s!==1) return; }
+      if(R.p) await bvQuiz(p,'🐿️','Bellota pregunta',R.p,bvDibujoGrande(R.e||'🤔')); }
+    else await say({face:'🐿️',name:'¡Ya lo he averiguado!',text:`Me preguntaste: «${q.txt}». ${R.r}`,html:R.e?bvDibujoGrande(R.e):''});
+    q.vista=today(); addNews(p,'🐿️','ha recibido la respuesta de Bellota a su pregunta'); save('Respuesta de Bellota');
+    if(R.pags) await say({face:'🐿️',name:'Bellota la ardilla',text:R.adios||'¡Me ha encantado investigar tu pregunta! Si quieres volver a leerla, pídemelo cuando quieras.'}); } }
+/* volver a leer las respuestas ya contadas (sin premio) */
+async function belMisPreguntas(p){ const L=bvVec(p).preg.filter(x=>x.vista&&(window.BELLOTA_RESP||{})[x.id]);
+  const r=await say({face:'🐿️',name:'Tus preguntas',text:'¿Cuál quieres que te vuelva a contar?',buttons:L.map(q=>{ const R=BELLOTA_RESP[q.id]; return {t:`${R.e||'❓'} ${R.tit||q.txt}`,cls:'primary'}; }).concat([{t:'Ahora no'}])}); if(r>=L.length) return;
+  const R=BELLOTA_RESP[L[r].id]; if(R.pags) return belCuento(p,R); return say({face:'🐿️',name:'Bellota la ardilla',text:R.r,html:R.e?bvDibujoGrande(R.e):''}); }
 async function bellotaHabla(){ const p=bvYo();
   if(!p){ const X=pick(window.BELLOTA||[{q:'¿Por qué?',t9:''}]); return say({face:'🐿️',name:'Bellota la ardilla',text:'¡Hola! Me encanta averiguar el porqué de las cosas. Por ejemplo: '+X.q+' '+(X.t9||'')}); }
-  await belRespuestas(p); const H=belHoy(p);
+  await belRespuestas(p); const H=belHoy(p), mias=bvVec(p).preg.some(x=>x.vista&&(window.BELLOTA_RESP||{})[x.id]);
   const r=await say({face:'🐿️',name:'Bellota la ardilla',text:H.hecha?`¡Hola, ${p.name}! Hoy ya hemos averiguado un porqué. ¿Quieres preguntarme tú algo?`:`¡Hola, ${p.name}! ¿Sabes por qué…? ¡Me encanta averiguar el porqué de las cosas! Tengo tres preguntas curiosas para hoy.`,
-    buttons:[{t:'🤔 Preguntas curiosas',cls:H.hecha?'':'primary'},{t:'✏️ Preguntarle algo',cls:'primary'},{t:'¡Adiós!'}]});
-  if(r===0) return belCuriosa(p); if(r===1) return belPregunta(p); }
+    buttons:[{t:'🤔 Preguntas curiosas',cls:H.hecha?'':'primary'},{t:'✏️ Preguntarle algo',cls:'primary'}].concat(mias?[{t:'📖 Mis preguntas'}]:[],[{t:'¡Adiós!'}])});
+  if(r===0) return belCuriosa(p); if(r===1) return belPregunta(p); if(mias&&r===2) return belMisPreguntas(p); }
 
 /* ---------- Roque ---------- */
 function roqPais(id){ return (window.ROQUE_PAISES||[]).find(x=>x.id===id); }
