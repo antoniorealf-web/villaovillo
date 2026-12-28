@@ -72,6 +72,7 @@ const SONGS=[
 ];
 function parseMel(s){ let t=0; const out=[]; s.trim().split(/\s+/).forEach(tok=>{ const [n,d]=tok.split(':'); const dur=d?parseFloat(d):1; if(n[0]!=='r') out.push({t,n,dur}); else { const k=parseFloat(n.slice(1)); t+=isNaN(k)?1:k; return; } t+=dur; }); return {ev:out,len:t}; }
 function buildSong(i){
+  if(SONGS[i].cf) return cfMonta(cfDisco(SONGS[i].cf)); // discos de la cafetería (paquetes/cafeteria-discos.js)
   const S=SONGS[i], spb=60/S.bpm, ev=[]; const ch=S.chords.split(' '); const m=parseMel(S.mel);
   const bars=Math.max(ch.length,Math.ceil(m.len/S.bar));
   for(let b=0;b<bars;b++){ const c=CHORDS[ch[b%ch.length]]||CHORDS.C, t0=b*S.bar*spb;
@@ -84,7 +85,7 @@ function buildSong(i){
   ev.sort((a,b)=>a.t-b.t);
   return {ev,len:Math.max(bars*S.bar,m.len)*spb};
 }
-function playNote(e,t,bus){ const S=SND; const o=AC.createOscillator(), o2=AC.createOscillator(), g=AC.createGain();
+function playNote(e,t,bus){ if(e.ins) return cfNota(e,t,bus); const S=SND; const o=AC.createOscillator(), o2=AC.createOscillator(), g=AC.createGain();
   o.type=e.k==='bass'?'sine':'triangle'; o2.type='sine'; o.frequency.value=e.f; o2.frequency.value=e.f*2;
   const g2=AC.createGain(); g2.gain.value=e.k==='mel'?0.18:0.08;
   const rel=Math.min(2.4,e.d*1.3+0.3);
