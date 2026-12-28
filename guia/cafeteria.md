@@ -21,7 +21,15 @@ Ficha de Villaovillo para Claude (28 dic 2026). **Apagada hasta que Antonio enci
 - **Premio** (`cfCobra`, una vez): 5 botones, 2 más y una unidad menos de la cesta si es del huerto, y un sello. Lo cocinado se regala (noticia en el tablón) o va a casa: una mesita durante tres días en el primer hueco libre (`cfTartaCasa` y `cfTocaTarta`, llamadas desde `maqueta/casa.js` y `casa2.js`).
 - **Registro:** `p.log[día].cf = [preguntas, bien a la primera]`; informe en `perfiles[i].paq.cafeteria`; apartado «☕ La cafetería» en el modo alcalde.
 
+## Hecho (fase 3): la tertulia
+
+- **Una por semana y niña** (`paquetes/cafeteria-tertulia.js`, `cfTertulia`): en la mesa de los sillones (`CF_COSA.tertulia`) o hablando con los dos vecinos de los sillones. Van en orden y no se salta ninguna: si una semana no viene o la deja a medias, sigue por ahí. El globito «!» (`cfGlobito`) avisa de que hay turno o tertulia.
+- **Contenido:** `contenido/tertulias.js`, seis misterios (`nueve`) y seis cuentos (`seis`). Formato al principio del archivo; se amplía añadiendo al final. El modo alcalde dice cuántas quedan.
+- **Berta:** testigos → verdad, falso o no se puede saber → lo que no cuadra → el final → la frase que Hilo se ha inventado en su resumen. **Cintia:** cuento en cuatro escenas → ordenarlas → dos preguntas → ¿tiene razón Hilo?
+- **Guardado:** `cfD(p).te` (la de ahora) y `teh` (todas las hechas). Premio: 5 botones y un sello (`cfTePaga`). Registro: `p.log[día].ct`.
+- **Prueba:** `python3 pruebas/cafeteria_tertulia.py [carpeta]` (revisa también que las historias estén bien escritas).
+
 ## Falta
 
-- Tertulia semanal y especial del sábado.
+- El especial del sábado.
 - Los otros once discos de la lista aprobada.
