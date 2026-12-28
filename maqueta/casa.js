@@ -96,7 +96,7 @@ drawRoom=function(t){
   const sel=GD.mine&&invSel&&invSel.startsWith('fu_')?furn(invSel):null, L=[], cosas=[]; CV.luz.clear(); // paredes libres, luces y tramos: casa2.js
   const en=(q,f)=>{ c.save(); c.translate(q*760,0); const g=GD.fantasma; if(g) GD.fantasma={x:g.x-q*760,y:g.y}; cvZona(q,f); GD.fantasma=g; c.restore(); };
   Q.forEach(q=>{ SU.luces=[]; cvLuces(R,q); en(q,()=>cvDibujaPared(c,R,p,t,sel,q)); });
-  Q.forEach(q=>en(q,()=>{ const Z=cvZR(R,q); if(sel&&sel.z==='floor') suGuia(c,Z,sel,t); suCosas(c,Z,p,t).forEach(o=>cosas.push({y:o.y,d:()=>{ const n=SU.luces.length; en(q,o.d); for(let i=n;i<SU.luces.length;i++) SU.luces[i][0]+=q*760; }})); cvLuces(R,q); SU.luces.forEach(l=>L.push([l[0]+q*760,l[1],l[2]])); }));
+  Q.forEach(q=>en(q,()=>{ const Z=cvZR(R,q); if(sel&&sel.z==='floor') suGuia(c,Z,sel,t); suCosas(c,Z,p,t).forEach(o=>cosas.push({y:o.y,d:()=>{ const n=SU.luces.length; en(q,o.d); for(let i=n;i<SU.luces.length;i++) SU.luces[i][0]+=q*760; }})); cvLuces(R,q); SU.luces.forEach(l=>L.push([l[0]+q*760,l[1],l[2]])); })); { const o=cfTartaCasa(c,p,R); if(o) cosas.push(o); } // lo que se trajo de la cafetería
   SU.luces=L; cosas.concat(roomGente().map(a=>({y:a.y,d:()=>drawGenteRoom(c,a,t)}))).sort((a,b)=>a.y-b.y).forEach(o=>o.d());
   if(sel&&sel.z==='floor'&&GD.fantasma){ const q=cvQ(GD.fantasma.x,GD.fantasma.y); en(q,()=>suFantasma(c,cvZR(R,q),sel,p,t)); }
   if(cvDuerme()){ c.fillStyle='rgba(22,28,74,.3)'; c.fillRect(x0,0,vw,RW.H); }

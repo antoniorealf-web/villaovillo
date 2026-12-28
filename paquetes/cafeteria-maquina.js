@@ -10,7 +10,7 @@ function cfPara(){ const X=CF_TOCA; CF_TOCA=null; if(!X) return; clearTimeout(X.
 function musicStartSuave(){ if(SND&&SND.on) SND.mus.gain.setTargetAtTime(musicTarget(),AC.currentTime,.8); }
 /* toca un disco (o un trocito, con segundos) por encima de la música del pueblo, que se calla mientras tanto */
 function cfToca(id,seg,fin){ cfPara(); const S=sndInit(), D=cfDisco(id); if(!S||!D) return null; try{ if(AC.state==='suspended') AC.resume(); }catch(e){} const M=cfMonta(D), L=seg?Math.min(seg,M.len):M.len, g=AC.createGain(), X={id,g,fin,duck:S.duck}; g.gain.value=.9; g.connect(S.master); S.duck=0; S.mus.gain.setTargetAtTime(0,AC.currentTime,.12);
-  const t0=AC.currentTime+.35; let i=0; const sigue=()=>{ if(CF_TOCA!==X) return; const h=AC.currentTime+1.2; while(i<M.ev.length&&M.ev[i].t<L&&t0+M.ev[i].t<h){ const e=M.ev[i++]; cfNota(e,t0+e.t,g); } if(AC.currentTime>t0+L+.6) return cfPara(); X.tm=setTimeout(sigue,250); }; if(seg&&L<M.len){ g.gain.setValueAtTime(.9,t0+L-1.5); g.gain.linearRampToValueAtTime(.0001,t0+L); } CF_TOCA=X; sigue(); return X; }
+  let t0=0, i=0; const sigue=()=>{ if(CF_TOCA!==X) return; if(!t0){ if(!cfListoIns(D.ins)){ X.tm=setTimeout(sigue,60); return; } t0=AC.currentTime+.35; if(seg&&L<M.len){ g.gain.setValueAtTime(.9,t0+L-1.5); g.gain.linearRampToValueAtTime(.0001,t0+L); } } const h=AC.currentTime+1.2; while(i<M.ev.length&&M.ev[i].t<L&&t0+M.ev[i].t<h){ const e=M.ev[i++]; cfNota(e,t0+e.t,g); } if(AC.currentTime>t0+L+.6) return cfPara(); X.tm=setTimeout(sigue,250); }; CF_TOCA=X; sigue(); return X; }
 
 function cfTiene(p,id){ return !!(cfL(p).disc||{})[id]; }
 function cfSuena(id){ const p=P(); return !!p&&cfActiva()&&cfTiene(p,id)&&!!(cfL(p).pon||{})[id]; } // ¿va en la música del pueblo de esta niña?

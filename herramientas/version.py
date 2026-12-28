@@ -41,7 +41,7 @@ for carpeta, ext in (('iconos', '.png'), ('fuentes', '.woff2')):
 piezas.append(f'maqueta/img/mapa.json?v={v}')
 # Imágenes del pueblo: van en una copia aparte con la huella de cada una, para que una versión nueva solo descargue las que cambian
 IMG = os.path.join(RAIZ, 'maqueta/img')
-imgs = sorted(os.path.relpath(os.path.join(b, f), IMG).replace(os.sep, '/') for b, _, fs in os.walk(IMG) for f in fs if f.endswith('.webp'))
+imgs = sorted(os.path.relpath(os.path.join(b, f), IMG).replace(os.sep, '/') for b, _, fs in os.walk(IMG) for f in fs if f.endswith(('.webp', '.mp3')))
 huellas = '\n'.join(f"  '{x}': '{hashlib.md5(open(os.path.join(IMG, x), 'rb').read()).hexdigest()[:8]}'," for x in imgs)
 SWP = os.path.join(RAIZ, 'sw.js')
 sw = open(SWP, encoding='utf-8').read()

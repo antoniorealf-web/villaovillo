@@ -8,13 +8,20 @@ Ficha de Villaovillo para Claude (28 dic 2026). **Apagada hasta que Antonio enci
 - **Archivos:** `paquetes/cafeteria.js` (paquete, obra, Ulises, edificio, datos), `cafeteria-sala.js` (por dentro), `cafeteria-maquina.js` (máquina de canciones), `cafeteria-discos.js` (cómo suenan) y `cafeteria-discos-1.js` (las notas; lo escribe `herramientas/discos.py`). Todo empieza por `cf` o `CF`.
 - **Local:** 1300×440, más ancho que la pantalla; `CS.cam` sigue a la niña. Ulises va detrás del mostrador: se dibuja y encima se repiten los trozos del fondo de `CF_BARRA` (si cambia la imagen `esc_caf`, revisarlos). Cada día vienen cuatro vecinos (`cfHoy`).
 - **Máquina de canciones:** es un premio, no una actividad. Trocito de 15 segundos gratis; el disco cuesta 5 sellos o 40 botones (`cfConsigue`). Los conseguidos se ponen o se quitan de la música del pueblo (`cfSuena`, entradas de `SONGS` con `cf` y `solo`). También se escuchan las canciones del quiosco, que no van al pueblo.
-- **Discos:** solo obras de dominio público, tocadas por el juego. Las notas salen de partituras CC0 del Proyecto Mutopia pasadas a MIDI. `cfNota` usa un solo oscilador por nota para no pesar.
-- **Modelos:** `herramientas/maqueta/cafeteria.js` (`cafVivo`, `cf_maquina`, `esc_caf`, `ulises`).
-- **Prueba:** `python3 pruebas/cafeteria.py`.
+- **Discos:** solo obras de dominio público, tocadas por el juego. Las notas salen de partituras CC0 del Proyecto Mutopia pasadas a MIDI. El sonido son grabaciones nota a nota de un piano de pared y de cuerdas en pellizco (VSCO 2 Community Edition, Versilian Studios, CC0), en `maqueta/img/s_piano.mp3` y `s_pizzicato.mp3`; las prepara `herramientas/sonidos.py` y sus notas y tiempos están en `CF_BANCO`. `cfCarga` las descarga la primera vez que hacen falta y `cfListoIns` hace esperar al disco. Si fallan, `cfNota` usa un oscilador de reserva.
+- **Modelos:** `herramientas/maqueta/cafeteria.js` (`cafVivo`, `cf_maquina`, `esc_caf`, `ulises` y los platos `cf_p_*`).
+- **Pruebas:** `python3 pruebas/cafeteria.py` y `python3 pruebas/cafeteria_turno.py [carpeta]` (juega turnos enteros con las dos, con fallos, a medias y en vertical).
+
+## Hecho (fase 2): el turno del día
+
+- **Una mesa al día** (`cafeteria-turno.js`, `cfTurno`): se empieza hablando con Ulises. Elige qué cocinar (hasta dos cosas de su cesta del huerto y otra de la despensa) y pasa por comanda, obrador y cuenta. Todo sale de la misma mesa (`cfMesa`), que depende del día, de la niña y de los turnos hechos (`T.lv`): al salir a medias se guarda el paso y sigue igual. `CFT.run` corta el turno anterior si se sale de la pantalla.
+- **Comanda** (`cafeteria-comanda.js`): Berta deduce con pistas (3 clientes; 4 desde el quinto turno). `cfPistas` crea las pistas y comprueba que solo hay una solución. Cintia recuerda 2 o 3 pedidos que se esconden y puede pedir que se los repitan.
+- **Obrador** (`cafeteria-obrador.js`): Berta ajusta la receta (para 4 o para 6) y mide en balanza y jarra; desde el turno 4, un dato en kg o litros; desde el 6, a veces la balanza pesa también el bol. Cintia: hasta la raya, el doble o la mitad, las que faltan.
+- **Cuenta** (`cafeteria-cuenta.js`): el tique lo hace Hilo y casi siempre tiene un error (`cfTique`: total, multiplicación, precio o cantidad; a veces está bien). Berta lo encuentra, calcula el total y da el cambio con céntimos; Cintia, con euros enteros (`r` en `CF_CARTA`).
+- **Premio** (`cfCobra`, una vez): 5 botones, 2 más y una unidad menos de la cesta si es del huerto, y un sello. Lo cocinado se regala (noticia en el tablón) o va a casa: una mesita durante tres días en el primer hueco libre (`cfTartaCasa` y `cfTocaTarta`, llamadas desde `maqueta/casa.js` y `casa2.js`).
+- **Registro:** `p.log[día].cf = [preguntas, bien a la primera]`; informe en `perfiles[i].paq.cafeteria`; apartado «☕ La cafetería» en el modo alcalde.
 
 ## Falta
 
-- El turno del día (comanda, obrador y cuenta, en euros): 5 botones, 2 más si usan algo de su huerto, y un sello (`cfD(p).sel`). La tarta se regala o se lleva a casa.
 - Tertulia semanal y especial del sábado.
 - Los otros once discos de la lista aprobada.
-- Registro e informe (`logAct`), y avisos en el tablón.

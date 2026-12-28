@@ -136,7 +136,7 @@ function cvGasta(p){ const k=invSel; if(!--p.inv[k]){ delete p.inv[k]; invSel=nu
 roomClick=function(X,y){
   const p=GD.p, R=roomOf(p), mine=GD.mine, q=cvQ(X,y), x=X-q*760, Z=cvZR(R,q); let sel=mine&&invSel&&invSel.startsWith('fu_')?furn(invSel):null;
   for(const s of [-1,1]){ const f=cvFlecha(s); if(f&&Math.hypot(X-f[0],y-f[1])<38){ const [a,b,vw]=cvLim(); GD.pan=Math.max(a,Math.min(b,(GD.camX||0)+s*vw*0.75)); beep(600,0.05); return; } }
-  if(!cvColoca()){ const v=roomGente().find(a=>a.k==='vec'); if(v&&Math.abs(X-v.x)<42&&y<v.y+8&&y>v.y-125) return void cvHabla(p); }
+  if(!cvColoca()){ const v=roomGente().find(a=>a.k==='vec'); if(v&&Math.abs(X-v.x)<42&&y<v.y+8&&y>v.y-125) return void cvHabla(p); if(cfTocaTarta(p,X,y)) return; }
   if(sel&&sel.z==='wall'){ if(y>335){ toast('Eso va en la pared'); return; } const s=cvBusca(R,q,invSel,x,y); if(!s){ toast('Ahí no cabe. Prueba en otro hueco de la pared.',2200); return; }
     const i=cvLibre(R); R.wl[i]=invSel; cvWp(R)[i]={q,x:s[0],y:s[1]}; if(GD.lleva&&GD.lleva.k===invSel) R.wp[i].d=GD.lleva.d; GD.lleva=null; const nuevo=invSel==='fu_marco'&&!R.wp[i].d; cvGasta(p); if(nuevo) cvElige(p,i); return; }
   if(sel&&muTam(sel).sobre&&y<335){ for(const o of cvPared(R,q)) if(o.f.k==='balda') for(let j=0;j<3;j++){ const [dx]=cvBalda(j); if(!(o.w.en||[])[j]&&Math.abs(x-o.x-dx)<24&&Math.abs(y-o.y)<46){ const w=cvFija(R,o.i); w.en=w.en||[null,null,null]; w.en[j]=invSel; cvGasta(p); return; } } }

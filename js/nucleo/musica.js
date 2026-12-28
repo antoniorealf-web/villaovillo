@@ -98,6 +98,7 @@ function musicTick(){
     if(S.esp) S.cur=S.esp.sig(); // concierto del domingo (paquetes/canciones.js): mientras dure, no suena la música del pueblo
     else { S.rep=(S.rep||0)+1; if(!S.cur||S.rep>2){ const vale=i=>!SONGS[i].solo||SONGS[i].solo(), pool=nightLevel()>0.5?SONGS.map((_,i)=>i).filter(i=>(i===0||i===2||SONGS[i].noche)&&vale(i)):SONGS.map((_,i)=>i).filter(vale); S.song=pool[(pool.indexOf(S.song)+1)%pool.length]; S.rep=1; S.cur=buildSong(S.song); } }
     S.idx=0; S.t0=AC.currentTime+0.3; }
+  if(S.idx===0&&S.cur.ev[0]&&S.cur.ev[0].ins&&!cfListoIns(S.cur.ev[0].ins)){ S.t0=AC.currentTime+.3; return; } // un disco espera a que se cargue su instrumento
   while(S.idx<S.cur.ev.length&&S.t0+S.cur.ev[S.idx].t<ahead){ const e=S.cur.ev[S.idx++]; if(e.f) playNote(e,S.t0+e.t); }
 }
 function musicTarget(){ const S=SND; if(!S) return 0; if(!sndCfg().music) return 0; return 0.7*S.duck; }

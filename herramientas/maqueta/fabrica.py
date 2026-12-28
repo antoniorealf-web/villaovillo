@@ -10,7 +10,7 @@ from PIL import Image
 from playwright.async_api import async_playwright
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PPU = 100; T = 800
-PUNTOS = lambda n: 420 if n.startswith('lbg_') else 150 if n.startswith('most_') else 110 if n.startswith('jy_c_') else 200 if n.startswith('jy_') else 120 if n.startswith(('bl_', 'aq_')) else 130 if n.startswith(('m_', 'punto')) else 220 if n.startswith('h_') else 150 if n.startswith(('bancal', 'paja', 'gallineroG')) else PPU  # más puntos para lo que se ve más grande por dentro
+PUNTOS = lambda n: 420 if n.startswith('lbg_') else 150 if n.startswith('most_') else 230 if n.startswith('cf_p_') else 110 if n.startswith('jy_c_') else 200 if n.startswith('jy_') else 120 if n.startswith(('bl_', 'aq_')) else 130 if n.startswith(('m_', 'punto')) else 220 if n.startswith('h_') else 150 if n.startswith(('bancal', 'paja', 'gallineroG')) else PPU  # más puntos para lo que se ve más grande por dentro
 def img(u): return Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA')
 def recorta(im, a, u=4):
     # quita el borde transparente (dibujar píxeles vacíos también cuesta en la tablet) y corrige el punto de apoyo
