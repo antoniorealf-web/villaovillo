@@ -9,7 +9,7 @@ Ficha de Villaovillo para Claude (28 dic 2026). **Apagada hasta que Antonio enci
 - **Local:** 1300×440, más ancho que la pantalla; `CS.cam` sigue a la niña. Ulises va detrás del mostrador: se dibuja y encima se repiten los trozos del fondo de `CF_BARRA` (si cambia la imagen `esc_caf`, revisarlos). Cada día vienen cuatro vecinos (`cfHoy`).
 - **Máquina de canciones:** es un premio, no una actividad. Trocito de 15 segundos gratis; el disco cuesta 5 sellos o 40 botones (`cfConsigue`). Los conseguidos se ponen o se quitan de la música del pueblo (`cfSuena`, entradas de `SONGS` con `cf` y `solo`). También se escuchan las canciones del quiosco, que no van al pueblo.
 - **Discos:** solo obras de dominio público, tocadas por el juego. Las notas salen de partituras CC0 del Proyecto Mutopia pasadas a MIDI. El sonido son grabaciones nota a nota de un piano de pared y de cuerdas en pellizco (VSCO 2 Community Edition, Versilian Studios, CC0), en `maqueta/img/s_piano.mp3` y `s_pizzicato.mp3`; las prepara `herramientas/sonidos.py` y sus notas y tiempos están en `CF_BANCO`. `cfCarga` las descarga la primera vez que hacen falta y `cfListoIns` hace esperar al disco. Si fallan, `cfNota` usa un oscilador de reserva.
-- **Modelos:** `herramientas/maqueta/cafeteria.js` (`cafVivo`, `cf_maquina`, `esc_caf`, `ulises` y los platos `cf_p_*`).
+- **Modelos:** `herramientas/maqueta/cafeteria.js` (`cafVivo`, `cf_maquina`, `esc_caf`, `ulises` los platos `cf_p_*` y las tartas por capas `cf_e_*`).
 - **Pruebas:** `python3 pruebas/cafeteria.py` y `python3 pruebas/cafeteria_turno.py [carpeta]` (juega turnos enteros con las dos, con fallos, a medias y en vertical).
 
 ## Hecho (fase 2): el turno del día
@@ -29,7 +29,15 @@ Ficha de Villaovillo para Claude (28 dic 2026). **Apagada hasta que Antonio enci
 - **Guardado:** `cfD(p).te` (la de ahora) y `teh` (todas las hechas). Premio: 5 botones y un sello (`cfTePaga`). Registro: `p.log[día].ct`.
 - **Prueba:** `python3 pruebas/cafeteria_tertulia.py [carpeta]` (revisa también que las historias estén bien escritas).
 
+## Hecho (fase 4): el especial del sábado
+
+- **Sábados y domingos, uno por semana y niña** (`paquetes/cafeteria-sabado.js`, `cfVitrina`): se toca la vitrina. Empezado, se puede terminar cualquier día. En `?prueba&cafe` está siempre abierto (`cfEsAbierto`).
+- **La tarta:** `K = {b, c, a:[[adorno,x,z]], nm}`. Se dibuja por capas con `cfTartaDib` (imágenes `cf_e_b_*`, `cf_e_c_*`, `cf_e_a_*`, todas con el mismo centro). `cfDecora` es el taller: tocar la tarta pone un adorno y tocar un adorno lo quita.
+- **Berta:** inventa la tarta con 8 adornos → suma lo que cuesta y lo reparte entre 8 trozos → calcula lo que se gana con tres precios (`CF_VENTAS`: la mejor respuesta cambia y Hilo siempre aconseja mal) y elige libremente → la caja: entra, sale y queda. Desde el tercer especial, uno de cada dos sábados llueve y se venden 4 trozos menos. Todos los números salen de `cfEsNum`.
+- **Cintia:** decora un encargo (contar; luego la mitad; luego el doble) → inventa la suya → precio para ganar algo → cuenta la caja de 2 en 2, de 5 en 5 o de 10 en 10.
+- **Guardado:** `cfD(p).es` (el de ahora), `esh` (las doce últimas tartas, en «Ver mis tartas») y `en` (cuántos lleva). Premio: 5 botones y un sello (`cfEsPaga`). Registro: `p.log[día].cs`. El dinero de la caja es del cuento: no se convierte en botones.
+- **Prueba:** `python3 pruebas/cafeteria_sabado.py [carpeta]`.
+
 ## Falta
 
-- El especial del sábado.
 - Los otros once discos de la lista aprobada.
