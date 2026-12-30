@@ -15,7 +15,7 @@ Todo tema nuevo de la Biblioteca es una **lección** (no un cuaderno): un archiv
 - Reglas (decididas el 18 nov 2026): ronda de 6 preguntas distintas; acierto = a la primera. 6/6 → 12 botones; 4-5 → 4; ≤3 → nada, se le enseñan los fallos y se le ofrece el libro. Si no hace 6/6, un segundo intento ese día; con 6/6 no hay más ese día. **Aprendido** = 2 rondas perfectas en días distintos (se acumulan); después solo sale en los **repasos** (6 preguntas de los temas aprendidos; 6/6 → 3, 4-5 → 1; 2 repasos al día). Tope de 24 botones al día en la Biblioteca. Maestría: 1 por acierto, solo en el primer intento del día de cada tema.
 - **Idioma: español siempre**, salvo que Antonio diga expresamente otro. En valenciano se pone `lang:'ca'` (los botones Verdadero/Falso y la voz pasan a valenciano/catalán si la tablet tiene esa voz).
 - Grupo 6: frases cortas, 3 opciones. Grupo 9: 3-4 opciones y alguna pregunta de «por qué».
-- Antes de subirlo: `node pruebas/temas.js -v` en verde y prueba el libro y una ronda en el catálogo (`?prueba#catalogo`).
+- Antes de subirlo: `node pruebas/temas.js -v` en verde (desde el 30 dic 2026 también comprueba que el archivo se carga en `index.html`, que el `id` no se repite y que hay 10 preguntas o más con 3 formas) y prueba el libro y una ronda en el catálogo (`?prueba#catalogo`). Después enséñale el tema entero a Antonio: solo se publica con su visto bueno.
 
 ## Libros por capítulos (lectura)
 

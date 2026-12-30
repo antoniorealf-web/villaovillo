@@ -1,5 +1,6 @@
 // Revisor de los temas de la Biblioteca (desde el 9 dic 2026). Lo llama reglas.py; también: node pruebas/temas.js
 // 1) Todas las preguntas de todos los temas están bien hechas (la respuesta está entre las opciones, etc.).
+//    Además (desde el 30 dic 2026), cada archivo se carga en index.html, ningún id se repite y cada tema tiene 10 preguntas o más con 3 formas.
 // 2) Los temas nuevos cumplen las reglas de las Instrucciones vivas («Cómo se escriben las preguntas»):
 //    verdadero/falso con como mucho un 55 % de verdaderos y la opción buena como la más larga en como mucho
 //    un 35 % de las preguntas de opción. Los temas de antes del 9 dic están en ANTIGUOS y solo pasan el punto 1.
@@ -10,8 +11,10 @@ global.window={TEMAS:[],MAPAS:{}};
 const dirM=path.join(__dirname,'..','contenido','mapas'); // mapas primero: los libros los dibujan al cargar
 for(const f of ['mapas.js','espana-datos.js','espana.js']) (0,eval)(fs.readFileSync(path.join(dirM,f),'utf8').replace(/^"use strict";/,'')); // sin «use strict» para que mapaSVG quede global, como en el navegador
 const dir=path.join(__dirname,'..','contenido','temas');
-for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))) (0,eval)(fs.readFileSync(path.join(dir,f),'utf8'));
 const fallos=[], txt=x=>String(x);
+const indice=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace(/<!--[\s\S]*?-->/g,'');
+for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))){ (0,eval)(fs.readFileSync(path.join(dir,f),'utf8'));
+  if(!indice.includes(`<script src="contenido/temas/${f}?v=`)) fallos.push(`${f}: no se carga en index.html (la niña no lo vería)`); }
 function revisa(t,q,donde){
   const mal=m=>fallos.push(`${t.id} · ${donde}: ${m}`);
   if(!q||!q.t||!q.q) return mal('sin tipo o sin enunciado');
@@ -30,9 +33,12 @@ function revisa(t,q,donde){
     default: mal('tipo desconocido '+q.t);
   }
 }
-const informe=[];
+const informe=[], ids=new Set();
 for(const t of window.TEMAS){
   if(!t.id||!Array.isArray(t.preguntas)) { fallos.push('tema sin id o sin preguntas'); continue; }
+  if(ids.has(t.id)) fallos.push(`${t.id}: id repetido`); ids.add(t.id);
+  if(t.preguntas.length<10) fallos.push(`${t.id}: tiene ${t.preguntas.length} preguntas (mínimo 10)`);
+  t.preguntas.forEach((p,i)=>{ const n=(p.v||[]).length; if(n!==3) fallos.push(`${t.id} · pregunta ${i+1}: tiene ${n} formas (deben ser 3)`); });
   let vf=0, vfT=0, op=0, larga=0;
   t.preguntas.forEach((p,i)=>(p.v||[]).forEach((q,j)=>{ revisa(t,q,`pregunta ${i+1} forma ${j+1}`);
     if(q.t==='vf'){ vf++; if(q.a) vfT++; }

@@ -1,6 +1,6 @@
 # Villaovillo · guía para Claude
 
-Juego educativo para las dos hijas de Antonio: Berta (9 años, grupo «9») y Cintia (6 años, grupo «6»). Enseña habilidades para la era de la IA (lógica y programación, matemáticas, comprensión lectora, revisar el trabajo de una IA) dentro de un pueblo que crece, al estilo de Animal Crossing. Sesiones de 15-20 minutos en una tablet, cada niña con su perfil y su nivel. Papá es «el alcalde»: escribe cartas, pone tareas y sube el temario del cole.
+Juego educativo para las dos hijas de Antonio: la mayor juega en el grupo «9» y la pequeña en el grupo «6». Antonio las llama por su nombre: quién es cada una y su nivel actual están en las Instrucciones vivas («Reglas vigentes», «Las niñas»); léelo al empezar y nunca le pidas que las nombre de otra forma. Enseña habilidades para la era de la IA (lógica y programación, matemáticas, comprensión lectora, revisar el trabajo de una IA) dentro de un pueblo que crece, al estilo de Animal Crossing. Sesiones de 15-20 minutos en una tablet, cada niña con su perfil y su nivel. Papá es «el alcalde»: escribe cartas, pone tareas y sube el temario del cole.
 
 ## Direcciones
 
@@ -21,6 +21,9 @@ Lo que cambia a menudo vive en los docs, no aquí: las reglas y decisiones en la
 - Interfaz y textos en español de España, cálidos y cortos. Pensado para tablet: botones grandes y nada que dependa de pasar el ratón.
 - Estética redondeada tipo Nintendo dibujada por código (canvas o SVG). Nunca personajes, logos ni diseños con derechos de autor.
 - Nunca se pierde el progreso: un campo nuevo se añade en `migrate()` con valor por defecto y nunca se renombra ni se borra un campo guardado.
+- El repositorio es público: nunca se suben partidas reales, claves ni datos personales o del nivel de las niñas.
+- Todo edificio o zona nueva se publica apagado, se prueba en el modo prueba y solo lo enciende Antonio.
+- Un cambio grande se ensaya antes con copias de las partidas reales, fuera del repositorio.
 - Cada cambio se prueba en el modo prueba antes de subirlo y se resume a Antonio en pocas líneas, sin tecnicismos.
 
 ## Arquitectura
@@ -37,7 +40,7 @@ Lo que cambia a menudo vive en los docs, no aquí: las reglas y decisiones en la
 | `contenido/cuadernos.js` | Cuadernos de repaso antiguos de la Biblioteca (`window.CUADERNOS`) |
 | `contenido/temas/` | Temas de la Biblioteca con libro y lecciones (`window.TEMAS`, uno por archivo) |
 | `contenido/tertulias.js` | Las historias de la tertulia semanal de la cafetería (`window.TERTULIAS`) |
-| `herramientas/version.py` | Pone el número de versión en todo lo que carga `index.html` y comprueba que no falta ni sobra ningún archivo |
+| `herramientas/version.py` | Pone el número de versión en todo lo que carga `index.html` y comprueba que no falta ni sobra ningún archivo de `js/`, `paquetes/` y `maqueta/` (que los temas de la Biblioteca estén cargados lo comprueba `pruebas/temas.js`) |
 | `pruebas/` | Pruebas automáticas: `reglas.py` (las reglas que nunca se rompen; también llama a `temas.js`, el revisor de los temas de la Biblioteca), `recorrido.py`, `equivalencia.py`, `pueblo_equiv.py`, `pueblo_ligero.py`, `revision.py`, `huerto_partes.py` (el trabajo del huerto por partes), `laboratorio_caso.py` (los casos del laboratorio enteros), `laboratorio_obra.py` (su plano, su obra y la validación de papá), `ensayo_laboratorio.py` (el estreno con copias de las partidas reales), `bellota_respuestas.py` (las respuestas de Bellota contadas como un cuento), `quiosco.py` (las canciones del quiosco), `cafeteria.py` (la cafetería), `cafeteria_turno.py` (su turno del día), `cafeteria_tertulia.py` (sus tertulias), `cafeteria_sabado.py` (el especial del sábado), `joyero.py`, `casa_viva.py` y `roque_cuentos.py` (el joyero, la casa viva y los cuentos de Roque, en la página de muestra `c/`), `sin_conexion.py` y `ensayo.py` (copias de las partidas reales en el juego actual y en el nuevo); `partidas/` guarda partidas de versiones antiguas (`hacer_partida.py`) |
 | `videos/` | Vídeos de verdad para el laboratorio (se guardan en la tablet aparte, ver `guia/laboratorio.md`) |
 | `config.js` | URL del Apps Script de la nube |
@@ -83,7 +86,7 @@ Cada parte del juego tiene su ficha con los nombres de funciones, datos guardado
 
 - Todo lo nuevo, temporal (Navidad, la feria) o permanente (Huerto, Laboratorio), es un paquete: un archivo en `paquetes/` que llama a `paquete({id, nombre, emoji, cuando, enchufes, recuerdos, info})`. La explicación completa está al principio de `js/nucleo/paquetes.js`.
 - `cuando`: `'siempre'`, `'alcalde'` (lo enciende papá), `{desde:'12-15', hasta:'01-07'}` (cada año), `{desde:'2026-12-15', hasta:'2027-01-07'}` (una vez) o `{logro:()=>…}`. Papá puede forzar cualquiera en el modo alcalde («Paquetes del pueblo»).
-- El núcleo pide a los paquetes lo que aportan con `enchufe(nombre, …)`. Hoy existen `tablon` y `pueblo` (lo que el paquete pone en el pueblo en cada fotograma: `DECO`, ver `decoPueblo()` en `js/mundo/mundo.js`: fondo con clave, `adorna(c, tipo, o)` en árboles, tejados, vecinos, niñas…, entidades con profundidad, `encima` y luces de noche). Fuera de temporada `DECO` está vacío y el pueblo es idéntico (compruébalo con `pueblo_equiv.py`).
+- El núcleo pide a los paquetes lo que aportan con `enchufe(nombre, …)`. Hoy existen `tablon`, `taller`, `tienda`, `buzon`, `jardin`, `panaderia`, `prendas`, `vecino`, `vecinos` (explicados al principio de `js/nucleo/paquetes.js`) y `pueblo` (lo que el paquete pone en el pueblo en cada fotograma: `DECO`, ver `decoPueblo()` en `js/mundo/mundo.js`: fondo con clave, `adorna(c, tipo, o)` en árboles, tejados, vecinos, niñas…, entidades con profundidad, `encima` y luces de noche). Fuera de temporada `DECO` está vacío y el pueblo es idéntico (compruébalo con `pueblo_equiv.py`).
 - Un paquete puede traer `pruebas: [{t, q}]`: salen como enlaces al modo prueba en el apartado «🧪 Probar lo nuevo» del modo alcalde.
 - Lo que se gana en un paquete se guarda en `paqDatos(id)` (común) o `paqDatosNina(p,id)` (de cada niña) y nunca se borra. Lo que deba seguir viéndose fuera de temporada (un objeto comprado) va en `recuerdos`.
 - Un paquete con errores no rompe el juego: se salta y el aviso sale en el modo alcalde.
