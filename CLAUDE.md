@@ -80,6 +80,7 @@ Cada parte del juego tiene su ficha con los nombres de funciones, datos guardado
 | `guia/maqueta.md` | El aspecto del juego (pueblo en maqueta): modelos 3D, fábrica de imágenes, `maqueta/` (motor y escena), cuentos de Roque y página de muestra `c/` |
 | `guia/joyero.md` | El joyero (cuentas, gemas, joyas, legendarias, libro, encargos de pulseras y regalos) |
 | `guia/casa-viva.md` | Paredes libres, muebles que hacen cosas y visitas de los vecinos |
+| `guia/cumple.md` | La fiesta de cumpleaños (tarta en la plaza; el día lo pone papá, nunca va en el código) |
 | `guia/registro-e-informe.md` | Registro diario, informe semanal y cómo pasarlo a la hoja |
 
 ## Paquetes
